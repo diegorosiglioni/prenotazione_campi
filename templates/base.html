@@ -16,6 +16,7 @@
       {% if user.is_admin %}
       <a href="{% url 'staff_to_close' %}">{% translate "Da chiudere" %} ({{ to_close_count }})</a>
       <a href="{% url 'staff_money' %}">{% translate "Debiti e rimborsi" %}</a>
+      <a href="{% url 'staff_takings' %}">{% translate "Incassi" %}</a>
       <a href="{% url 'staff_users' %}">{% translate "Utenti" %}</a>
       <a href="{% url 'staff_courts' %}">{% translate "Prezzi e blocchi" %}</a>
       {% else %}

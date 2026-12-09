@@ -13,7 +13,7 @@ from accounts.views import admin_required, member_required
 from bookings.calendar import day_grid, visible_day
 from bookings.forms import AdminBookingForm, AdminCancelForm
 from bookings.models import Booking
-from bookings.services.booking import create_booking
+from bookings.services.booking import create_booking, today
 from bookings.services.cancellation import (
     admin_can_cancel,
     cancel_booking,
@@ -32,6 +32,7 @@ from bookings.services.payments import (
     all_open_debts,
     all_refunds_due,
     booking_debt,
+    daily_takings,
     member_debt,
     refund_amount,
     register_refund,
@@ -285,3 +286,15 @@ def staff_money(request):
     }
     return render(request, "bookings/staff/money.html", context)
 
+
+@admin_required
+def staff_takings(request):
+    """Cash of one Italian day, today unless ?date= names another (Funzioni admin, punto 11; RF-56)."""
+    day = _parse_date(request.GET.get("date")) or today()
+    context = {
+        "day": day,
+        "previous_day": day - datetime.timedelta(days=1),
+        "next_day": day + datetime.timedelta(days=1),
+        "takings": daily_takings(day),
+    }
+    return render(request, "bookings/staff/takings.html", context)

@@ -6,12 +6,13 @@ from decimal import Decimal
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from bookings.models import Booking
+from bookings.models import Booking, Movement
 from bookings.services.cancellation import cancel_booking
 from bookings.services.outcomes import bookings_to_close, correct_outcome, set_outcome, to_close_count
 from bookings.services.payments import (
     all_open_debts,
     all_refunds_due,
+    daily_takings,
     register_refund,
     register_settlement,
 )
@@ -121,3 +122,65 @@ class AllDebtsTests(AdminPanelTestCase):
             [(lucia_admin.pk, Decimal("10.00")), (mario_own.pk, Decimal("18.00"))],
         )
 
+
+class DailyTakingsTests(AdminPanelTestCase):
+    """Funzioni admin, punto 11: cash of one day = payments + settlements - refunds (RF-56)."""
+
+    def test_rf56_daily_takings_totals(self):
+        paid = insert_booking(self.mario, "tennis_1", rome(2026, 10, 19, 18, 0))
+        self.outcome(paid, Booking.Status.PAID)
+        settled = insert_booking(self.lucia, "basketball", rome(2026, 10, 18, 18, 0))
+        self.outcome(settled, Booking.Status.NO_SHOW)  # the charge is not cash
+        refunded = insert_booking(self.anna, "bocce", rome(2026, 10, 25, 18, 0))
+        self.outcome(refunded, Booking.Status.PAID)
+        # A payment voided by a correction does not count (choice 6 of piano 7).
+        corrected = insert_booking(self.mario, "football", rome(2026, 10, 18, 18, 0))
+        self.outcome(corrected, Booking.Status.PAID)
+        self.outcome(corrected, Booking.Status.UNPAID, correct=True)
+        with fixed_now(NOW):
+            register_settlement(self.admin, settled)
+            cancel_booking(self.admin, refunded)
+            register_refund(self.admin, refunded)
+        # Another day.
+        other_day = insert_booking(self.lucia, "tennis_2", rome(2026, 10, 19, 18, 0))
+        with fixed_now(rome(2026, 10, 19, 20, 0)):
+            set_outcome(self.admin, other_day, Booking.Status.PAID)
+
+        takings = daily_takings(datetime.date(2026, 10, 20))
+        self.assertEqual(
+            [(movement.booking_id, movement.kind) for movement in takings.rows],
+            [
+                (paid.pk, Movement.Kind.PAYMENT),
+                (refunded.pk, Movement.Kind.PAYMENT),
+                (settled.pk, Movement.Kind.SETTLEMENT),
+                (refunded.pk, Movement.Kind.REFUND),
+            ],
+        )
+        self.assertEqual(takings.payments, Decimal("28.00"))
+        self.assertEqual(takings.settlements, Decimal("25.00"))
+        self.assertEqual(takings.refunds, Decimal("10.00"))
+        self.assertEqual(takings.total, Decimal("43.00"))
+
+        empty = daily_takings(datetime.date(2026, 10, 21))
+        self.assertEqual((empty.rows, empty.total), ([], Decimal("0")))
+
+    def payment_at(self, booking, instant):
+        return Movement.objects.create(
+            member=booking.member, booking=booking, kind=Movement.Kind.PAYMENT, amount=booking.price,
+            created_by=self.admin, created_at=instant,
+        )
+
+    def test_rnf03_daily_takings_use_italian_date(self):
+        utc = datetime.timezone.utc
+        first = insert_booking(self.mario, "tennis_1", rome(2026, 10, 18, 18, 0))
+        second = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 19, 18, 0))
+        third = insert_booking(self.anna, "tennis_1", rome(2026, 10, 20, 18, 0))
+        fourth = insert_booking(self.mario, "bocce", rome(2026, 10, 21, 18, 0))
+        # 25/10/2026: summer time ends in Italy (02:00 UTC+2 -> UTC+1).
+        self.payment_at(first, datetime.datetime(2026, 10, 24, 21, 30, tzinfo=utc))  # 24/10 23:30 in Italy
+        self.payment_at(second, datetime.datetime(2026, 10, 24, 22, 30, tzinfo=utc))  # 25/10 00:30 in Italy
+        self.payment_at(third, datetime.datetime(2026, 10, 25, 22, 30, tzinfo=utc))  # 25/10 23:30 in Italy
+        self.payment_at(fourth, datetime.datetime(2026, 10, 25, 23, 30, tzinfo=utc))  # 26/10 00:30 in Italy
+        takings = daily_takings(datetime.date(2026, 10, 25))
+        self.assertEqual([movement.booking_id for movement in takings.rows], [second.pk, third.pk])
+        self.assertEqual(takings.total, Decimal("36.00"))

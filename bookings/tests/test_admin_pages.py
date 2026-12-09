@@ -13,7 +13,7 @@ from common.clock import fixed_now
 
 NOW = rome(2026, 10, 20, 10, 0)
 
-ADMIN_PAGES = ["staff_to_close", "staff_money"]
+ADMIN_PAGES = ["staff_to_close", "staff_money", "staff_takings"]
 
 
 class AdminPageTestCase(TestCase):
@@ -158,3 +158,52 @@ class MoneyPageTests(AdminPageTestCase):
         self.assertContains(response, "Record refund")
         self.assertContains(response, "Total debts: € 18.00")
 
+
+class TakingsPageTests(AdminPageTestCase):
+    """Funzioni admin, punto 11: daily takings (RF-56)."""
+
+    def setUp(self):
+        super().setUp()
+        paid = insert_booking(self.mario, "football", rome(2026, 10, 21, 18, 0))
+        self.outcome(paid, Booking.Status.PAID)
+        refunded = insert_booking(self.lucia, "bocce", rome(2026, 10, 25, 18, 0))
+        self.outcome(refunded, Booking.Status.PAID)
+        with fixed_now(NOW):
+            cancel_booking(self.admin, refunded)
+        self.post(reverse("staff_money"), self.admin, {"action": "refund", "booking": refunded.pk})
+
+    def test_admin11_takings_page_today(self):
+        url = reverse("staff_takings")
+        response = self.get(url, self.admin)
+        self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
+        self.assertContains(response, "Mario Rossi")
+        self.assertContains(response, "Pagamenti: € 70,00")
+        self.assertContains(response, "Saldi: € 0,00")
+        self.assertContains(response, "Rimborsi: € 10,00")
+        self.assertContains(response, "Totale in contanti: € 60,00")
+        self.assertContains(response, "− € 10,00")
+        self.assertContains(response, f'href="{url}?date=2026-10-19"')
+        self.assertContains(response, f'href="{url}?date=2026-10-21"')
+
+    def test_admin11_takings_page_other_day_and_bad_date(self):
+        url = reverse("staff_takings")
+        response = self.get(f"{url}?date=2026-10-19", self.admin)
+        self.assertContains(response, "<h1>Incassi del 19/10/2026</h1>", html=True)
+        self.assertContains(response, "Nessun movimento in questo giorno.")
+        self.assertContains(response, "Totale in contanti: € 0,00")
+        response = self.get(f"{url}?date=not-a-date", self.admin)
+        self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
+
+    def test_admin_panel_menu_links(self):
+        response = self.get(reverse("staff_takings"), self.admin)
+        self.assertContains(response, f'<a href="{reverse("staff_money")}">Debiti e rimborsi</a>', html=True)
+        self.assertContains(response, f'<a href="{reverse("staff_takings")}">Incassi</a>', html=True)
+        response = self.get(reverse("notifications"), self.mario)
+        self.assertNotContains(response, reverse("staff_money"))
+        self.assertNotContains(response, reverse("staff_takings"))
+
+    def test_rnf02_takings_page_in_english(self):
+        self.use_english(self.admin)
+        response = self.get(reverse("staff_takings"), self.admin)
+        self.assertContains(response, "<h1>Takings of 20/10/2026</h1>", html=True)
+        self.assertContains(response, "Cash total: € 60.00")

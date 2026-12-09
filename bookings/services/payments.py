@@ -5,10 +5,13 @@ Every figure is computed from valid movements (not voided):
 - refund due = cancelled booking with a payment, no charge and no refund yet (RF-48).
 """
 
+import datetime
+from dataclasses import dataclass
 from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.models import User
 from audit.services import log_action
@@ -116,6 +119,48 @@ def all_refunds_due():
     """Refunds to give back to every member (RF-48)."""
     amounts = _amounts_by_booking(booking__status__in=Booking.CANCELLED_STATUSES)
     return _refund_rows(_all_bookings(amounts), amounts)
+
+
+# Cash that changes hands at the bar; charges are not cash (RF-56).
+CASH_KINDS = [Movement.Kind.PAYMENT, Movement.Kind.SETTLEMENT, Movement.Kind.REFUND]
+
+
+@dataclass(frozen=True)
+class DailyTakings:
+    rows: list
+    payments: Decimal
+    settlements: Decimal
+    refunds: Decimal
+
+    @property
+    def total(self):
+        """Cash total of the day: payments + settlements - refunds (RF-56)."""
+        return self.payments + self.settlements - self.refunds
+
+
+def _start_of_day(day):
+    return timezone.make_aware(datetime.datetime.combine(day, datetime.time.min), timezone.get_default_timezone())
+
+
+def daily_takings(day):
+    """Valid cash movements recorded on one Italian date, with their totals (RF-56, RNF-03)."""
+    rows = list(
+        Movement.objects.filter(
+            kind__in=CASH_KINDS,
+            voided_at__isnull=True,
+            created_at__gte=_start_of_day(day),
+            created_at__lt=_start_of_day(day + datetime.timedelta(days=1)),
+        )
+        .select_related("member", "booking__court")
+        .order_by("created_at", "pk")
+    )
+    sums = {kind: sum((movement.amount for movement in rows if movement.kind == kind), ZERO) for kind in CASH_KINDS}
+    return DailyTakings(
+        rows=rows,
+        payments=sums[Movement.Kind.PAYMENT],
+        settlements=sums[Movement.Kind.SETTLEMENT],
+        refunds=sums[Movement.Kind.REFUND],
+    )
 
 
 def notify_if_debt_opened(booking):

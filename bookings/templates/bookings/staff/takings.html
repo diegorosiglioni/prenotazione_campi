@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h1>{% blocktranslate with day=day|date %}Incassi del {{ day }}{% endblocktranslate %}</h1>
+<p>
+  <a href="{% url 'staff_takings' %}?date={{ previous_day|date:'Y-m-d' }}">&larr; {% translate "Giorno prima" %}</a>
+  <a href="{% url 'staff_takings' %}?date={{ next_day|date:'Y-m-d' }}">{% translate "Giorno dopo" %} &rarr;</a>
+</p>
+<form method="get" class="inline">
+  <label for="takings-date">{% translate "Vai al giorno" %}</label>
+  <input type="date" id="takings-date" name="date" value="{{ day|date:'Y-m-d' }}">
+  <button type="submit">{% translate "Mostra" %}</button>
+</form>
+<p>{% translate "Contanti registrati in questo giorno: pagamenti e saldi entrano, i rimborsi escono. Gli addebiti non sono contanti e non compaiono." %}</p>
+<table>
+  <thead>
+    <tr>
+      <th>{% translate "Ora" %}</th>
+      <th>{% translate "Tipo" %}</th>
+      <th>{% translate "Tesserato" %}</th>
+      <th>{% translate "Prenotazione" %}</th>
+      <th>{% translate "Importo" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for movement in takings.rows %}
+    <tr>
+      <td>{{ movement.created_at|time }}</td>
+      <td>{{ movement.get_kind_display|capfirst }}</td>
+      <td><a href="{% url 'staff_user_detail' movement.member_id %}">{{ movement.member.first_name }} {{ movement.member.last_name }}</a> ({{ movement.member.card_code }})</td>
+      <td><a href="{% url 'staff_booking_detail' movement.booking_id %}">{{ movement.booking.court }} {{ movement.booking.start|date }} {{ movement.booking.start|time }}</a></td>
+      <td>{% if movement.kind == "refund" %}− {% endif %}€ {{ movement.amount }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">{% translate "Nessun movimento in questo giorno." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<ul>
+  <li>{% blocktranslate with amount=takings.payments|floatformat:2 %}Pagamenti: € {{ amount }}{% endblocktranslate %}</li>
+  <li>{% blocktranslate with amount=takings.settlements|floatformat:2 %}Saldi: € {{ amount }}{% endblocktranslate %}</li>
+  <li>{% blocktranslate with amount=takings.refunds|floatformat:2 %}Rimborsi: € {{ amount }}{% endblocktranslate %}</li>
+</ul>
+<p><strong>{% blocktranslate with amount=takings.total|floatformat:2 %}Totale in contanti: € {{ amount }}{% endblocktranslate %}</strong></p>
+{% endblock %}
