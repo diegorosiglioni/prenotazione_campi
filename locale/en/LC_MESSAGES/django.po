@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:40+0100\n"
+"POT-Creation-Date: 2026-12-09 16:55+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1028,12 +1028,19 @@ msgstr "Court blocked."
 msgid "Blocco rimosso."
 msgstr "Block removed."
 
+#: .\notifications\management\commands\send_card_reminders.py:12
+#, python-format
+msgid "Promemoria della tessera creati: %(count)d"
+msgstr "Card reminders created: %(count)d"
+
 #: .\notifications\texts.py:41
 #, python-format
 msgid ""
 "L'admin ti ha offerto %(court)s il %(date)s alle %(time)s: la prenotazione è "
 "gratuita."
-msgstr "The admin has given you %(court)s on %(date)s at %(time)s: the booking is free."
+msgstr ""
+"The admin has given you %(court)s on %(date)s at %(time)s: the booking is "
+"free."
 
 #: .\notifications\texts.py:42
 #, python-format
@@ -1045,54 +1052,69 @@ msgstr "The admin has booked %(court)s for you on %(date)s at %(time)s."
 msgid ""
 "L'admin ha cancellato la tua prenotazione di %(court)s del %(date)s alle "
 "%(time)s. Motivo: %(reason)s"
-msgstr "The admin has cancelled your booking of %(court)s on %(date)s at %(time)s. Reason: %(reason)s"
+msgstr ""
+"The admin has cancelled your booking of %(court)s on %(date)s at %(time)s. "
+"Reason: %(reason)s"
 
 #: .\notifications\texts.py:51
 #, python-format
 msgid ""
 "L'admin ha cancellato la tua prenotazione di %(court)s del %(date)s alle "
 "%(time)s."
-msgstr "The admin has cancelled your booking of %(court)s on %(date)s at %(time)s."
+msgstr ""
+"The admin has cancelled your booking of %(court)s on %(date)s at %(time)s."
 
 #: .\notifications\texts.py:56
 #, python-format
 msgid ""
 "La tua prenotazione di %(court)s del %(date)s alle %(time)s è stata "
 "annullata dal sistema. Motivo: %(reason)s."
-msgstr "Your booking of %(court)s on %(date)s at %(time)s has been cancelled by the system. Reason: %(reason)s."
+msgstr ""
+"Your booking of %(court)s on %(date)s at %(time)s has been cancelled by the "
+"system. Reason: %(reason)s."
 
 #: .\notifications\texts.py:62
 #, python-format
 msgid ""
 "Hai ricevuto uno strike (%(kind)s, %(court)s del %(date)s alle %(time)s). "
 "Puoi continuare a prenotare, ma al secondo strike l'account viene bloccato."
-msgstr "You have received a strike (%(kind)s, %(court)s on %(date)s at %(time)s). You can keep booking, but at the second strike the account is blocked."
+msgstr ""
+"You have received a strike (%(kind)s, %(court)s on %(date)s at %(time)s). "
+"You can keep booking, but at the second strike the account is blocked."
 
 #: .\notifications\texts.py:69
 msgid ""
 "Il tuo account è stato bloccato al secondo strike: puoi accedere ma non "
 "prenotare. Le prenotazioni non ancora iniziate sono state annullate. "
 "Contatta l'admin."
-msgstr "Your account has been blocked at the second strike: you can log in but not book. Your bookings not started yet have been cancelled. Contact the admin."
+msgstr ""
+"Your account has been blocked at the second strike: you can log in but not "
+"book. Your bookings not started yet have been cancelled. Contact the admin."
 
 #: .\notifications\texts.py:75
 #, python-format
 msgid ""
 "L'account di %(name)s (%(card_code)s) è stato bloccato al secondo strike."
-msgstr "The account of %(name)s (%(card_code)s) has been blocked at the second strike."
+msgstr ""
+"The account of %(name)s (%(card_code)s) has been blocked at the second "
+"strike."
 
 #: .\notifications\texts.py:79
 msgid ""
 "Il tuo account è stato sbloccato: puoi di nuovo prenotare. Gli strike sono "
 "azzerati, il debito resta."
-msgstr "Your account has been unblocked: you can book again. Your strikes are cleared; the debt stays."
+msgstr ""
+"Your account has been unblocked: you can book again. Your strikes are "
+"cleared; the debt stays."
 
 #: .\notifications\texts.py:84
 #, python-format
 msgid ""
 "Hai un debito di € %(amount)s per %(court)s del %(date)s alle %(time)s. Si "
 "salda in contanti in sede."
-msgstr "You owe € %(amount)s for %(court)s on %(date)s at %(time)s. Pay it in cash at the club."
+msgstr ""
+"You owe € %(amount)s for %(court)s on %(date)s at %(time)s. Pay it in cash "
+"at the club."
 
 #: .\notifications\texts.py:91
 #, python-format
@@ -1100,14 +1122,19 @@ msgid ""
 "Hai saldato il debito di %(court)s del %(date)s alle %(time)s: lo strike "
 "collegato è stato rimosso. L'account resta bloccato finché non lo sblocca "
 "l'admin."
-msgstr "You have settled the debt of %(court)s on %(date)s at %(time)s: the linked strike has been removed. The account stays blocked until the admin unblocks it."
+msgstr ""
+"You have settled the debt of %(court)s on %(date)s at %(time)s: the linked "
+"strike has been removed. The account stays blocked until the admin unblocks "
+"it."
 
 #: .\notifications\texts.py:95
 #, python-format
 msgid ""
 "Hai saldato il debito di %(court)s del %(date)s alle %(time)s: lo strike "
 "collegato è stato rimosso."
-msgstr "You have settled the debt of %(court)s on %(date)s at %(time)s: the linked strike has been removed."
+msgstr ""
+"You have settled the debt of %(court)s on %(date)s at %(time)s: the linked "
+"strike has been removed."
 
 #: .\notifications\texts.py:100
 #, python-format
