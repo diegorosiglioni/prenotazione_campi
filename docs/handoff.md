@@ -43,7 +43,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 2. Account e login | Unito in `develop` (PR #7), CI verde | `piani/02-account-login.md` |
 | 3. Campi e prenotazione | Unito in `develop` (PR #9), CI verde, provato nel browser | `piani/03-campi-prenotazione.md` |
 | 4. Cancellazioni | Unito in `develop` (PR #10), CI verde, provato nel browser | `piani/04-cancellazioni.md` |
-| 5. Esiti, pagamenti, debiti e strike | **Realizzato** su `feature/esiti-pagamenti`, in attesa di push, PR e merge | `piani/05-esiti-pagamenti.md` |
+| 5. Esiti, pagamenti, debiti e strike | **Realizzato** su `feature/esiti-pagamenti`; PR #11 verso `develop` con CI verde, in attesa di merge | `piani/05-esiti-pagamenti.md` |
 | 6. Notifiche e job giornaliero | – | – |
 | 7. Pannello admin e deploy | – | – |
 
@@ -61,7 +61,7 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. Push di `feature/esiti-pagamenti`, PR verso `develop`, CI verde; merge (lo fa l'utente), poi `git switch develop`, `git pull`.
+1. Merge della PR #11 (lo fa l'utente), poi `git switch develop`, `git pull`.
 2. Pezzo 6 (notifiche e job giornaliero) su un nuovo `feature/...` da `develop`: Ask → Plan → approvazione → Execute → Verifica e commit.
 3. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
 4. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
