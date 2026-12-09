@@ -14,13 +14,13 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi sul branch giusto e aggiornarlo:
+3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo:
    ```powershell
-   git switch feature/esiti-pagamenti
+   git switch develop
    git pull
    git status                           # deve dire "working tree clean"
+   git switch -c feature/notifiche
    ```
-   Se nel frattempo la PR del pezzo 5 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
 4. Preparare database e traduzioni (non fa danni ripeterlo):
    ```powershell
    .\.venv\Scripts\python.exe manage.py migrate
@@ -43,7 +43,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 2. Account e login | Unito in `develop` (PR #7), CI verde | `piani/02-account-login.md` |
 | 3. Campi e prenotazione | Unito in `develop` (PR #9), CI verde, provato nel browser | `piani/03-campi-prenotazione.md` |
 | 4. Cancellazioni | Unito in `develop` (PR #10), CI verde, provato nel browser | `piani/04-cancellazioni.md` |
-| 5. Esiti, pagamenti, debiti e strike | **Realizzato** su `feature/esiti-pagamenti`; PR #11 verso `develop` con CI verde, in attesa di merge | `piani/05-esiti-pagamenti.md` |
+| 5. Esiti, pagamenti, debiti e strike | Unito in `develop` (PR #11), CI verde, provato nel browser | `piani/05-esiti-pagamenti.md` |
 | 6. Notifiche e job giornaliero | – | – |
 | 7. Pannello admin e deploy | – | – |
 
@@ -61,11 +61,10 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. Merge della PR #11 (lo fa l'utente), poi `git switch develop`, `git pull`.
-2. Pezzo 6 (notifiche e job giornaliero) su un nuovo `feature/...` da `develop`: Ask → Plan → approvazione → Execute → Verifica e commit.
-3. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
-4. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
-5. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
+1. Pezzo 6 (notifiche e job giornaliero) su `feature/notifiche`, creato da `develop`: Ask → Plan (`piani/06-notifiche.md`, con scelte numerate e una proposta per ciascuna) → approvazione → Execute → Verifica e commit.
+2. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
+3. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
+4. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
 
 ## Cose da ricordare per i prossimi pezzi
 
@@ -95,6 +94,7 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 - **Host del database:** `127.0.0.1`, non `localhost` (su Windows `localhost` prova prima IPv6 e resta appeso).
 - **Chiave segreta senza `$`:** Docker Compose legge anche `.env`.
 - **gettext e `gh`:** in un terminale aperto prima dell'installazione non sono nel PATH.
+- **Account GitHub:** in Chrome (Claude in Chrome) GitHub è collegato a `diegogott`, che non può fare il merge; `gh` sul PC è collegato a `diegorosiglioni`, il proprietario. Le PR #10 e #11 le ha unite Claude con `gh pr merge --merge`, su richiesta dell'utente.
 - **Push dei workflow:** `gh` ha il permesso `workflow`; senza, GitHub rifiuta il push di `.github/workflows/`.
 - **File con lettere accentate:** non modificarli con `Get-Content`/`Set-Content` di Windows PowerShell 5.1, che li legge come ANSI e rovina gli accenti.
 - **Test lenti:** dal pezzo 3 la suite completa dura circa 5–6 minuti (284 test nel pezzo 5), quasi tutti spesi nell'hash delle password degli utenti creati nei test. Si può accorciare con un hash veloce solo per i test.
