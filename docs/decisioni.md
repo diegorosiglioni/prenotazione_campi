@@ -93,6 +93,9 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-09 | Job giornaliero | Nel pezzo 6 solo il comando `send_card_reminders`; il servizio `scheduler` che lo lancia ogni ora arriva con il deploy (pezzo 7) |
 | 2026-12-09 | Pagina delle notifiche (RF-38) | Per tesserato e admin: "Segna come letta" e "Segna tutte come lette", nessun segno automatico all'apertura, nessuna divisione in pagine; contatore dei non letti nel menu. L'avviso di blocco all'admin porta alla pagina del tesserato. Notifiche e letture non vanno nel registro azioni |
 | 2026-12-09 | Pezzo 7: piano | Approvato dall'utente con le proposte consigliate; dettagli in `piani/07-pannello-admin.md`, sezione 3 |
+| 2026-12-09 | Configurazione di produzione | Il file si chiama `.env.prod` sia sul PC sia sul server; contiene solo dominio (`SITE_DOMAIN`), chiave segreta e dati del database. `DJANGO_ALLOWED_HOSTS` si ricava da `SITE_DOMAIN` e `DJANGO_HTTPS=true` è scritto in `compose.prod.yaml` (variante della scelta 17 del piano 7) |
+| 2026-12-09 | Log degli errori | Sull'uscita del contenitore vanno solo gli errori di Django (livello ERROR, cioè gli errori imprevisti); 403 e 404 sono risposte normali e non finiscono nel log |
+| 2026-12-09 | gunicorn | Interfaccia di controllo spenta (`--no-control-socket`): non serve, e l'utente senza privilegi del contenitore non ha una cartella home dove crearla |
 
 ## Ipotesi aperte
 

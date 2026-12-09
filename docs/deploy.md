@@ -59,6 +59,8 @@ docker compose -f compose.prod.yaml --env-file .env.prod logs caddy        # cer
 docker compose -f compose.prod.yaml --env-file .env.prod exec web python manage.py check --deploy
 ```
 
+- **`check --deploy`** segnala due avvisi, voluti: W005 (HSTS senza sottodomini) e W021 (HSTS senza *preload*). Così, se serve, è facile tornare indietro da HTTPS. Altri avvisi vanno capiti prima di aprire il sito.
+- **Errori imprevisti:** finiscono in `logs web` con il traceback; chi usa il sito vede solo la pagina "Errore imprevisto".
 - **Password dell'admin dimenticata** (RF-33): `docker compose -f compose.prod.yaml --env-file .env.prod exec web python manage.py changepassword CODICE`.
 - **Fermare tutto** senza perdere i dati: `docker compose -f compose.prod.yaml --env-file .env.prod down`. **Mai** aggiungere `-v`: cancellerebbe i volumi, cioè il database e i certificati.
 

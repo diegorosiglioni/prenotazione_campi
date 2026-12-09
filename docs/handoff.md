@@ -14,12 +14,12 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo:
+3. Mettersi su `develop` aggiornato (dopo il merge della PR del pezzo 7) e creare da lì il branch del lavoro successivo:
    ```powershell
    git switch develop
    git pull
    git status                           # deve dire "working tree clean"
-   git switch -c feature/pannello-admin
+   git switch -c feature/<nome>
    ```
 4. Preparare database e traduzioni (non fa danni ripeterlo):
    ```powershell
@@ -31,7 +31,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    .\.venv\Scripts\python.exe manage.py runserver
    ```
 
-**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate di nuovo per la prova nel browser del pezzo 6 (non salvate nel progetto). Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
+**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate di nuovo per la prova nel browser del pezzo 7 (non salvate nel progetto). Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
 
 **Attenzione:** il 09/12/2026 Docker ha ricreato da zero il volume del database (`prenotazioni_campi_pgdata`) e i dati di prova di ottobre sono andati persi. Se succede di nuovo: `migrate`, poi ricreare l'admin con `create_admin` da un terminale dell'utente.
 
@@ -45,7 +45,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 4. Cancellazioni | Unito in `develop` (PR #10), CI verde, provato nel browser | `piani/04-cancellazioni.md` |
 | 5. Esiti, pagamenti, debiti e strike | Unito in `develop` (PR #11), CI verde, provato nel browser | `piani/05-esiti-pagamenti.md` |
 | 6. Notifiche e job giornaliero | Unito in `develop` (PR #13), CI verde, provato nel browser | `piani/06-notifiche.md` |
-| 7. Pannello admin e deploy | **In corso** su `feature/pannello-admin`: piano approvato (`5f7e314`), passo 1 "da chiudere" fatto (`652fb47`) | `piani/07-pannello-admin.md` |
+| 7. Pannello admin e deploy | **Fatto** su `feature/pannello-admin`, provato sul PC e nel browser; **non ancora pushato**, PR verso `develop` da aprire | `piani/07-pannello-admin.md` |
 
 Commit del pezzo 3, dal più vecchio: `3673af4` (piano), `46082b7` (campi), `9578afb` (prenotazione e vincoli), `c4208f6` (prezzi, blocchi, disattivazione), `7517e7a` (concorrenza), `513788e` (pagine e traduzioni), `bf7e403` e successivi (documenti).
 
@@ -55,6 +55,10 @@ Prova nel browser (09/12/2026, fatta da Claude con Claude in Chrome): tutti i co
 
 In `develop` ci sono anche README e licenza MIT (PR #8, 18/11/2026).
 
+Commit del pezzo 7, dal più vecchio: `5f7e314` (piano), `652fb47` (da chiudere), `50d4102` (note), `b4cd96b` (debiti e rimborsi), `1f4d267` (incassi), `f1f8c15` (impostazioni di produzione, log, pagine d'errore), `16a90db` (Dockerfile, compose, Caddy, scheduler), poi i documenti.
+
+Verifiche del pezzo 7 (09/12/2026, sul PC): 358 test superati; `check` e `makemigrations --check` senza problemi; nessuna migrazione nuova; stack di produzione provato con `SITE_DOMAIN=localhost` (redirect a HTTPS, HSTS, cookie sicuri, CSS con impronta, migrazioni all'avvio, scheduler, `check --deploy` con i soli avvisi voluti); prova nel browser con Claude in Chrome superata sul server di sviluppo. Su `https://localhost` Chrome mostra l'avviso del certificato: Claude non l'ha scavalcato, la pagina è verificata con `curl`. Dettagli: `piani/07-pannello-admin.md`, sezioni 11 e 12. Nel database di sviluppo ora T002 ha 2 debiti (€ 20,00) e T001 nessuno; ci sono saldi, rimborsi e pagamenti del 09/12/2026.
+
 Verifiche del pezzo 6 (09/12/2026, sul PC): 333 test superati; `check` e `makemigrations --check` senza problemi; migrazione `notifications.0001_initial` applicata al database di sviluppo; `send_card_reminders` lanciato due volte (1 promemoria, poi 0); prova nel browser con Claude in Chrome superata. Dettagli e note: `piani/06-notifiche.md`, sezioni 11 e 12. La PR #13 conteneva anche `docs/stato-pezzo-5`, quindi la PR #12 risulta unita insieme a lei.
 
 Verifiche del pezzo 5 (09/12/2026, sul PC): 284 test superati; `check` e `makemigrations --check` senza problemi; migrazione applicata al database di sviluppo; prova nel browser con Claude in Chrome superata. Dettagli e note: `piani/05-esiti-pagamenti.md`, sezioni 11 e 12. Nel database di sviluppo ora ci sono prenotazioni di prova di T001 e T002 con esiti, debiti (T001 € 60,00, T002 € 10,00) e strike.
@@ -63,22 +67,21 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Continuare il pezzo 7** su `feature/pannello-admin` (già creato, **non** ricrearlo da `develop`). Il piano è approvato: niente nuova fase Ask/Plan. Lo stato preciso è nella sezione 11 del piano:
-   - passi 2 e 3 (debiti e rimborsi, incassi): i test sono scritti ma non ancora eseguiti; prima vanno visti fallire, poi il codice. Si può fare un commit per passo (commit 3 e 4 della sezione 10 del piano);
-   - passo 4: impostazioni di produzione, con i test prima;
-   - passo 5: provare sul PC i file del deploy già scritti (comandi nel piano e in `docs/deploy.md`); serve un `.env.prod` con `SITE_DOMAIN=localhost`;
-   - passi 6 e 7: verifiche, prova nel browser, documenti (anche il `README.md`, fermo al pezzo 3).
+1. **Chiudere il pezzo 7.** Quando l'utente lo chiede: push di `feature/pannello-admin` e PR verso `develop` (con `gh`, collegato a `diegorosiglioni`); controllare che la CI sia verde. Il merge lo fa l'utente. La PR #14 (`docs/stato-pezzo-6`) è ancora aperta, ma il suo contenuto è già in questo branch: con il merge risulterà unita anche lei.
+2. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato, e provare Firefox, Edge e Safari prima della messa online (RNF-01). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
+3. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
+4. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
+5. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
+6. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti"), anche per la piccola osservazione sulla pagina degli incassi (piano 7, sezione 11).
 
-   **Da leggere per ripartire (e basta):** `piani/07-pannello-admin.md` (tutto), `bookings/tests/test_admin_panel.py` e `bookings/tests/test_admin_pages.py`, le ultime funzioni di `bookings/services/payments.py` e `bookings/services/outcomes.py`, la fine di `bookings/views.py`, `templates/base.html`. Per il passo 4: `config/settings.py` e la sezione 5 delle specifiche. Requisiti e decisioni non servono: le scelte sono già nel piano.
-2. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
-3. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
-4. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
+**Da leggere per ripartire:** per la PR, `piani/07-pannello-admin.md`, sezioni 10–12. Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
 
 ## Cose da ricordare per i prossimi pezzi
 
 - **Notifiche.** Si creano solo con `notifications.services.notify(user, kind, **params)` dentro la transazione del servizio; un tipo nuovo va aggiunto a `Notification.Kind` e a `notifications/texts.py`, con traduzione. Dopo un nuovo strike si passa lo strike a `block_if_second_strike(actor, member_id, new_strike)`.
-- **Scheduler (pezzo 7).** In `compose.prod.yaml` il servizio `scheduler` deve lanciare `manage.py send_card_reminders` ogni ora (il comando non crea doppioni).
-- **Pannello admin (pezzo 7).** Per "Debiti e rimborsi" ci sono già `open_debts(member)` e `refunds_due(member)` in `bookings/services/payments.py`; per gli incassi del giorno si sommano i movimenti validi `payment` + `settlement` − `refund` per data italiana. La lista "da chiudere" sono le prenotazioni `booked` già finite.
+- **Scheduler.** `docker/scheduler.sh` lancia `send_card_reminders` subito e poi ogni ora (il comando non crea doppioni).
+- **Pannello admin.** `bookings/services/payments.py`: `all_open_debts()`, `all_refunds_due()`, `daily_takings(day)`, tutti dai movimenti validi; `bookings/services/outcomes.py`: `bookings_to_close()`, `to_close_count()` (il contatore del menu viene da `bookings.context_processors.to_close`).
+- **Produzione.** Le impostazioni HTTPS dipendono da `DJANGO_HTTPS`, che c'è solo in `compose.prod.yaml`: i test e il PC girano senza. Con `DJANGO_HTTPS=true` i file statici hanno l'impronta nel nome e serve `collectstatic`. Le pagine d'errore sono `templates/403.html`, `404.html`, `500.html` (la 500 non usa `base.html`).
 - **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione.
 - **Ora corrente.** Solo da `common.now()`; nei test `common.clock.fixed_now()`. I campi `created_at` usano `default=common.clock.now`, mai `auto_now_add`.
 - **Registro azioni.** Ogni azione dell'admin chiama `audit.services.log_action()` nella stessa transazione.
@@ -104,6 +107,8 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 - **File con lettere accentate:** non modificarli con `Get-Content`/`Set-Content` di Windows PowerShell 5.1, che li legge come ANSI e rovina gli accenti.
 - **Test lenti:** dal pezzo 3 la suite completa dura circa 5–6 minuti (333 test nel pezzo 6, circa 6–9 minuti), quasi tutti spesi nell'hash delle password degli utenti creati nei test. Si può accorciare con un hash veloce solo per i test.
 - **Traduzioni "fuzzy":** `makemessages` propone traduzioni prese da testi simili, spesso sbagliate, marcate `#, fuzzy`. Vanno riscritte tutte e la marcatura tolta, altrimenti non vengono usate.
+- **Stack di produzione sul PC:** usa le porte 80 e 443; si ferma con `down`, mai con `down -v` (cancellerebbe i volumi). Chrome segnala il certificato di `https://localhost` come non attendibile: è normale per la prova.
+- **gunicorn 26:** senza `--no-control-socket` stampa un errore all'avvio, perché l'utente del contenitore non ha una cartella home.
 - **`create_admin`:** chiede la password in modo interattivo, quindi va lanciato da un terminale dell'utente. Per una nuova password dell'admin: `changepassword DIEGO`, con il codice in maiuscolo.
 
 ## Comandi principali

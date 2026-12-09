@@ -5,7 +5,8 @@ I requisiti sono in `docs/requisiti-prenotazione-campi.md` e sono la fonte di ve
 Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
-- Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Prossimo: pezzo 7 (pannello admin e deploy). I piani dei pezzi sono in `docs/piani/`.
+- Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Pezzo 7 (pannello admin e deploy) realizzato e provato su `feature/pannello-admin`, da unire con una PR. I piani dei pezzi sono in `docs/piani/`.
+- Produzione: `compose.prod.yaml` (db, web, caddy, scheduler) con i valori di `.env.prod`; guida in `docs/deploy.md`. Le impostazioni HTTPS si accendono solo con `DJANGO_HTTPS=true`, che c'è solo in produzione.
 - Utente personalizzato `accounts.User` (login con codice tessera); azioni dell'admin registrate con `audit.services.log_action()`.
 - Le regole violate sollevano `common.errors.DomainError(codice)`; ogni codice ha il suo messaggio tradotto in `common/errors.py`.
 - Prenotazioni create solo con `bookings.services.booking.create_booking()`; annullamenti del sistema con `cancel_by_system()`;
@@ -83,3 +84,4 @@ Si aggiungono qui solo dopo averli eseguiti davvero.
 - Promemoria della tessera: `.\.venv\Scripts\python.exe manage.py send_card_reminders` (stampa quanti ne ha creati; rieseguito non crea doppioni).
 - Traduzioni: `.\.venv\Scripts\python.exe manage.py makemessages -l en --ignore=.venv`, tradurre `locale/en/LC_MESSAGES/django.po`,
   poi `.\.venv\Scripts\python.exe manage.py compilemessages --ignore=.venv`.
+- Stack di produzione sul PC (serve `.env.prod` con `SITE_DOMAIN=localhost`, escluso da Git): `docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`, poi `... ps`, `... logs web scheduler`, `... exec web python manage.py check --deploy` (attesi solo gli avvisi W005 e W021); `curl.exe -I http://localhost/login/` (308 verso https) e `curl.exe -k -I https://localhost/login/` (200 con HSTS). Si ferma con `docker compose -f compose.prod.yaml --env-file .env.prod down`, **mai** con `-v` (cancellerebbe i volumi). Usa le porte 80 e 443 del PC.
