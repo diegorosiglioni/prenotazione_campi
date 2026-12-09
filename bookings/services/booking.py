@@ -59,16 +59,23 @@ def count_active_bookings(member):
     return Booking.objects.filter(member=member, status__in=Booking.ACTIVE_STATUSES, end__gt=now()).count()
 
 
+def _local_or_none(instant):
+    return timezone.localtime(instant) if instant is not None else None
+
+
 def booking_snapshot(booking):
+    """Values written to the action log. Instants in Italian time, also when read back from the database."""
     return {
         "member": booking.member_id,
         "court": booking.court.code,
-        "start": booking.start,
-        "end": booking.end,
+        "start": _local_or_none(booking.start),
+        "end": _local_or_none(booking.end),
         "price": booking.price,
         "status": booking.status,
         "system_reason": booking.system_reason,
-        "cancelled_at": booking.cancelled_at,
+        "admin_reason": booking.admin_reason,
+        "cancelled_by": booking.cancelled_by_id,
+        "cancelled_at": _local_or_none(booking.cancelled_at),
     }
 
 

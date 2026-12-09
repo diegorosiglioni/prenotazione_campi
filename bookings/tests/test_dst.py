@@ -6,7 +6,8 @@ from django.test import TestCase
 
 from accounts.tests.helpers import make_member
 from bookings.services.booking import create_booking
-from bookings.tests.helpers import court, rome
+from bookings.services.cancellation import cancel_booking
+from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from common.errors import DomainError
 
@@ -47,3 +48,16 @@ class DaylightSavingTests(TestCase):
     def test_rnf03_today_is_the_italian_date(self):
         # 21/03/2027 00:10 in Italy is still 20/03 in UTC: the window must start from 21/03.
         self.book(rome(2027, 4, 4, 8, 0), now=rome(2027, 3, 21, 0, 10))
+
+    def test_rnf03_two_hour_limit_on_dst_change_days(self):
+        # The 8:00 slot of the change days: 2 hours before is 6:00 Italian time, after the night change.
+        for day in ((2027, 3, 28), (2026, 10, 25)):
+            with self.subTest(day=day):
+                booking = insert_booking(self.mario, "tennis_1", rome(*day, 8, 0))
+                with fixed_now(rome(*day, 6, 1)), self.assertRaises(DomainError) as caught:
+                    cancel_booking(self.mario, booking)
+                self.assertEqual(caught.exception.code, "too_late_to_cancel")
+                with fixed_now(rome(*day, 6, 0)):
+                    cancel_booking(self.mario, booking)
+                booking.refresh_from_db()
+                self.assertEqual(booking.status, "cancelled")
