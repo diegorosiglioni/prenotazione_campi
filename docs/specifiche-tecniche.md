@@ -108,13 +108,14 @@ Vincoli nel database:
 - `end > start`, `price >= 0`.
 - `cancelled_at` presente se e solo se lo stato è `cancelled`, `admin_cancelled` o `system_cancelled` (RF-20).
 - `system_reason` non vuoto se e solo se lo stato è `system_cancelled` (RF-18).
+- `outcome_by` e `outcome_at` presenti insieme o assenti insieme.
 - I vincoli di esclusione richiedono l'estensione PostgreSQL `btree_gist`, attivata con una migrazione.
 
 ### `bookings.Strike`
 
 `member`, `booking`, `kind` (`no_show`, `unpaid`, `late_cancellation`), `created_at`, `removed_at`, `removal_cause` (`settlement`, `manual`, `correction`, `unblock`).
 
-Uno strike è **attivo** se `removed_at` è vuoto. Vincolo: al massimo uno strike attivo per prenotazione.
+Uno strike è **attivo** se `removed_at` è vuoto. Vincoli: al massimo uno strike attivo per prenotazione; `removed_at` e `removal_cause` presenti insieme o assenti insieme.
 
 ### `bookings.Movement`
 
@@ -123,7 +124,7 @@ Uno strike è **attivo** se `removed_at` è vuoto. Vincolo: al massimo uno strik
 Un movimento è **valido** se `voided_at` è vuoto. Vincolo: al massimo un movimento valido per (`booking`, `kind`): niente doppi incassi, doppi addebiti o doppi rimborsi.
 
 Calcoli, solo sui movimenti validi:
-- Debito di una prenotazione = `charge` − `settlement`. Debito del tesserato = somma sulle sue prenotazioni (RF-26).
+- Debito di una prenotazione = `charge` − `payment` − `settlement`, mai sotto zero; senza `charge` è zero. Il `payment` conta perché una prenotazione pagata e cancellata dall'admin con addebito ha sia il pagamento sia l'addebito, e non deve niente (RF-17; decisione del 2026-12-09). Debito del tesserato = somma sulle sue prenotazioni (RF-26).
 - Incassi del giorno = `payment` + `settlement` − `refund` con `created_at` in quel giorno, ora italiana (RF-56).
 - Rimborso da restituire: prenotazione cancellata o annullata con un `payment` valido, senza `charge` valido e senza `refund` (RF-48).
 
@@ -178,7 +179,9 @@ Il testo si genera dal `kind` e dai `params` nella lingua corrente dell'utente. 
 
 **Secondo strike.** Dopo ogni nuovo strike, se il tesserato ha almeno 2 strike attivi e non è già bloccato: `is_blocked` vero, prenotazioni non ancora iniziate annullate con `account_blocked`, notifica al tesserato e all'admin (RF-28). Se è già bloccato, lo strike si registra senza nuova notifica di blocco.
 
-**Addebito alla cancellazione dell'admin (RF-17).** Si crea un `charge` solo se la prenotazione è `booked`. Se è `paid`, il pagamento copre l'importo: nessun addebito e nessun rimborso. Se è `offered`, non c'è un importo da addebitare.
+**Addebito alla cancellazione dell'admin (RF-17).** Se l'admin sceglie l'addebito, si crea un `charge` del prezzo, anche se la prenotazione è `paid`: in quel caso il pagamento copre l'addebito, quindi nessun debito e nessun rimborso; senza addebito il pagamento diventa un rimborso da restituire (RF-48). Su una `offered` l'addebito non si può scegliere: non c'è un importo da addebitare. Lo strike (`late_cancellation`) si può scegliere per tutte e tre. Le due scelte esistono solo quando lo stato diventa `admin_cancelled`.
+
+**Correzione dell'esito (RF-50).** Si annullano i movimenti dell'esito vecchio (`voided_at`) e il suo strike ancora attivo (causa `correction`), poi si applicano quelli del nuovo. Tra `no_show` e `unpaid` l'addebito resta e lo strike cambia tipo solo se è ancora attivo, così una correzione non fa ricomparire uno strike rimosso a mano o con lo sblocco. Dopo un saldo l'esito si corregge solo tra `no_show` e `unpaid`; verso `paid` o `offered` il servizio rifiuta con `outcome_settled` (decisione del 2026-12-09).
 
 ### Stati e passaggi ammessi
 
@@ -204,8 +207,6 @@ Il testo si genera dal `kind` e dai `params` nella lingua corrente dell'utente. 
 
 Ogni altro passaggio viene rifiutato con `invalid_transition`. Gli stati di cancellazione sono finali. Una prenotazione `booked` finita resta `booked` e compare nella lista "da chiudere".
 
-Da dettagliare nel piano del pezzo 5: la correzione di un esito su cui è già stato registrato un saldo.
-
 ### Errori
 
 | Codice | Quando | Requisito |
@@ -225,6 +226,9 @@ Da dettagliare nel piano del pezzo 5: la correzione di un esito su cui è già s
 | `too_late_to_cancel` | Il tesserato cancella nelle ultime 2 ore, o a slot iniziato o finito | RF-16 |
 | `outcome_too_early` | No-show o non pagata prima dell'inizio | RF-49 |
 | `invalid_transition` | Passaggio di stato non ammesso; anche la cancellazione dell'admin dopo la fine dello slot | RF-19, RF-21 |
+| `outcome_settled` | Correzione verso Pagata o Offerta di una prenotazione con il debito già saldato | RF-50, RF-54 |
+| `no_debt_to_settle` | Saldo su una prenotazione senza debito aperto (anche un secondo invio) | RF-54 |
+| `no_refund_due` | Rimborso su una prenotazione che non ne ha uno da restituire | RF-48 |
 
 Gli errori non previsti mostrano un messaggio generico e finiscono nel log del server.
 
@@ -240,7 +244,7 @@ Gli errori non previsti mostrano un messaggio generico e finiscono nel log del s
 | Conferma prenotazione | Campo, data, inizio, fine, prezzo, pulsante "Conferma" | RF-42 |
 | Le mie prenotazioni | Future e passate, con stato e prezzo; pulsante "Cancella", disattivato con spiegazione nelle ultime 2 ore; per le cancellate data, autore e motivo | RF-12, RF-16, RF-20 |
 | Conferma cancellazione | Campo, data, orario, prezzo, pulsante "Conferma cancellazione" | RF-15 |
-| Area personale | Debito con dettaglio, strike attivi, scadenza della tessera, lingua | RF-46, RF-55 |
+| Area personale ("Il mio account") | Debito con dettaglio, strike attivi, avviso di account bloccato, scadenza della tessera, lingua | RF-46, RF-55 |
 | Notifiche | Elenco, segna come letta; contatore dei non letti nel menu | RF-38 |
 
 ### Pagine dell'admin
@@ -248,9 +252,9 @@ Gli errori non previsti mostrano un messaggio generico e finiscono nel log del s
 | Pagina | Contenuto | Requisiti |
 | --- | --- | --- |
 | Calendario completo | Tutti i campi con nome e stato; da qui si prenota a nome di un tesserato | Funzioni admin 1, 2 |
-| Dettaglio prenotazione | Esito, correzione, cancellazione con scelte su addebito e strike, debito del tesserato in evidenza | RF-17, RF-49, RF-50, RF-53 |
+| Dettaglio prenotazione | Esito, correzione, movimenti e strike della prenotazione, saldo e rimborso, cancellazione con scelte su addebito e strike, debito del tesserato in evidenza | RF-17, RF-48, RF-49, RF-50, RF-53, RF-54 |
 | Da chiudere | Prenotazioni finite senza esito; contatore nel menu | Funzioni admin 4 |
-| Utenti | Elenco, crea, modifica, disattiva, password temporanea, strike, sblocco; prenotazioni del tesserato con link al dettaglio | RF-20, RF-29, RF-30, RF-40, RF-52 |
+| Utenti | Elenco (con "Bloccato"), crea, modifica, disattiva, password temporanea; debito, rimborsi da restituire, strike con rimozione, sblocco; prenotazioni del tesserato con link al dettaglio | RF-20, RF-26, RF-29, RF-30, RF-40, RF-48, RF-52 |
 | Debiti e rimborsi | Debiti aperti, rimborsi da restituire, registrazione di saldi e rimborsi | RF-26, RF-48, RF-54 |
 | Prezzi e blocchi | Prezzo per tipo di campo; creazione e rimozione dei blocchi | RF-05, RF-14 |
 | Incassi del giorno | Pagamenti, saldi, rimborsi e totale di un giorno | RF-56 |

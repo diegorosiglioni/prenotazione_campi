@@ -5,11 +5,15 @@ I requisiti sono in `docs/requisiti-prenotazione-campi.md` e sono la fonte di ve
 Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
-- Pezzi 1 (base), 2 (account e login) e 3 (campi e prenotazione) di `docs/specifiche-tecniche.md` realizzati e uniti in `develop`. Pezzo 4 (cancellazioni) realizzato su `feature/cancellazioni`, in attesa di merge. I piani dei pezzi sono in `docs/piani/`.
+- Pezzi 1–4 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni) realizzati e uniti in `develop`. Pezzo 5 (esiti, pagamenti, debiti e strike) realizzato su `feature/esiti-pagamenti`, in attesa di merge. I piani dei pezzi sono in `docs/piani/`.
 - Utente personalizzato `accounts.User` (login con codice tessera); azioni dell'admin registrate con `audit.services.log_action()`.
 - Le regole violate sollevano `common.errors.DomainError(codice)`; ogni codice ha il suo messaggio tradotto in `common/errors.py`.
 - Prenotazioni create solo con `bookings.services.booking.create_booking()`; annullamenti del sistema con `cancel_by_system()`;
   cancellazioni del tesserato e dell'admin con `bookings.services.cancellation.cancel_booking()`.
+- Esiti in `bookings/services/outcomes.py`, debiti, saldi e rimborsi in `payments.py`, strike e sblocco in `sanctions.py`.
+  Debito e rimborsi si calcolano sempre dai movimenti validi, mai salvati a parte. Dopo ogni nuovo strike si chiama
+  `block_if_second_strike()`, dopo aver scritto la riga del registro dell'azione.
+- Le righe del registro azioni non si modificano mai dopo averle scritte.
 - I test di concorrenza usano `TransactionTestCase` con `serialized_rollback = True`, altrimenti spariscono i campi creati dalla migrazione di dati.
 - Stack concordato: Django + PostgreSQL, template lato server (HTMX solo per il calendario), Docker per sviluppo e deploy.
 - Le versioni delle librerie si fissano in `requirements.txt`, verificandole sulla documentazione ufficiale.
@@ -48,6 +52,8 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 - La chiave segreta non deve contenere `$`: Docker Compose legge anche `.env` e lo scambierebbe per una variabile.
 - gettext (traduzioni) e `gh` (GitHub CLI) sono installati con winget; in un terminale aperto prima dell'installazione
   non sono nel PATH.
+- Non modificare file di testo con `Get-Content`/`Set-Content` di Windows PowerShell 5.1: legge l'UTF-8 come ANSI e
+  rovina le lettere accentate. Usare lo strumento di modifica dei file o Python.
 
 ## Git
 - Branch: `main` contiene solo versioni rilasciabili; `develop` integra il lavoro;

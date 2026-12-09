@@ -16,11 +16,11 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    ```
 3. Mettersi sul branch giusto e aggiornarlo:
    ```powershell
-   git switch feature/cancellazioni
+   git switch feature/esiti-pagamenti
    git pull
    git status                           # deve dire "working tree clean"
    ```
-   Se nel frattempo la PR del pezzo 4 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
+   Se nel frattempo la PR del pezzo 5 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
 4. Preparare database e traduzioni (non fa danni ripeterlo):
    ```powershell
    .\.venv\Scripts\python.exe manage.py migrate
@@ -42,8 +42,8 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 1. Base del progetto | Unito in `develop` (PR #6), CI verde | `piani/01-base-progetto.md` |
 | 2. Account e login | Unito in `develop` (PR #7), CI verde | `piani/02-account-login.md` |
 | 3. Campi e prenotazione | Unito in `develop` (PR #9), CI verde, provato nel browser | `piani/03-campi-prenotazione.md` |
-| 4. Cancellazioni | **Realizzato** su `feature/cancellazioni`, PR verso `develop` in attesa di merge; provato nel browser | `piani/04-cancellazioni.md` |
-| 5. Esiti, pagamenti, debiti e strike | – | – |
+| 4. Cancellazioni | Unito in `develop` (PR #10), CI verde, provato nel browser | `piani/04-cancellazioni.md` |
+| 5. Esiti, pagamenti, debiti e strike | **Realizzato** su `feature/esiti-pagamenti`, in attesa di push, PR e merge | `piani/05-esiti-pagamenti.md` |
 | 6. Notifiche e job giornaliero | – | – |
 | 7. Pannello admin e deploy | – | – |
 
@@ -55,22 +55,27 @@ Prova nel browser (09/12/2026, fatta da Claude con Claude in Chrome): tutti i co
 
 In `develop` ci sono anche README e licenza MIT (PR #8, 18/11/2026).
 
+Verifiche del pezzo 5 (09/12/2026, sul PC): 284 test superati; `check` e `makemigrations --check` senza problemi; migrazione applicata al database di sviluppo; prova nel browser con Claude in Chrome superata. Dettagli e note: `piani/05-esiti-pagamenti.md`, sezioni 11 e 12. Nel database di sviluppo ora ci sono prenotazioni di prova di T001 e T002 con esiti, debiti (T001 € 60,00, T002 € 10,00) e strike.
+
 Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemigrations --check` senza problemi, migrazione applicata al database di sviluppo, prova nel browser con Claude in Chrome superata. Dettagli e note: `piani/04-cancellazioni.md`, sezioni 11 e 12. Le scelte del piano le ha prese Claude su delega (sezione 3, e `decisioni.md`): si possono rivedere.
 
 ## Prossimi passi
 
-1. Merge della PR del pezzo 4 (lo fa l'utente), poi `git switch develop`, `git pull`.
-2. Pezzo 5 (esiti, pagamenti, debiti e strike) su un nuovo `feature/...` da `develop`, compresi addebito e strike alla cancellazione dell'admin nelle ultime 2 ore: si aggiungono in `cancel_booking` e nella pagina di dettaglio della prenotazione.
+1. Push di `feature/esiti-pagamenti`, PR verso `develop`, CI verde; merge (lo fa l'utente), poi `git switch develop`, `git pull`.
+2. Pezzo 6 (notifiche e job giornaliero) su un nuovo `feature/...` da `develop`: Ask → Plan → approvazione → Execute → Verifica e commit.
 3. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
 4. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
 5. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
 
 ## Cose da ricordare per i prossimi pezzi
 
-- **Notifiche (pezzo 6).** Vanno aggiunte nei servizi già scritti: `create_booking` quando agisce l'admin, `cancel_booking` quando cancella l'admin, `cancel_by_system` (blocco del campo, disattivazione, e dal pezzo 5 blocco dell'account).
-- **Rimborsi (pezzo 5).** `cancel_by_system` non crea movimenti: il rimborso da restituire si ricava dai movimenti, come dicono le specifiche.
-- **Pezzo 5.** `outcome_by` e `outcome_at` non esistono ancora. La pagina di dettaglio della prenotazione per l'admin è `bookings/templates/bookings/staff/booking_detail.html`: lì vanno esiti, scelte di addebito e strike, debito in evidenza (RF-53). `cancel_booking` decide già `cancelled` o `admin_cancelled`.
-- **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione; `too_late_to_cancel` e `invalid_transition` ci sono; `outcome_too_early` arriva con il pezzo 5.
+- **Notifiche (pezzo 6).** Vanno aggiunte nei servizi già scritti:
+  - `create_booking` quando agisce l'admin;
+  - `cancel_booking` quando cancella l'admin;
+  - `cancel_by_system` (blocco del campo, disattivazione, blocco dell'account);
+  - in `bookings/services/`: primo strike e blocco (`sanctions.block_if_second_strike`, anche all'admin), sblocco (`unblock_member`), debito aperto (addebito in `outcomes` e `cancellation`), strike rimosso dopo il saldo (`payments.register_settlement`).
+- **Pannello admin (pezzo 7).** Per "Debiti e rimborsi" ci sono già `open_debts(member)` e `refunds_due(member)` in `bookings/services/payments.py`; per gli incassi del giorno si sommano i movimenti validi `payment` + `settlement` − `refund` per data italiana. La lista "da chiudere" sono le prenotazioni `booked` già finite.
+- **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione.
 - **Ora corrente.** Solo da `common.now()`; nei test `common.clock.fixed_now()`. I campi `created_at` usano `default=common.clock.now`, mai `auto_now_add`.
 - **Registro azioni.** Ogni azione dell'admin chiama `audit.services.log_action()` nella stessa transazione.
 - **Ordine dei blocchi delle righe.** Utente → campo → prenotazione, in ogni nuovo servizio.
@@ -80,7 +85,6 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 
-- **Nel piano del pezzo 5:** cosa succede se l'admin corregge un esito su cui è già stato registrato un saldo.
 - **Prima della produzione:** per quanto tempo si conservano i dati (RNF-06).
 - **Grafica.** L'aspetto attuale (`static/css/site.css`) è provvisorio: l'utente vuole rifarlo più avanti ("abbellimento del sito"), con un piano dedicato. Fino ad allora le pagine nuove usano lo stesso stile semplice.
 - **Lezioni del corso.** In cartella c'è solo `LLM_Lez_3.pdf`. Quando arriva la lezione 4 (Docker e Superpowers), leggerla e proporre gli aggiornamenti a `CLAUDE.md`.
@@ -92,7 +96,8 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 - **Chiave segreta senza `$`:** Docker Compose legge anche `.env`.
 - **gettext e `gh`:** in un terminale aperto prima dell'installazione non sono nel PATH.
 - **Push dei workflow:** `gh` ha il permesso `workflow`; senza, GitHub rifiuta il push di `.github/workflows/`.
-- **Test lenti:** dal pezzo 3 la suite completa dura circa 6 minuti (194 test), quasi tutti spesi nell'hash delle password degli utenti creati nei test. Si può accorciare con un hash veloce solo per i test.
+- **File con lettere accentate:** non modificarli con `Get-Content`/`Set-Content` di Windows PowerShell 5.1, che li legge come ANSI e rovina gli accenti.
+- **Test lenti:** dal pezzo 3 la suite completa dura circa 5–6 minuti (284 test nel pezzo 5), quasi tutti spesi nell'hash delle password degli utenti creati nei test. Si può accorciare con un hash veloce solo per i test.
 - **Traduzioni "fuzzy":** `makemessages` propone traduzioni prese da testi simili, spesso sbagliate, marcate `#, fuzzy`. Vanno riscritte tutte e la marcatura tolta, altrimenti non vengono usate.
 - **`create_admin`:** chiede la password in modo interattivo, quindi va lanciato da un terminale dell'utente. Per una nuova password dell'admin: `changepassword DIEGO`, con il codice in maiuscolo.
 

@@ -228,3 +228,48 @@ Una migrazione in `bookings`:
 6. `test(prenotazioni): aggiunge le prove di esiti e strike simultanei`
 7. `feat(prenotazioni): aggiunge le pagine di esiti, debiti e strike`
 8. `docs: aggiorna decisioni, specifiche e passaggio di consegne del pezzo 5`
+
+I commit 3 e 4 sono diventati uno solo (`feat(prenotazioni): aggiunge esiti, debiti, saldi, rimborsi, strike e sblocco`): i test di debiti e strike usano gli esiti per preparare i dati, quindi i due passi sono stati fatti insieme.
+
+## 11. Note dall'esecuzione
+
+- **Vincolo in più.** `outcome_by` e `outcome_at` presenti insieme o assenti insieme, come per gli strike (`removed_at` e `removal_cause`). Non cambia nessuna regola: impedisce solo dati a metà.
+- **Registro azioni senza modifiche.** Lo strike si crea insieme all'esito; il controllo del secondo strike (`block_if_second_strike`) viene dopo la riga dell'esito nel registro. Così le righe sono in ordine (esito, poi `user_blocked`, poi gli annullamenti) e nessuna riga viene riscritta.
+- **Fotografie nel registro.** Le righe di esiti, saldi, rimborsi e cancellazioni dell'admin portano anche movimenti e strike della prenotazione. Nella fotografia del tesserato ora c'è anche `is_blocked`.
+- **Pagina di dettaglio.** Ogni modulo dice quale azione fa (`action`: `cancel`, `outcome`, `correct`, `settle`, `refund`). Una richiesta senza azione, o con un esito che non esiste, riceve "richiesta non valida" (400): le pagine non la mandano mai. I test della cancellazione del pezzo 4 ora mandano `action=cancel`. Le caselle di addebito e strike arrivate dove non valgono (pagina vecchia, richiesta fatta a mano) vengono ignorate.
+- **Dopo il saldo.** Il modulo "Correggi esito" propone solo gli esiti ammessi: dopo un saldo solo No-show o Non pagata. Il rifiuto `outcome_settled` resta nel servizio, per una pagina vecchia.
+- **Test rossi.** Passi 1, 4 e 6 (modello, cancellazione con scelte, pagine): test eseguiti e visti fallire prima del codice, per i motivi attesi. Passi 2 e 3 (servizi di soldi, strike ed esiti): i test sono stati scritti prima, ma eseguiti la prima volta dopo il codice; al primo giro due test sbagliati (copie delle prenotazioni non rilette dopo il cambio), corretti.
+- **Errore di ambiente.** Una sostituzione fatta con `Get-Content`/`Set-Content` di PowerShell ha rovinato le lettere accentate di un file di test; il file è stato ripristinato da Git prima di qualsiasi commit. Regola aggiunta in `CLAUDE.md`.
+- **Dati di prova.** Per la prova nel browser sono state inserite 5 prenotazioni nel database di sviluppo con uno script (due già finite stamattina, per poter segnare No-show e Non pagata).
+
+## 12. Verifiche eseguite
+
+09/12/2026, sul PC.
+
+| Verifica | Esito |
+| --- | --- |
+| Test rossi prima del codice | Eseguita per i passi 1, 4 e 6: passo 1 `ImportError` (`Movement` mancante); passo 4 `TypeError` (`charge` sconosciuto); passo 6: 17 fallimenti (testi e pulsanti mancanti) e 1 errore di un test, corretto. Passi 2–3: vedi sezione 11 |
+| Controprova di concorrenza | Eseguita: senza i blocchi delle righe il test dei due esiti fallisce 3 volte su 5 (`2 != 1`), quello dei due strike 4 volte su 5 (account non bloccato); con i blocchi passano 5 volte su 5 |
+| Test verdi | Eseguita: 284 test superati (277 secondi). Il primo giro completo aveva 1 fallimento dovuto al test: cambiava la lingua salvando una copia vecchia del tesserato, che toglieva il blocco. Corretto, poi rieseguita tutta la suite |
+| `manage.py check` | Eseguita: "System check identified no issues (0 silenced)." |
+| `makemigrations --check --dry-run` | Eseguita: "No changes detected" |
+| Migrazioni sul database di sviluppo | Eseguita: `bookings.0003_strikes_and_movements` applicata senza errori |
+| Traduzioni | Eseguita: 57 testi tradotti, di cui 19 proposte "fuzzy" riscritte; nessuna voce vuota né "fuzzy"; `compilemessages` senza errori |
+| Prova nel browser | Eseguita da Claude con Claude in Chrome (vedi sotto) |
+| CI | Vedi la PR |
+
+### Prova nel browser (09/12/2026, verso le 16:00)
+
+| Controllo | Esito |
+| --- | --- |
+| Pagata e rimborso | L'admin segna Pagata Tennis 1 dell'11/12 di T002 (movimento "pagamento € 20,00"); T002 la cancella; il dettaglio mostra "Rimborso da restituire: € 20,00"; "Registra rimborso" → "Rimborso registrato.", pulsante sparito |
+| No-show prima e dopo l'inizio | Su una prenotazione futura No-show e Non pagata sono grigi, con la spiegazione; su Tennis 2 delle 8:00 di oggi No-show → addebito € 20,00, strike attivo, "Debito aperto del tesserato: € 20,00" in evidenza |
+| Area personale | T002 vede "Strike attivi: 1", "Debito aperto: € 20,00" con il dettaglio |
+| Secondo strike | Non pagata su Bocce delle 10:00 → T002 "Bloccato" (elenco utenti e dettaglio), Pallacanestro del 12/12 "Annullata dal sistema: account bloccato" |
+| Saldo | Su Tennis 2: "Saldo registrato.", strike "rimosso (saldo del debito)", debito del tesserato da € 30,00 a € 10,00, account ancora bloccato; la correzione propone solo "Non pagata" (scelta 1A) |
+| Sblocco | Dalla pagina di T002: "Account sbloccato.", strike rimasto rimosso con "sblocco dell'account", debito € 10,00 invariato |
+| Cancellazione nelle ultime 2 ore | Calcio delle 17:00 di T001: nota "Cancellata dall'admin", caselle "Addebita l'importo" e "Assegna uno strike"; con motivo e tutte e due: addebito € 60,00, strike "cancellazione nelle ultime 2 ore" |
+| Inglese | T001 in inglese: "Active strikes: 1", "Open debt: € 60.00", "Cancelled by the admin"; poi lingua rimessa in italiano |
+| Registro azioni | Righe `booking_outcome_set` (3), `refund_registered`, `user_blocked`, `booking_system_cancelled`, `settlement_registered`, `user_unblocked`, `booking_cancelled`, con ore italiane; nessuna riga per la cancellazione del tesserato |
+
+Osservazione: nel modulo di cancellazione la casella sta sopra la sua etichetta invece che accanto, per lo stile provvisorio delle etichette (`label` a tutta riga). Da sistemare con l'abbellimento del sito.
