@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from audit.services import log_action
-from bookings.models import Booking
+from bookings.models import Booking, Movement, Strike
 from common.clock import now
 from common.errors import DomainError
 from courts.models import Court, CourtBlock
@@ -76,7 +76,23 @@ def booking_snapshot(booking):
         "admin_reason": booking.admin_reason,
         "cancelled_by": booking.cancelled_by_id,
         "cancelled_at": _local_or_none(booking.cancelled_at),
+        "outcome_by": booking.outcome_by_id,
+        "outcome_at": _local_or_none(booking.outcome_at),
     }
+
+
+def booking_money_snapshot(booking):
+    """booking_snapshot plus the booking's movements and strikes, for actions that change money or strikes."""
+    snapshot = booking_snapshot(booking)
+    snapshot["movements"] = [
+        {"kind": m.kind, "amount": m.amount, "voided_at": _local_or_none(m.voided_at)}
+        for m in Movement.objects.filter(booking=booking).order_by("created_at", "pk")
+    ]
+    snapshot["strikes"] = [
+        {"kind": s.kind, "removed_at": _local_or_none(s.removed_at), "removal_cause": s.removal_cause}
+        for s in Strike.objects.filter(booking=booking).order_by("created_at", "pk")
+    ]
+    return snapshot
 
 
 @transaction.atomic

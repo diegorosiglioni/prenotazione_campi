@@ -48,6 +48,7 @@ SNAPSHOT_FIELDS = (
     "phone",
     "language",
     "is_active",
+    "is_blocked",
     "must_change_password",
 )
 

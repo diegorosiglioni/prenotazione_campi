@@ -1,0 +1,122 @@
+"""Money tied to bookings: debts, settlements and refunds (RF-26, RF-39, RF-48, RF-54).
+
+Every figure is computed from valid movements (not voided):
+- debt of a booking = charge - payment - settlement, never below zero (decision of 2026-12-09);
+- refund due = cancelled booking with a payment, no charge and no refund yet (RF-48).
+"""
+
+from decimal import Decimal
+
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+
+from accounts.models import User
+from audit.services import log_action
+from bookings.models import Booking, Movement, Strike
+from bookings.services.booking import booking_money_snapshot
+from bookings.services.sanctions import withdraw_active_strike
+from common.errors import DomainError
+
+ZERO = Decimal("0")
+
+
+def _valid_amounts(booking):
+    """Amount of each valid movement of the booking, by kind (at most one per kind)."""
+    return dict(
+        Movement.objects.filter(booking=booking, voided_at__isnull=True).values_list("kind", "amount")
+    )
+
+
+def _debt(amounts):
+    charge = amounts.get(Movement.Kind.CHARGE)
+    if charge is None:
+        return ZERO
+    paid = amounts.get(Movement.Kind.PAYMENT, ZERO) + amounts.get(Movement.Kind.SETTLEMENT, ZERO)
+    return max(charge - paid, ZERO)
+
+
+def _refund(booking, amounts):
+    if booking.status not in Booking.CANCELLED_STATUSES:
+        return None
+    if Movement.Kind.CHARGE in amounts or Movement.Kind.REFUND in amounts:
+        return None
+    return amounts.get(Movement.Kind.PAYMENT)
+
+
+def booking_debt(booking):
+    """What the member still owes for this booking (RF-26)."""
+    return _debt(_valid_amounts(booking))
+
+
+def refund_amount(booking):
+    """The cash to give back for this booking, or None if nothing is due (RF-48)."""
+    return _refund(booking, _valid_amounts(booking))
+
+
+def _member_amounts(member):
+    """Valid movements of the member, grouped by booking."""
+    by_booking = {}
+    for booking_id, kind, amount in Movement.objects.filter(member=member, voided_at__isnull=True).values_list(
+        "booking_id", "kind", "amount"
+    ):
+        by_booking.setdefault(booking_id, {})[kind] = amount
+    return by_booking
+
+
+def open_debts(member):
+    """(booking, amount) for each booking of the member with an open debt, oldest first (RF-46)."""
+    amounts = _member_amounts(member)
+    bookings = Booking.objects.filter(pk__in=amounts).select_related("court").order_by("start")
+    return [(booking, debt) for booking in bookings if (debt := _debt(amounts[booking.pk])) > 0]
+
+
+def member_debt(member):
+    """Total debt of the member (RF-26)."""
+    return sum((amount for _, amount in open_debts(member)), ZERO)
+
+
+def refunds_due(member):
+    """(booking, amount) for each booking of the member with cash to give back (RF-48)."""
+    amounts = _member_amounts(member)
+    bookings = Booking.objects.filter(pk__in=amounts).select_related("court").order_by("start")
+    return [(booking, refund) for booking in bookings if (refund := _refund(booking, amounts[booking.pk]))]
+
+
+def _lock(actor, booking):
+    """Only the admin handles money. Lock order user -> booking (RNF-04)."""
+    if not actor.is_admin:
+        raise PermissionDenied
+    User.objects.select_for_update().get(pk=booking.member_id)
+    return Booking.objects.select_for_update(of=("self",)).select_related("court").get(pk=booking.pk)
+
+
+@transaction.atomic
+def register_settlement(actor, booking):
+    """The member pays the whole debt of one booking in cash (RF-54); its strike is removed (RF-39)."""
+    booking = _lock(actor, booking)
+    debt = booking_debt(booking)
+    if debt <= 0:
+        raise DomainError("no_debt_to_settle")
+    before = booking_money_snapshot(booking)
+    Movement.objects.create(
+        member_id=booking.member_id, booking=booking, kind=Movement.Kind.SETTLEMENT, amount=debt, created_by=actor
+    )
+    # The account stays blocked until the admin unblocks it (RF-39, RF-29).
+    withdraw_active_strike(booking, Strike.RemovalCause.SETTLEMENT)
+    log_action(actor, "settlement_registered", booking, before=before, after=booking_money_snapshot(booking))
+    return booking
+
+
+@transaction.atomic
+def register_refund(actor, booking):
+    """The admin gives the cash back for a paid booking cancelled without a charge (RF-48)."""
+    booking = _lock(actor, booking)
+    amount = refund_amount(booking)
+    if amount is None:
+        raise DomainError("no_refund_due")
+    before = booking_money_snapshot(booking)
+    Movement.objects.create(
+        member_id=booking.member_id, booking=booking, kind=Movement.Kind.REFUND, amount=amount, created_by=actor
+    )
+    log_action(actor, "refund_registered", booking, before=before, after=booking_money_snapshot(booking))
+    return booking
