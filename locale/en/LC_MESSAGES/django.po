@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:55+0100\n"
+"POT-Creation-Date: 2026-12-09 16:57+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -157,7 +157,7 @@ msgstr "An admin already exists."
 msgid "La scadenza della tessera è obbligatoria per i tesserati."
 msgstr "Card expiry is required for members."
 
-#: .\accounts\templates\accounts\account.html:5 .\templates\base.html:22
+#: .\accounts\templates\accounts\account.html:5 .\templates\base.html:23
 msgid "Il mio account"
 msgstr "My account"
 
@@ -208,7 +208,7 @@ msgstr "Save"
 
 #: .\accounts\templates\accounts\account.html:34
 #: .\accounts\templates\accounts\password_change.html:5
-#: .\templates\base.html:23
+#: .\templates\base.html:24
 msgid "Cambia password"
 msgstr "Change password"
 
@@ -305,6 +305,7 @@ msgstr "Booking"
 #: .\bookings\templates\bookings\cancel.html:11
 #: .\bookings\templates\bookings\confirm.html:11
 #: .\bookings\templates\bookings\staff\booking_detail.html:20
+#: .\notifications\templates\notifications\notifications.html:16
 msgid "Data"
 msgstr "Date"
 
@@ -1033,6 +1034,35 @@ msgstr "Block removed."
 msgid "Promemoria della tessera creati: %(count)d"
 msgstr "Card reminders created: %(count)d"
 
+#: .\notifications\templates\notifications\notifications.html:5
+#: .\templates\base.html:22
+msgid "Notifiche"
+msgstr "Notifications"
+
+#: .\notifications\templates\notifications\notifications.html:11
+msgid "Segna tutte come lette"
+msgstr "Mark all as read"
+
+#: .\notifications\templates\notifications\notifications.html:16
+msgid "Notifica"
+msgstr "Notification"
+
+#: .\notifications\templates\notifications\notifications.html:24
+msgid "Apri la pagina del tesserato"
+msgstr "Open the member's page"
+
+#: .\notifications\templates\notifications\notifications.html:28
+msgid "Letta"
+msgstr "Read"
+
+#: .\notifications\templates\notifications\notifications.html:32
+msgid "Segna come letta"
+msgstr "Mark as read"
+
+#: .\notifications\templates\notifications\notifications.html:41
+msgid "Nessuna notifica."
+msgstr "No notifications."
+
 #: .\notifications\texts.py:41
 #, python-format
 msgid ""
@@ -1156,6 +1186,6 @@ msgstr "Notification not available."
 msgid "Prenotazione campi"
 msgstr "Court booking"
 
-#: .\templates\base.html:26
+#: .\templates\base.html:27
 msgid "Esci"
 msgstr "Log out"

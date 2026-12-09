@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h1>{% translate "Notifiche" %}</h1>
+
+{% if items %}
+{% if unread_notifications %}
+<form method="post" action="{% url 'notifications_read_all' %}">
+  {% csrf_token %}
+  <button type="submit">{% translate "Segna tutte come lette" %}</button>
+</form>
+{% endif %}
+<table>
+  <thead>
+    <tr><th>{% translate "Data" %}</th><th>{% translate "Notifica" %}</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr{% if not item.is_read %} class="unread"{% endif %}>
+      <td>{{ item.created_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+      <td>
+        {{ item.text }}
+        {% if item.link %}<a href="{{ item.link }}">{% translate "Apri la pagina del tesserato" %}</a>{% endif %}
+      </td>
+      <td>
+        {% if item.is_read %}
+        {% translate "Letta" %}
+        {% else %}
+        <form method="post" action="{% url 'notification_read' item.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit">{% translate "Segna come letta" %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>{% translate "Nessuna notifica." %}</p>
+{% endif %}
+{% endblock %}

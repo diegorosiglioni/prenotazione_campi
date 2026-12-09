@@ -225,3 +225,8 @@ table.calendar td {
 .cell-past {
   background: #f0f2f4;
 }
+
+/* Unread notifications (RF-38). */
+tr.unread td {
+  font-weight: 600;
+}
