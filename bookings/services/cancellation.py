@@ -9,9 +9,12 @@ from accounts.models import User
 from audit.services import log_action
 from bookings.models import ADMIN_REASON_MAX_LENGTH, Booking, Movement, Strike
 from bookings.services.booking import booking_money_snapshot
+from bookings.services.payments import notify_if_debt_opened
 from bookings.services.sanctions import block_if_second_strike, record_strike
 from common.clock import now
 from common.errors import DomainError
+from notifications.models import Notification
+from notifications.services import booking_params, notify
 
 # Members cancel for free while 2 hours or more are left before the start (RF-15, RF-16).
 FREE_CANCELLATION_NOTICE = datetime.timedelta(hours=2)
@@ -88,10 +91,13 @@ def cancel_booking(actor, booking, reason="", charge=False, strike=False):
             amount=booking.price,
             created_by=actor,
         )
-    if strike:
-        record_strike(booking, Strike.Kind.LATE_CANCELLATION)
+    new_strike = record_strike(booking, Strike.Kind.LATE_CANCELLATION) if strike else None
     if by_admin:
         log_action(actor, "booking_cancelled", booking, before=before, after=booking_money_snapshot(booking))
-    if strike:
-        block_if_second_strike(actor, booking.member_id)
+        notify(booking.member_id, Notification.Kind.BOOKING_CANCELLED, reason=reason, **booking_params(booking))
+    if charge:
+        # A paid booking has no debt: the payment covers the charge (RF-17).
+        notify_if_debt_opened(booking)
+    if new_strike is not None:
+        block_if_second_strike(actor, booking.member_id, new_strike)
     return booking

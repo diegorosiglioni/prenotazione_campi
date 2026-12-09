@@ -5,14 +5,17 @@ I requisiti sono in `docs/requisiti-prenotazione-campi.md` e sono la fonte di ve
 Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
-- Pezzi 1–4 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni) realizzati e uniti in `develop`. Pezzo 5 (esiti, pagamenti, debiti e strike) realizzato su `feature/esiti-pagamenti`, in attesa di merge. I piani dei pezzi sono in `docs/piani/`.
+- Pezzi 1–5 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike) realizzati e uniti in `develop`. Pezzo 6 (notifiche e job giornaliero) realizzato su `feature/notifiche`, in attesa di PR. I piani dei pezzi sono in `docs/piani/`.
 - Utente personalizzato `accounts.User` (login con codice tessera); azioni dell'admin registrate con `audit.services.log_action()`.
 - Le regole violate sollevano `common.errors.DomainError(codice)`; ogni codice ha il suo messaggio tradotto in `common/errors.py`.
 - Prenotazioni create solo con `bookings.services.booking.create_booking()`; annullamenti del sistema con `cancel_by_system()`;
   cancellazioni del tesserato e dell'admin con `bookings.services.cancellation.cancel_booking()`.
 - Esiti in `bookings/services/outcomes.py`, debiti, saldi e rimborsi in `payments.py`, strike e sblocco in `sanctions.py`.
   Debito e rimborsi si calcolano sempre dai movimenti validi, mai salvati a parte. Dopo ogni nuovo strike si chiama
-  `block_if_second_strike()`, dopo aver scritto la riga del registro dell'azione.
+  `block_if_second_strike(actor, member_id, new_strike)`, dopo aver scritto la riga del registro dell'azione;
+  `new_strike` (lo strike appena creato, o `None`) serve all'avviso del primo strike.
+- Notifiche create solo con `notifications.services.notify()`, dentro la transazione del servizio che le causa;
+  si salvano tipo e dati, il testo lo scrive `notifications/texts.py` nella lingua di chi legge.
 - Le righe del registro azioni non si modificano mai dopo averle scritte.
 - I test di concorrenza usano `TransactionTestCase` con `serialized_rollback = True`, altrimenti spariscono i campi creati dalla migrazione di dati.
 - Stack concordato: Django + PostgreSQL, template lato server (HTMX solo per il calendario), Docker per sviluppo e deploy.
@@ -77,5 +80,6 @@ Si aggiungono qui solo dopo averli eseguiti davvero.
 - Test: `.\.venv\Scripts\python.exe manage.py test --noinput`
   (`--noinput` elimina senza chiedere un database di test rimasto da un'esecuzione interrotta; senza, Django chiede conferma).
 - Controlli: `.\.venv\Scripts\python.exe manage.py check` e `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`.
+- Promemoria della tessera: `.\.venv\Scripts\python.exe manage.py send_card_reminders` (stampa quanti ne ha creati; rieseguito non crea doppioni).
 - Traduzioni: `.\.venv\Scripts\python.exe manage.py makemessages -l en --ignore=.venv`, tradurre `locale/en/LC_MESSAGES/django.po`,
   poi `.\.venv\Scripts\python.exe manage.py compilemessages --ignore=.venv`.

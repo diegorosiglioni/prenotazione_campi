@@ -8,4 +8,5 @@ urlpatterns = [
     path("", include("accounts.urls")),
     path("", include("bookings.urls")),
     path("", include("courts.urls")),
+    path("", include("notifications.urls")),
 ]

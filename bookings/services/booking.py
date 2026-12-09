@@ -12,6 +12,8 @@ from bookings.models import Booking, Movement, Strike
 from common.clock import now
 from common.errors import DomainError
 from courts.models import Court, CourtBlock
+from notifications.models import Notification
+from notifications.services import booking_params, notify
 
 OPENING_TIME = datetime.time(8, 0)
 CLOSING_TIME = datetime.time(23, 0)
@@ -147,6 +149,7 @@ def create_booking(actor, member, court, start, offered=False):
 
     if by_admin:
         log_action(actor, "booking_created", booking, after=booking_snapshot(booking))
+        notify(member, Notification.Kind.BOOKING_CREATED, offered=offered, **booking_params(booking))
     return booking
 
 
@@ -177,6 +180,7 @@ def cancel_by_system(bookings, reason, actor=None):
 
     Call it inside the caller's transaction, after locking the rows that come first in the lock order.
     When an admin action caused it, each cancelled booking is written to the action log (RNF-07).
+    Each member is notified of each cancelled booking.
     """
     cancelled = []
     to_cancel = (
@@ -194,5 +198,6 @@ def cancel_by_system(bookings, reason, actor=None):
         booking.save()
         if actor is not None:
             log_action(actor, "booking_system_cancelled", booking, before=before, after=booking_snapshot(booking))
+        notify(booking.member_id, Notification.Kind.BOOKING_SYSTEM_CANCELLED, reason=reason, **booking_params(booking))
         cancelled.append(booking)
     return cancelled

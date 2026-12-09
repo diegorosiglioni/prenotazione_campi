@@ -7,6 +7,7 @@ from accounts.models import User
 from audit.services import log_action
 from bookings.models import Booking, Movement, Strike
 from bookings.services.booking import booking_money_snapshot
+from bookings.services.payments import notify_if_debt_opened
 from bookings.services.sanctions import block_if_second_strike, record_strike, withdraw_active_strike
 from common.clock import now
 from common.errors import DomainError
@@ -68,12 +69,16 @@ def _void(booking, kind):
 
 
 def _apply(actor, booking, status):
-    """Money and strike of a new outcome (RF-22 - RF-25). Offered has none (RF-23)."""
+    """Money and strike of a new outcome (RF-22 - RF-25). Offered has none (RF-23).
+
+    Returns the new strike, or None.
+    """
     if status == S.PAID:
         _create(actor, booking, Movement.Kind.PAYMENT)
     elif status in SANCTIONED:
         _create(actor, booking, Movement.Kind.CHARGE)
-        record_strike(booking, SANCTIONED[status])
+        return record_strike(booking, SANCTIONED[status])
+    return None
 
 
 def _undo(booking, status):
@@ -102,10 +107,11 @@ def set_outcome(actor, booking, status):
         raise DomainError("outcome_too_early")
     before = booking_money_snapshot(booking)
     _save_outcome(actor, booking, status)
-    _apply(actor, booking, status)
+    new_strike = _apply(actor, booking, status)
     log_action(actor, "booking_outcome_set", booking, before=before, after=booking_money_snapshot(booking))
+    notify_if_debt_opened(booking)
     # A new strike may block the account (RF-28), logged after the outcome itself.
-    block_if_second_strike(actor, booking.member_id)
+    block_if_second_strike(actor, booking.member_id, new_strike)
     return booking
 
 
@@ -123,13 +129,17 @@ def correct_outcome(actor, booking, status):
         raise DomainError("outcome_settled")
     before = booking_money_snapshot(booking)
     _save_outcome(actor, booking, status)
+    new_strike = None
     if old in SANCTIONED and status in SANCTIONED:
         # Between no-show and unpaid the charge stays; the strike changes kind only while still active.
+        # Same debt and same number of strikes: nothing new to tell the member.
         if withdraw_active_strike(booking, Strike.RemovalCause.CORRECTION) is not None:
             record_strike(booking, SANCTIONED[status])
     else:
         _undo(booking, old)
-        _apply(actor, booking, status)
+        new_strike = _apply(actor, booking, status)
     log_action(actor, "booking_outcome_corrected", booking, before=before, after=booking_money_snapshot(booking))
-    block_if_second_strike(actor, booking.member_id)
+    if new_strike is not None:
+        notify_if_debt_opened(booking)
+    block_if_second_strike(actor, booking.member_id, new_strike)
     return booking

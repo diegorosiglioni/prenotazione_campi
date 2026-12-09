@@ -132,6 +132,8 @@ Calcoli, solo sui movimenti validi:
 
 `user`, `kind`, `params` (JSON), `created_at`, `read_at`, `dedup_key` (facoltativo).
 
+Tipi: `booking_created`, `booking_cancelled`, `booking_system_cancelled`, `first_strike`, `account_blocked`, `member_blocked` (all'admin), `account_unblocked`, `debt_opened`, `strike_removed`, `card_expiring`, `card_expires_today`. Nei `params` vanno i valori che servono al testo, copiati al momento dell'evento (campo, inizio, importo, motivo). Quando nasce ciascuna: `piani/06-notifiche.md`, scelta 1.
+
 Il testo si genera dal `kind` e dai `params` nella lingua corrente dell'utente. Vincolo: (`user`, `dedup_key`) univoco quando `dedup_key` è presente; serve al comando giornaliero per non creare due volte lo stesso avviso (ad esempio `card_expiring:2026-11-30`).
 
 ### `audit.ActionLog`
@@ -177,7 +179,7 @@ Il testo si genera dal `kind` e dai `params` nella lingua corrente dell'utente. 
 | `unblock_member` | utente | `is_blocked` falso; rimuove tutti gli strike attivi con causa `unblock`; il debito resta (RF-29) |
 | `deactivate_member` | utente, poi prenotazioni | `is_active` falso; annulla le prenotazioni non ancora iniziate con `account_deactivated` (RF-40) |
 
-**Secondo strike.** Dopo ogni nuovo strike, se il tesserato ha almeno 2 strike attivi e non è già bloccato: `is_blocked` vero, prenotazioni non ancora iniziate annullate con `account_blocked`, notifica al tesserato e all'admin (RF-28). Se è già bloccato, lo strike si registra senza nuova notifica di blocco.
+**Secondo strike.** Dopo ogni nuovo strike, se il tesserato ha almeno 2 strike attivi e non è già bloccato: `is_blocked` vero, prenotazioni non ancora iniziate annullate con `account_blocked`, notifica al tesserato e all'admin (RF-28). Se è già bloccato, lo strike si registra senza nuova notifica di blocco. Se invece il nuovo strike lascia il tesserato con 1 solo strike attivo e l'account non è bloccato, parte l'avviso del primo strike (RF-27).
 
 **Addebito alla cancellazione dell'admin (RF-17).** Se l'admin sceglie l'addebito, si crea un `charge` del prezzo, anche se la prenotazione è `paid`: in quel caso il pagamento copre l'addebito, quindi nessun debito e nessun rimborso; senza addebito il pagamento diventa un rimborso da restituire (RF-48). Su una `offered` l'addebito non si può scegliere: non c'è un importo da addebitare. Lo strike (`late_cancellation`) si può scegliere per tutte e tre. Le due scelte esistono solo quando lo stato diventa `admin_cancelled`.
 
@@ -283,7 +285,7 @@ Ogni view dell'admin è protetta da un controllo di ruolo; ogni view del tessera
 
 ### Job giornaliero
 
-Il comando `send_card_reminders` crea gli avvisi "Tessera in scadenza" (10 giorni prima) e "La tessera scade oggi" (RF-36), usando `dedup_key` per non duplicarli. Nel deploy gira nel servizio `scheduler`, che lo esegue ogni ora: se un'esecuzione salta, la successiva recupera.
+Il comando `send_card_reminders` crea gli avvisi "Tessera in scadenza" (alla prima esecuzione in cui mancano da 10 a 1 giorni) e "La tessera scade oggi" (solo il giorno stesso) per i tesserati attivi (RF-36), usando `dedup_key` con la data di scadenza per non duplicarli. Nel deploy gira nel servizio `scheduler`, che lo esegue ogni ora: se un'esecuzione salta, la successiva recupera. Il servizio si scrive con il deploy (pezzo 7).
 
 ### Ambienti
 

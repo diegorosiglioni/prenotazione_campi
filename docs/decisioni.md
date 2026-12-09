@@ -85,6 +85,13 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-09 | Correzione dell'esito (RF-50) | Si annullano movimenti e strike ancora attivi dell'esito vecchio e si applicano quelli del nuovo. Tra No-show e Non pagata l'addebito resta e lo strike si sostituisce solo se è ancora attivo. Non si torna a Prenotata |
 | 2026-12-09 | Pagine del pezzo 5 | Esiti, correzione, saldo, rimborso e scelte di addebito e strike nel dettaglio della prenotazione; strike, sblocco e debito nella pagina del tesserato; debito e strike nell'area personale. Caselle di addebito e strike non spuntate in partenza; nessuna finestra di conferma. Lista "da chiudere", debiti di tutti e incassi restano al pezzo 7 |
 | 2026-12-09 | Pezzo 5: notifiche | Nessuna notifica: il pezzo 6 le aggiunge nei servizi di esiti, saldi, strike e sblocco |
+| 2026-12-09 | Pezzo 6: piano | Approvato dall'utente con le proposte consigliate; dettagli in `piani/06-notifiche.md`, sezione 3 |
+| 2026-12-09 | Notifiche (tabella dei requisiti) | Una notifica per ogni evento della tabella, anche quando un'azione ne genera più d'una; anche per gli account disattivati. Nessuna notifica per le azioni del tesserato su sé stesso, la rimozione manuale di uno strike e le correzioni che tolgono uno strike |
+| 2026-12-09 | Primo strike (RF-27) | L'avviso parte quando un nuovo strike lascia il tesserato con esattamente 1 strike attivo e l'account non bloccato (quindi anche dopo uno sblocco o un saldo). La correzione tra No-show e Non pagata non genera avvisi |
+| 2026-12-09 | Debito aperto e strike rimosso (RF-26, RF-39) | "Debito aperto" solo quando il debito della prenotazione diventa maggiore di zero (non per una pagata cancellata con addebito); "strike rimosso" solo se il saldo ha tolto uno strike attivo, ricordando il blocco se l'account è bloccato |
+| 2026-12-09 | Promemoria della tessera (RF-36) | "Tessera in scadenza" alla prima esecuzione in cui mancano da 10 a 1 giorni, con la data di scadenza nel testo; "La tessera scade oggi" solo il giorno stesso. Solo account attivi; una volta per data di scadenza (`dedup_key`), quindi dopo un rinnovo ripartono |
+| 2026-12-09 | Job giornaliero | Nel pezzo 6 solo il comando `send_card_reminders`; il servizio `scheduler` che lo lancia ogni ora arriva con il deploy (pezzo 7) |
+| 2026-12-09 | Pagina delle notifiche (RF-38) | Per tesserato e admin: "Segna come letta" e "Segna tutte come lette", nessun segno automatico all'apertura, nessuna divisione in pagine; contatore dei non letti nel menu. L'avviso di blocco all'admin porta alla pagina del tesserato. Notifiche e letture non vanno nel registro azioni |
 
 ## Ipotesi aperte
 

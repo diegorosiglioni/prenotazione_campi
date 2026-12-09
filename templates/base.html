@@ -19,6 +19,7 @@
       {% else %}
       <a href="{% url 'my_bookings' %}">{% translate "Le mie prenotazioni" %}</a>
       {% endif %}
+      <a href="{% url 'notifications' %}">{% translate "Notifiche" %}{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
       <a href="{% url 'account' %}">{% translate "Il mio account" %}</a>
       <a href="{% url 'password_change' %}">{% translate "Cambia password" %}</a>
       <form method="post" action="{% url 'logout' %}" class="inline">

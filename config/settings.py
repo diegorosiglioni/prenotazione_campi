@@ -60,6 +60,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                # Unread counter in the menu (RF-38).
+                "notifications.context_processors.unread_notifications",
             ],
         },
     },
