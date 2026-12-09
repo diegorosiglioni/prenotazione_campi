@@ -31,3 +31,10 @@ class AdminCancelForm(forms.Form):
         required=False,
         help_text=_("Il tesserato lo vede così come è scritto, senza traduzione."),
     )
+    # Only in the last 2 hours; both start unchecked (RF-17, decision of 2026-12-09).
+    charge = forms.BooleanField(
+        label=_("Addebita l'importo"),
+        required=False,
+        help_text=_("Su una prenotazione già pagata il pagamento copre l'addebito; senza addebito va restituito."),
+    )
+    strike = forms.BooleanField(label=_("Assegna uno strike"), required=False)

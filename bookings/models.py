@@ -85,6 +85,11 @@ class Booking(models.Model):
     system_reason = models.CharField(max_length=30, choices=SystemReason.choices, blank=True)
     # Free text of the admin, never translated (RF-18).
     admin_reason = models.CharField(_("motivo"), max_length=ADMIN_REASON_MAX_LENGTH, blank=True)
+    # Who set the latest outcome (paid, offered, no-show, unpaid) and when (RF-49, RF-50).
+    outcome_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", null=True, blank=True
+    )
+    outcome_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["start", "court"]
@@ -119,7 +124,84 @@ class Booking(models.Model):
                 | (~Q(status=BookingStatus.SYSTEM_CANCELLED) & Q(system_reason="")),
                 name="booking_system_reason_matches_status",
             ),
+            models.CheckConstraint(
+                condition=Q(outcome_by__isnull=True, outcome_at__isnull=True)
+                | Q(outcome_by__isnull=False, outcome_at__isnull=False),
+                name="booking_outcome_by_and_at_together",
+            ),
         ]
 
     def __str__(self):
         return f"{self.court} {timezone.localtime(self.start):%d/%m/%Y %H:%M} ({self.member.card_code})"
+
+
+class Strike(models.Model):
+    """A sanction on the member's account (RF-24, RF-25, RF-17). Never deleted: marked as removed."""
+
+    class Kind(models.TextChoices):
+        NO_SHOW = "no_show", _("no-show")
+        UNPAID = "unpaid", _("non pagata")
+        LATE_CANCELLATION = "late_cancellation", _("cancellazione nelle ultime 2 ore")
+
+    class RemovalCause(models.TextChoices):
+        SETTLEMENT = "settlement", _("saldo del debito")
+        MANUAL = "manual", _("rimosso dall'admin")
+        CORRECTION = "correction", _("correzione dell'esito")
+        UNBLOCK = "unblock", _("sblocco dell'account")
+
+    member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="strikes")
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="strikes")
+    kind = models.CharField(_("tipo"), max_length=20, choices=Kind.choices)
+    created_at = models.DateTimeField(default=now)
+    removed_at = models.DateTimeField(null=True, blank=True)
+    removal_cause = models.CharField(max_length=20, choices=RemovalCause.choices, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            # At most one active strike per booking (specifiche-tecniche, section 2).
+            models.UniqueConstraint(
+                fields=["booking"], condition=Q(removed_at__isnull=True), name="strike_one_active_per_booking"
+            ),
+            models.CheckConstraint(
+                condition=Q(removed_at__isnull=True, removal_cause="")
+                | (Q(removed_at__isnull=False) & ~Q(removal_cause="")),
+                name="strike_removed_at_matches_cause",
+            ),
+        ]
+
+    @property
+    def is_active(self):
+        return self.removed_at is None
+
+
+class Movement(models.Model):
+    """Money tied to a booking: payment, charge, settlement or refund. Never deleted: marked as voided."""
+
+    class Kind(models.TextChoices):
+        PAYMENT = "payment", _("pagamento")
+        CHARGE = "charge", _("addebito")
+        SETTLEMENT = "settlement", _("saldo")
+        REFUND = "refund", _("rimborso")
+
+    member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="movements")
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="movements")
+    kind = models.CharField(_("tipo"), max_length=20, choices=Kind.choices)
+    amount = models.DecimalField(_("importo"), max_digits=6, decimal_places=2)
+    created_at = models.DateTimeField(default=now)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    voided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="movement_amount_positive"),
+            # No double payments, charges, settlements or refunds (RF-54).
+            models.UniqueConstraint(
+                fields=["booking", "kind"], condition=Q(voided_at__isnull=True), name="movement_one_valid_per_kind"
+            ),
+        ]
+
+    @property
+    def is_valid(self):
+        return self.voided_at is None

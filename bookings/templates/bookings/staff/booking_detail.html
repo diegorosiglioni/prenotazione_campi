@@ -6,9 +6,16 @@
 {% block content %}
 <h1>{% translate "Prenotazione" %}</h1>
 {% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+{% if member_debt %}
+{# The member's open debt, to collect before entering (RF-53). #}
+<p class="notice">
+  <strong>{% translate "Debito aperto del tesserato" %}: € {{ member_debt }}</strong> ·
+  <a href="{% url 'staff_user_detail' booking.member.pk %}">{% translate "Vedi il dettaglio" %}</a>
+</p>
+{% endif %}
 <dl class="details">
   <dt>{% translate "Tesserato" %}</dt>
-  <dd><a href="{% url 'staff_user_detail' booking.member.pk %}">{{ booking.member.last_name }} {{ booking.member.first_name }}</a> ({{ booking.member.card_code }})</dd>
+  <dd><a href="{% url 'staff_user_detail' booking.member.pk %}">{{ booking.member.last_name }} {{ booking.member.first_name }}</a> ({{ booking.member.card_code }}){% if booking.member.is_blocked %} · <span class="danger">{% translate "Bloccato" %}</span>{% endif %}</dd>
   <dt>{% translate "Campo" %}</dt><dd>{{ booking.court }}</dd>
   <dt>{% translate "Data" %}</dt><dd>{{ booking.start|date:"l" }} {{ booking.start|date }}</dd>
   <dt>{% translate "Orario" %}</dt><dd>{{ booking.start|time }}–{{ booking.end|time }}</dd>
@@ -17,17 +24,105 @@
   <dt>{% translate "Creata" %}</dt>
   <dd>{{ booking.created_at|date }} {{ booking.created_at|time }} ·
     {% if booking.created_by.is_admin %}{% translate "dall'admin" %}{% else %}{% translate "dal tesserato" %}{% endif %}</dd>
+  {% if booking.outcome_at %}
+  <dt>{% translate "Esito registrato" %}</dt><dd>{{ booking.outcome_at|date }} {{ booking.outcome_at|time }}</dd>
+  {% endif %}
   {% if booking.cancelled_at %}
   <dt>{% translate "Cancellazione" %}</dt><dd>{% include "bookings/_cancellation.html" %}</dd>
   {% endif %}
 </dl>
 
+{% if outcome_buttons %}
+<h2>{% translate "Esito" %}</h2>
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="outcome">
+  <div class="inline-form">
+    {% for status, label, enabled in outcome_buttons %}
+    <button type="submit" name="status" value="{{ status }}"{% if not enabled %} disabled{% endif %}>{{ label }}</button>
+    {% endfor %}
+  </div>
+  {% if outcome_too_early %}
+  <span class="helptext">{% translate "No-show e Non pagata si possono segnare dopo l'inizio dello slot." %}</span>
+  {% endif %}
+</form>
+{% endif %}
+
+{% if corrections %}
+<h2>{% translate "Correggi esito" %}</h2>
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="correct">
+  <div class="inline-form">
+    <label class="inline-label" for="id_correct_status">{% translate "Nuovo esito" %}</label>
+    <select name="status" id="id_correct_status">
+      {% for status, label in corrections %}<option value="{{ status }}">{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit">{% translate "Correggi" %}</button>
+  </div>
+  <span class="helptext">{% translate "Debito e strike si aggiornano; la correzione non sblocca l'account." %}</span>
+</form>
+{% endif %}
+
+{% if movements or strikes or debt or refund %}
+<h2>{% translate "Pagamenti e strike" %}</h2>
+{% if movements %}
+<table>
+  <thead>
+    <tr><th>{% translate "Movimento" %}</th><th>{% translate "Importo" %}</th><th>{% translate "Registrato" %}</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for movement in movements %}
+    <tr{% if not movement.is_valid %} class="muted"{% endif %}>
+      <td>{{ movement.get_kind_display }}</td>
+      <td>€ {{ movement.amount }}</td>
+      <td>{{ movement.created_at|date }} {{ movement.created_at|time }}</td>
+      <td>{% if not movement.is_valid %}{% translate "annullato" %} {{ movement.voided_at|date }} {{ movement.voided_at|time }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if strikes %}
+<p>{% translate "Strike" %}:</p>
+<ul>
+  {% for strike in strikes %}
+  <li>{{ strike.get_kind_display }}, {{ strike.created_at|date }} {{ strike.created_at|time }}{% if strike.is_active %} · {% translate "attivo" %}{% else %} · {% translate "rimosso il" %} {{ strike.removed_at|date }} ({{ strike.get_removal_cause_display }}){% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if debt %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="settle">
+  <p>{% translate "Debito di questa prenotazione" %}: <strong>€ {{ debt }}</strong></p>
+  <button type="submit">{% translate "Registra saldo" %}</button>
+  <span class="helptext">{% translate "Il saldo è per intero e toglie lo strike collegato; non sblocca l'account." %}</span>
+</form>
+{% endif %}
+{% if refund %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="refund">
+  <p>{% translate "Rimborso da restituire" %}: <strong>€ {{ refund }}</strong></p>
+  <button type="submit">{% translate "Registra rimborso" %}</button>
+</form>
+{% endif %}
+{% endif %}
+
 {% if can_cancel %}
 <h2>{% translate "Cancella prenotazione" %}</h2>
 <form method="post" class="card">
   {% csrf_token %}
+  <input type="hidden" name="action" value="cancel">
   <p>{% blocktranslate with status=cancel_status.label %}Lo stato diventerà «{{ status }}» e lo slot tornerà subito prenotabile.{% endblocktranslate %}</p>
-  {{ form.as_div }}
+  <div>{{ form.reason.label_tag }}{{ form.reason.errors }}{{ form.reason }}<span class="helptext">{{ form.reason.help_text }}</span></div>
+  {% if cancel_choices.charge %}
+  <div>{{ form.charge }} {{ form.charge.label_tag }}<span class="helptext">{{ form.charge.help_text }}</span></div>
+  {% endif %}
+  {% if cancel_choices.strike %}
+  <div>{{ form.strike }} {{ form.strike.label_tag }}</div>
+  {% endif %}
   <button type="submit">{% translate "Cancella prenotazione" %}</button>
 </form>
 {% endif %}

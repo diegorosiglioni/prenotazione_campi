@@ -11,6 +11,21 @@
   {% endif %}
 </dl>
 
+{% if not user.is_admin %}
+{# Debt with detail, active strikes and block (RF-46, RF-28). #}
+{% if user.is_blocked %}
+<p class="error-box">{% translate "Account bloccato: puoi accedere ma non prenotare. Contatta l'admin." %}</p>
+{% endif %}
+<p>{% blocktranslate with count=active_strikes %}Strike attivi: {{ count }}{% endblocktranslate %}</p>
+{% if debts %}
+<p><strong>{% translate "Debito aperto" %}: € {{ debt_total }}</strong></p>
+{% include "bookings/_money_table.html" with rows=debts %}
+<p class="helptext">{% translate "Il debito si salda in contanti in sede." %}</p>
+{% else %}
+<p>{% translate "Nessun debito aperto." %}</p>
+{% endif %}
+{% endif %}
+
 <form method="post" class="card">
   {% csrf_token %}
   {{ form.as_div }}

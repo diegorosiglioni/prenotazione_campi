@@ -6,8 +6,56 @@
 <p>
   {% translate "Codice tessera" %}: {{ member.card_code }} ·
   {% if member.is_active %}{% translate "Attivo" %}{% else %}<span class="danger">{% translate "Disattivato" %}</span>{% endif %}
+  {% if member.is_blocked %}· <span class="danger">{% translate "Bloccato" %}</span>{% endif %}
   {% if member.must_change_password %}· {% translate "Deve cambiare la password" %}{% endif %}
 </p>
+
+<h2>{% translate "Debito e strike" %}</h2>
+{% if member.is_blocked %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="unblock">
+  <p>{% translate "L'account è bloccato: non può prenotare. Lo sblocco azzera gli strike attivi; il debito resta." %}</p>
+  <button type="submit">{% translate "Sblocca account" %}</button>
+</form>
+{% endif %}
+{% if debts %}
+<p><strong>{% translate "Debito aperto" %}: € {{ debt_total }}</strong></p>
+{% include "bookings/_money_table.html" with rows=debts %}
+{% else %}
+<p>{% translate "Nessun debito aperto." %}</p>
+{% endif %}
+{% if refunds %}
+<p><strong>{% translate "Rimborsi da restituire" %}</strong></p>
+{% include "bookings/_money_table.html" with rows=refunds %}
+{% endif %}
+<table>
+  <thead>
+    <tr><th>{% translate "Strike" %}</th><th>{% translate "Prenotazione" %}</th><th>{% translate "Data" %}</th><th>{% translate "Stato" %}</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for strike in strikes %}
+    <tr{% if not strike.is_active %} class="muted"{% endif %}>
+      <td>{{ strike.get_kind_display }}</td>
+      <td><a href="{% url 'staff_booking_detail' strike.booking_id %}">{{ strike.booking.court }} {{ strike.booking.start|date }}</a></td>
+      <td>{{ strike.created_at|date }}</td>
+      <td>{% if strike.is_active %}{% translate "attivo" %}{% else %}{% translate "rimosso il" %} {{ strike.removed_at|date }} ({{ strike.get_removal_cause_display }}){% endif %}</td>
+      <td>
+        {% if strike.is_active %}
+        <form method="post" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="remove_strike">
+          <input type="hidden" name="strike" value="{{ strike.pk }}">
+          <button type="submit">{% translate "Rimuovi" %}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">{% translate "Nessuno strike." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
 
 <h2>{% translate "Dati" %}</h2>
 <form method="post" class="card">

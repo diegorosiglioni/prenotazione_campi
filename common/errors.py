@@ -19,6 +19,12 @@ MESSAGES = {
         "Mancano meno di 2 ore all'inizio: non puoi più cancellare dal sito. Contatta l'admin."
     ),
     "invalid_transition": _("Questa operazione non è possibile nello stato attuale della prenotazione."),
+    "outcome_too_early": _("No-show e Non pagata si possono segnare solo dopo l'inizio dello slot."),
+    "outcome_settled": _(
+        "Il debito di questa prenotazione è già stato saldato: l'esito si può correggere solo tra No-show e Non pagata."
+    ),
+    "no_debt_to_settle": _("Questa prenotazione non ha un debito da saldare."),
+    "no_refund_due": _("Questa prenotazione non ha un rimborso da restituire."),
 }
 
 

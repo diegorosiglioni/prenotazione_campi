@@ -22,7 +22,10 @@
       <td>{{ member.first_name }}</td>
       <td>{{ member.card_code }}</td>
       <td>{{ member.card_expiry }}</td>
-      <td>{% if member.is_active %}{% translate "Attivo" %}{% else %}{% translate "Disattivato" %}{% endif %}</td>
+      <td>
+        {% if member.is_active %}{% translate "Attivo" %}{% else %}{% translate "Disattivato" %}{% endif %}
+        {% if member.is_blocked %}· <span class="danger">{% translate "Bloccato" %}</span>{% endif %}
+      </td>
       <td><a href="{% url 'staff_user_detail' member.pk %}">{% translate "Apri" %}</a></td>
     </tr>
     {% empty %}

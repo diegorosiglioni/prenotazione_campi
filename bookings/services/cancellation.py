@@ -7,8 +7,9 @@ from django.db import transaction
 
 from accounts.models import User
 from audit.services import log_action
-from bookings.models import ADMIN_REASON_MAX_LENGTH, Booking
-from bookings.services.booking import booking_snapshot
+from bookings.models import ADMIN_REASON_MAX_LENGTH, Booking, Movement, Strike
+from bookings.services.booking import booking_money_snapshot
+from bookings.services.sanctions import block_if_second_strike, record_strike
 from common.clock import now
 from common.errors import DomainError
 
@@ -32,12 +33,13 @@ def admin_can_cancel(booking):
 
 
 @transaction.atomic
-def cancel_booking(actor, booking, reason=""):
+def cancel_booking(actor, booking, reason="", charge=False, strike=False):
     """Cancel `booking` as `actor`, member or admin.
 
     Member: only own bookings, without a reason, 2 hours or more before the start -> cancelled.
     Admin: until the end of the slot, with an optional reason -> cancelled before the last 2 hours,
-    admin_cancelled afterwards (RF-17, RF-19). Charge and strike of RF-17 arrive with piece 5.
+    admin_cancelled afterwards (RF-17, RF-19). Only for admin_cancelled the admin chooses whether to
+    charge the price (not for offered bookings) and whether to add a strike.
     Raises DomainError with the code of the broken rule.
     """
     reason = reason.strip()
@@ -64,12 +66,32 @@ def cancel_booking(actor, booking, reason=""):
             raise DomainError("too_late_to_cancel")
         status = Booking.Status.CANCELLED
 
-    before = booking_snapshot(booking)
+    late = status == Booking.Status.ADMIN_CANCELLED
+    if (charge or strike) and not late:
+        raise ValueError("Charge and strike can be chosen only when the admin cancels in the last 2 hours.")
+    if charge and booking.status == Booking.Status.OFFERED:
+        # Nothing to charge on an offered booking (decision of 2026-12-09).
+        raise ValueError("An offered booking cannot be charged.")
+
+    before = booking_money_snapshot(booking)
     booking.status = status
     booking.cancelled_by = actor
     booking.cancelled_at = now()
     booking.admin_reason = reason
     booking.save()
+    if charge:
+        # On a paid booking the payment covers the charge: no debt and no refund (RF-17, RF-48).
+        Movement.objects.create(
+            member_id=booking.member_id,
+            booking=booking,
+            kind=Movement.Kind.CHARGE,
+            amount=booking.price,
+            created_by=actor,
+        )
+    if strike:
+        record_strike(booking, Strike.Kind.LATE_CANCELLATION)
     if by_admin:
-        log_action(actor, "booking_cancelled", booking, before=before, after=booking_snapshot(booking))
+        log_action(actor, "booking_cancelled", booking, before=before, after=booking_money_snapshot(booking))
+    if strike:
+        block_if_second_strike(actor, booking.member_id)
     return booking

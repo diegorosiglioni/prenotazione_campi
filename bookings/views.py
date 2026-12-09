@@ -2,7 +2,7 @@ import datetime
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
+from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +18,20 @@ from bookings.services.cancellation import (
     cancel_booking,
     is_free_cancellation,
     member_can_cancel,
+)
+from bookings.services.outcomes import (
+    OUTCOME_STATUSES,
+    allowed_corrections,
+    allowed_outcomes,
+    correct_outcome,
+    set_outcome,
+)
+from bookings.services.payments import (
+    booking_debt,
+    member_debt,
+    refund_amount,
+    register_refund,
+    register_settlement,
 )
 from common.clock import now
 from common.errors import DomainError
@@ -128,27 +142,93 @@ def cancel(request, pk):
     return render(request, "bookings/cancel.html", context)
 
 
+def _cancel_choices(booking):
+    """Which of charge and strike the admin may choose now (RF-17): only in the last 2 hours, no charge on offered."""
+    late = admin_can_cancel(booking) and not is_free_cancellation(booking)
+    return {"charge": late and booking.status != Booking.Status.OFFERED, "strike": late}
+
+
+class SuspiciousRequest(Exception):
+    """A request the pages never send: answered with 400."""
+
+
+def _requested_outcome(request):
+    status = request.POST.get("status")
+    if status not in OUTCOME_STATUSES:
+        raise SuspiciousRequest
+    return status
+
+
 @admin_required
 def staff_booking_detail(request, pk):
-    """The admin's page of one booking: details, history and cancellation with an optional reason (RF-17 - RF-20)."""
-    queryset = Booking.objects.select_related("member", "court", "created_by", "cancelled_by")
+    """The admin's page of one booking: outcome, money, strike, history and cancellation (RF-17 - RF-25, RF-48 - RF-54)."""
+    queryset = Booking.objects.select_related("member", "court", "created_by", "cancelled_by", "outcome_by")
     booking = get_object_or_404(queryset, pk=pk)
-    # An empty POST is still a request to cancel: the reason is optional (RF-18).
-    form = AdminCancelForm(request.POST if request.method == "POST" else None)
+    user = request.user
+    cancel_form = AdminCancelForm()
     error = None
-    if request.method == "POST" and form.is_valid():
+
+    if request.method == "POST":
+        action = request.POST.get("action")
         try:
-            cancel_booking(request.user, booking, reason=form.cleaned_data["reason"])
+            if action == "cancel":
+                cancel_form = AdminCancelForm(request.POST)
+                if cancel_form.is_valid():
+                    # Choices that do not apply (an old page, a hand-made request) are ignored.
+                    choices = _cancel_choices(booking)
+                    data = cancel_form.cleaned_data
+                    cancel_booking(
+                        user,
+                        booking,
+                        reason=data["reason"],
+                        charge=data["charge"] and choices["charge"],
+                        strike=data["strike"] and choices["strike"],
+                    )
+                    messages.success(request, gettext("Prenotazione cancellata."))
+                    return redirect("staff_booking_detail", pk=pk)
+            elif action == "outcome":
+                set_outcome(user, booking, _requested_outcome(request))
+                messages.success(request, gettext("Esito registrato."))
+                return redirect("staff_booking_detail", pk=pk)
+            elif action == "correct":
+                correct_outcome(user, booking, _requested_outcome(request))
+                messages.success(request, gettext("Esito corretto."))
+                return redirect("staff_booking_detail", pk=pk)
+            elif action == "settle":
+                register_settlement(user, booking)
+                messages.success(request, gettext("Saldo registrato."))
+                return redirect("staff_booking_detail", pk=pk)
+            elif action == "refund":
+                register_refund(user, booking)
+                messages.success(request, gettext("Rimborso registrato."))
+                return redirect("staff_booking_detail", pk=pk)
+            else:
+                return HttpResponseBadRequest()
+        except SuspiciousRequest:
+            return HttpResponseBadRequest()
         except DomainError as domain_error:
             error = domain_error.message
-        else:
-            messages.success(request, gettext("Prenotazione cancellata."))
-            return redirect("staff_booking_detail", pk=pk)
+        booking = get_object_or_404(queryset, pk=pk)
+
+    booked = booking.status == Booking.Status.BOOKED
+    allowed = allowed_outcomes(booking)
     context = {
         "booking": booking,
-        "form": form,
+        "form": cancel_form,
         "error": error,
+        # Debt of the member in evidence, to collect it before entering (RF-53).
+        "member_debt": member_debt(booking.member),
+        "outcome_buttons": (
+            [(status, Booking.Status(status).label, status in allowed) for status in OUTCOME_STATUSES] if booked else []
+        ),
+        "outcome_too_early": booked and len(allowed) < len(OUTCOME_STATUSES),
+        "corrections": [(status, Booking.Status(status).label) for status in allowed_corrections(booking)],
+        "movements": booking.movements.all(),
+        "strikes": booking.strikes.all(),
+        "debt": booking_debt(booking),
+        "refund": refund_amount(booking),
         "can_cancel": admin_can_cancel(booking),
+        "cancel_choices": _cancel_choices(booking),
         # Before the last 2 hours the result is "Cancellata", afterwards "Cancellata dall'admin" (RF-17).
         "cancel_status": Booking.Status.CANCELLED if is_free_cancellation(booking) else Booking.Status.ADMIN_CANCELLED,
     }

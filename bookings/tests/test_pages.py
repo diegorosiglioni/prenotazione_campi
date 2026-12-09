@@ -5,7 +5,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.tests.helpers import make_admin, make_member
-from bookings.models import Booking
+from bookings.models import Booking, Movement, Strike
+from bookings.services.cancellation import cancel_booking
+from bookings.services.outcomes import set_outcome
+from bookings.services.payments import booking_debt
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from courts.models import CourtBlock
@@ -298,7 +301,7 @@ class AdminBookingDetailTests(PageTestCase):
         response = self.get(detail_url(booking), self.admin)
         for text in ("Bianchi Lucia", "Tennis 1", "21/10/2026", "18:00", "Prenotata", "Cancella prenotazione"):
             self.assertContains(response, text)
-        response = self.post(detail_url(booking), self.admin, {"reason": "Torneo sociale"})
+        response = self.post(detail_url(booking), self.admin, {"action": "cancel", "reason": "Torneo sociale"})
         self.assertRedirects(response, detail_url(booking), fetch_redirect_response=False)
         booking.refresh_from_db()
         self.assertEqual((booking.status, booking.admin_reason), (Booking.Status.CANCELLED, "Torneo sociale"))
@@ -311,13 +314,13 @@ class AdminBookingDetailTests(PageTestCase):
         booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 20, 11, 0))
         response = self.get(detail_url(booking), self.admin)
         self.assertContains(response, "Cancellata dall&#x27;admin")
-        self.post(detail_url(booking), self.admin)
+        self.post(detail_url(booking), self.admin, {"action": "cancel"})
         booking.refresh_from_db()
         self.assertEqual(booking.status, Booking.Status.ADMIN_CANCELLED)
 
     def test_rf18_reason_longer_than_200_refused(self):
         booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
-        response = self.post(detail_url(booking), self.admin, {"reason": "x" * 201})
+        response = self.post(detail_url(booking), self.admin, {"action": "cancel", "reason": "x" * 201})
         self.assertEqual(response.status_code, 200)
         booking.refresh_from_db()
         self.assertEqual(booking.status, Booking.Status.BOOKED)
@@ -329,7 +332,7 @@ class AdminBookingDetailTests(PageTestCase):
             with self.subTest(status=booking.status):
                 response = self.get(detail_url(booking), self.admin)
                 self.assertNotContains(response, "Cancella prenotazione")
-        response = self.post(detail_url(ended), self.admin)
+        response = self.post(detail_url(ended), self.admin, {"action": "cancel"})
         self.assertContains(response, "Questa operazione non è possibile nello stato attuale della prenotazione.")
 
     def test_rf01_member_gets_403_on_booking_detail(self):
@@ -343,3 +346,125 @@ class AdminBookingDetailTests(PageTestCase):
         self.assertContains(response, f'href="{detail_url(booking)}"')
         response = self.get(calendar_url(DAY), self.mario)
         self.assertNotContains(response, detail_url(booking))
+
+
+class OutcomePageTests(PageTestCase):
+    """Outcomes, money and strikes on the admin's booking page (piece 5)."""
+
+    def past(self, member=None, day=19):
+        return insert_booking(member or self.lucia, "tennis_1", rome(2026, 10, day, 18, 0))
+
+    def outcome(self, booking, status):
+        with fixed_now(NOW):
+            set_outcome(self.admin, booking, status)
+        booking.refresh_from_db()
+        return booking
+
+    def test_rf53_detail_shows_member_debt(self):
+        self.outcome(self.past(), Booking.Status.NO_SHOW)
+        upcoming = insert_booking(self.lucia, "tennis_2", rome(2026, 10, 21, 18, 0))
+        response = self.get(detail_url(upcoming), self.admin)
+        self.assertContains(response, "Debito aperto del tesserato")
+        self.assertContains(response, "€ 18,00")
+        other = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
+        self.assertNotContains(self.get(detail_url(other), self.admin), "Debito aperto del tesserato")
+
+    def test_rf49_outcome_buttons_on_detail(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, 'name="status" value="paid"')
+        self.assertContains(response, 'name="status" value="no_show" disabled')
+        self.assertContains(response, "No-show e Non pagata si possono segnare dopo l'inizio dello slot.")
+        self.admin.language = "en"
+        self.admin.save()
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, "No-show and Unpaid can be set after the slot has started.")
+        response = self.post(detail_url(booking), self.admin, {"action": "outcome", "status": "paid"})
+        self.assertRedirects(response, detail_url(booking), fetch_redirect_response=False)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.PAID)
+
+    def test_rf49_outcome_too_early_message(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.post(detail_url(booking), self.admin, {"action": "outcome", "status": "no_show"})
+        self.assertContains(response, "solo dopo l&#x27;inizio dello slot")
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.BOOKED)
+
+    def test_rf50_correct_outcome_from_detail(self):
+        booking = self.outcome(self.past(), Booking.Status.NO_SHOW)
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, "Correggi esito")
+        self.assertContains(response, "Strike")
+        response = self.post(detail_url(booking), self.admin, {"action": "correct", "status": "paid"})
+        self.assertRedirects(response, detail_url(booking), fetch_redirect_response=False)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.PAID)
+        response = self.get(detail_url(booking), self.admin)
+        for text in ("Esito corretto.", "annullato", "correzione dell&#x27;esito"):
+            self.assertContains(response, text)
+
+    def test_rf54_settlement_from_detail(self):
+        booking = self.outcome(self.past(), Booking.Status.NO_SHOW)
+        self.assertContains(self.get(detail_url(booking), self.admin), "Registra saldo")
+        response = self.post(detail_url(booking), self.admin, {"action": "settle"})
+        self.assertRedirects(response, detail_url(booking), fetch_redirect_response=False)
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, "Saldo registrato.")
+        self.assertNotContains(response, "Registra saldo")
+        # A second submission, from an old page, shows the rule and records nothing.
+        response = self.post(detail_url(booking), self.admin, {"action": "settle"})
+        self.assertContains(response, "Questa prenotazione non ha un debito da saldare.")
+        self.assertEqual(Movement.objects.filter(kind=Movement.Kind.SETTLEMENT).count(), 1)
+
+    def test_rf48_refund_from_detail(self):
+        booking = self.outcome(insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0)), Booking.Status.PAID)
+        with fixed_now(NOW):
+            cancel_booking(self.lucia, booking)
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, "Rimborso da restituire")
+        self.assertContains(response, "Registra rimborso")
+        self.post(detail_url(booking), self.admin, {"action": "refund"})
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, "Rimborso registrato.")
+        self.assertNotContains(response, "Registra rimborso")
+
+    def test_rf17_cancel_with_choices_from_detail(self):
+        late = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 20, 11, 0))
+        response = self.get(detail_url(late), self.admin)
+        self.assertContains(response, "Addebita l&#x27;importo")
+        self.assertContains(response, "Assegna uno strike")
+        self.post(detail_url(late), self.admin, {"action": "cancel", "charge": "on", "strike": "on"})
+        late.refresh_from_db()
+        self.assertEqual(late.status, Booking.Status.ADMIN_CANCELLED)
+        self.assertEqual(booking_debt(late), late.price)
+        self.assertTrue(Strike.objects.filter(booking=late, kind=Strike.Kind.LATE_CANCELLATION).exists())
+
+        offered = insert_booking(self.lucia, "tennis_2", rome(2026, 10, 20, 11, 0), status=Booking.Status.OFFERED)
+        response = self.get(detail_url(offered), self.admin)
+        self.assertNotContains(response, "Addebita l&#x27;importo")
+        self.assertContains(response, "Assegna uno strike")
+        # Choices sent anyway where they do not apply are ignored.
+        self.post(detail_url(offered), self.admin, {"action": "cancel", "charge": "on"})
+        self.assertFalse(Movement.objects.filter(booking=offered).exists())
+
+        early = insert_booking(self.lucia, "bocce", rome(2026, 10, 21, 18, 0))
+        response = self.get(detail_url(early), self.admin)
+        self.assertNotContains(response, "Assegna uno strike")
+        self.post(detail_url(early), self.admin, {"action": "cancel", "charge": "on", "strike": "on"})
+        early.refresh_from_db()
+        self.assertEqual(early.status, Booking.Status.CANCELLED)
+        self.assertFalse(Strike.objects.filter(booking=early).exists())
+
+    def test_rf01_member_cannot_post_outcomes(self):
+        booking = self.past(self.mario)
+        response = self.post(detail_url(booking), self.mario, {"action": "outcome", "status": "paid"})
+        self.assertEqual(response.status_code, 403)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.BOOKED)
+
+    def test_unknown_action_or_status_is_a_bad_request(self):
+        booking = self.past()
+        for data in ({"action": "nothing"}, {}, {"action": "outcome", "status": "cancelled"}):
+            with self.subTest(data=data):
+                self.assertEqual(self.post(detail_url(booking), self.admin, data).status_code, 400)

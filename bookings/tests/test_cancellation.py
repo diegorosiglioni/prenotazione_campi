@@ -1,14 +1,17 @@
 import datetime
 from contextlib import contextmanager
+from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
 from audit.models import ActionLog
-from bookings.models import Booking
+from bookings.models import Booking, Movement, Strike
 from bookings.services.booking import create_booking
 from bookings.services.cancellation import cancel_booking
+from bookings.services.outcomes import set_outcome
+from bookings.services.payments import booking_debt, refund_amount
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from common.errors import DomainError
@@ -25,9 +28,9 @@ class CancellationTestCase(TestCase):
         self.mario = make_member(card_code="MARIO")
         self.lucia = make_member(card_code="LUCIA")
 
-    def cancel(self, actor, booking, reason="", now=NOW):
+    def cancel(self, actor, booking, reason="", now=NOW, **choices):
         with fixed_now(now):
-            return cancel_booking(actor, booking, reason=reason)
+            return cancel_booking(actor, booking, reason=reason, **choices)
 
     @contextmanager
     def assert_refused(self, code):
@@ -185,3 +188,83 @@ class EffectsTests(CancellationTestCase):
         booking = insert_booking(self.mario, "tennis_1", START)
         self.cancel(self.mario, booking)
         self.assertFalse(ActionLog.objects.exists())
+
+
+class LateCancellationChoicesTests(CancellationTestCase):
+    """Charge and strike chosen by the admin in the last 2 hours (RF-17)."""
+
+    def late(self, booking, **choices):
+        self.cancel(self.admin, booking, now=START, **choices)
+        booking.refresh_from_db()
+        return booking
+
+    def test_rf17_admin_charge_and_strike_choices(self):
+        cases = [
+            (False, False, None, False),
+            (True, False, Decimal("18.00"), False),
+            (False, True, None, True),
+            (True, True, Decimal("18.00"), True),
+        ]
+        for charge, strike, debt, has_strike in cases:
+            with self.subTest(charge=charge, strike=strike):
+                booking = self.late(insert_booking(self.mario, "tennis_1", START), charge=charge, strike=strike)
+                self.assertEqual(booking.status, Booking.Status.ADMIN_CANCELLED)
+                self.assertEqual(booking_debt(booking), debt or Decimal("0"))
+                self.assertEqual(
+                    Strike.objects.filter(booking=booking, kind=Strike.Kind.LATE_CANCELLATION).exists(), has_strike
+                )
+                Strike.objects.filter(booking=booking).update(
+                    removed_at=NOW, removal_cause=Strike.RemovalCause.MANUAL
+                )
+
+    def test_rf17_offered_strike_only(self):
+        booking = insert_booking(self.mario, "tennis_1", START, status=Booking.Status.OFFERED)
+        with self.assertRaises(ValueError):
+            self.late(booking, charge=True)
+        booking = self.late(booking, strike=True)
+        self.assertFalse(Movement.objects.exists())
+        self.assertTrue(Strike.objects.filter(booking=booking).exists())
+
+    def test_rf17_paid_with_charge_no_debt_no_refund(self):
+        booking = self.paid()
+        booking = self.late(booking, charge=True)
+        self.assertEqual(booking_debt(booking), Decimal("0"))
+        self.assertIsNone(refund_amount(booking))
+
+    def test_rf48_paid_without_charge_refund_due(self):
+        booking = self.late(self.paid())
+        self.assertEqual(refund_amount(booking), booking.price)
+
+    def test_rf17_choices_refused_outside_last_two_hours(self):
+        booking = insert_booking(self.mario, "tennis_1", START)
+        for choice in ("charge", "strike"):
+            with self.subTest(choice=choice):
+                with self.assertRaises(ValueError):
+                    self.cancel(self.admin, booking, **{choice: True})
+                with self.assertRaises((ValueError, PermissionDenied)):
+                    self.cancel(self.mario, booking, **{choice: True})
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.BOOKED)
+
+    def test_rf28_late_cancellation_strike_can_block(self):
+        earlier = insert_booking(self.mario, "tennis_1", rome(2026, 10, 19, 18, 0))
+        with fixed_now(NOW):
+            set_outcome(self.admin, earlier, Booking.Status.NO_SHOW)
+        future = insert_booking(self.mario, "tennis_1", rome(2026, 10, 25, 18, 0))
+        self.late(insert_booking(self.mario, "tennis_2", START), strike=True)
+        self.mario.refresh_from_db()
+        future.refresh_from_db()
+        self.assertTrue(self.mario.is_blocked)
+        self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)
+
+    def test_rnf07_late_cancellation_logs_charge_and_strike(self):
+        booking = self.late(insert_booking(self.mario, "tennis_1", START), charge=True, strike=True)
+        log = ActionLog.objects.get(action="booking_cancelled", object_id=booking.pk)
+        self.assertEqual([m["kind"] for m in log.after["movements"]], ["charge"])
+        self.assertEqual([s["kind"] for s in log.after["strikes"]], ["late_cancellation"])
+
+    def paid(self):
+        booking = insert_booking(self.mario, "tennis_1", START)
+        with fixed_now(NOW):
+            set_outcome(self.admin, booking, Booking.Status.PAID)
+        return booking
