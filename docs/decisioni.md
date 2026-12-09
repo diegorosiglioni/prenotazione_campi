@@ -92,6 +92,7 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-09 | Promemoria della tessera (RF-36) | "Tessera in scadenza" alla prima esecuzione in cui mancano da 10 a 1 giorni, con la data di scadenza nel testo; "La tessera scade oggi" solo il giorno stesso. Solo account attivi; una volta per data di scadenza (`dedup_key`), quindi dopo un rinnovo ripartono |
 | 2026-12-09 | Job giornaliero | Nel pezzo 6 solo il comando `send_card_reminders`; il servizio `scheduler` che lo lancia ogni ora arriva con il deploy (pezzo 7) |
 | 2026-12-09 | Pagina delle notifiche (RF-38) | Per tesserato e admin: "Segna come letta" e "Segna tutte come lette", nessun segno automatico all'apertura, nessuna divisione in pagine; contatore dei non letti nel menu. L'avviso di blocco all'admin porta alla pagina del tesserato. Notifiche e letture non vanno nel registro azioni |
+| 2026-12-09 | Pezzo 7: piano | Approvato dall'utente con le proposte consigliate; dettagli in `piani/07-pannello-admin.md`, sezione 3 |
 
 ## Ipotesi aperte
 
