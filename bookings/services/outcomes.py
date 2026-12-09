@@ -48,6 +48,18 @@ def allowed_corrections(booking):
     ]
 
 
+def bookings_to_close():
+    """Ended bookings still without an outcome, oldest first (Funzioni admin, punto 4)."""
+    return Booking.objects.filter(status=S.BOOKED, end__lte=now()).select_related("member", "court").order_by(
+        "start", "court"
+    )
+
+
+def to_close_count():
+    """How many bookings are waiting for an outcome: the counter in the admin menu."""
+    return Booking.objects.filter(status=S.BOOKED, end__lte=now()).count()
+
+
 def _lock(actor, booking, status):
     if not actor.is_admin:
         raise PermissionDenied

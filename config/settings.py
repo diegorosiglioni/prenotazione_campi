@@ -62,6 +62,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 # Unread counter in the menu (RF-38).
                 "notifications.context_processors.unread_notifications",
+                # Bookings to close, always visible to the admin (Funzioni admin, punto 4).
+                "bookings.context_processors.to_close",
             ],
         },
     },

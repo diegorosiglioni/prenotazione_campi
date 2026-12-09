@@ -23,6 +23,7 @@ from bookings.services.outcomes import (
     OUTCOME_STATUSES,
     allowed_corrections,
     allowed_outcomes,
+    bookings_to_close,
     correct_outcome,
     set_outcome,
 )
@@ -233,3 +234,9 @@ def staff_booking_detail(request, pk):
         "cancel_status": Booking.Status.CANCELLED if is_free_cancellation(booking) else Booking.Status.ADMIN_CANCELLED,
     }
     return render(request, "bookings/staff/booking_detail.html", context)
+
+
+@admin_required
+def staff_to_close(request):
+    """Ended bookings without an outcome; the outcome is set from the booking page (Funzioni admin, punto 4)."""
+    return render(request, "bookings/staff/to_close.html", {"bookings": bookings_to_close()})

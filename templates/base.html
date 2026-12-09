@@ -14,8 +14,9 @@
     <nav>
       <a href="{% url 'calendar' %}">{% translate "Calendario" %}</a>
       {% if user.is_admin %}
-      <a href="{% url 'staff_courts' %}">{% translate "Prezzi e blocchi" %}</a>
+      <a href="{% url 'staff_to_close' %}">{% translate "Da chiudere" %} ({{ to_close_count }})</a>
       <a href="{% url 'staff_users' %}">{% translate "Utenti" %}</a>
+      <a href="{% url 'staff_courts' %}">{% translate "Prezzi e blocchi" %}</a>
       {% else %}
       <a href="{% url 'my_bookings' %}">{% translate "Le mie prenotazioni" %}</a>
       {% endif %}
