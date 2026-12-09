@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 14:14+0100\n"
+"POT-Creation-Date: 2026-12-09 15:55+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -83,7 +83,7 @@ msgstr ""
 "characters."
 
 #: .\accounts\models.py:47 .\bookings\forms.py:17
-#: .\bookings\templates\bookings\staff\booking_detail.html:10
+#: .\bookings\templates\bookings\staff\booking_detail.html:17
 msgid "Tesserato"
 msgstr "Member"
 
@@ -120,6 +120,8 @@ msgid "lingua"
 msgstr "language"
 
 #: .\accounts\models.py:65
+#: .\accounts\templates\accounts\staff\user_detail.html:42
+#: .\bookings\templates\bookings\staff\booking_detail.html:90
 msgid "attivo"
 msgstr "active"
 
@@ -176,12 +178,35 @@ msgid "Scadenza tessera"
 msgstr "Card expiry"
 
 #: .\accounts\templates\accounts\account.html:17
-#: .\accounts\templates\accounts\staff\user_detail.html:17
+msgid "Account bloccato: puoi accedere ma non prenotare. Contatta l'admin."
+msgstr "Account blocked: you can log in but not book. Contact the admin."
+
+#: .\accounts\templates\accounts\account.html:19
+#, python-format
+msgid "Strike attivi: %(count)s"
+msgstr "Active strikes: %(count)s"
+
+#: .\accounts\templates\accounts\account.html:21
+#: .\accounts\templates\accounts\staff\user_detail.html:23
+msgid "Debito aperto"
+msgstr "Open debt"
+
+#: .\accounts\templates\accounts\account.html:23
+msgid "Il debito si salda in contanti in sede."
+msgstr "The debt is paid in cash on site."
+
+#: .\accounts\templates\accounts\account.html:25
+#: .\accounts\templates\accounts\staff\user_detail.html:26
+msgid "Nessun debito aperto."
+msgstr "No open debt."
+
+#: .\accounts\templates\accounts\account.html:32
+#: .\accounts\templates\accounts\staff\user_detail.html:65
 #: .\courts\templates\courts\staff\courts.html:25
 msgid "Salva"
 msgstr "Save"
 
-#: .\accounts\templates\accounts\account.html:19
+#: .\accounts\templates\accounts\account.html:34
 #: .\accounts\templates\accounts\password_change.html:5
 #: .\templates\base.html:23
 msgid "Cambia password"
@@ -218,53 +243,121 @@ msgid "Crea account"
 msgstr "Create account"
 
 #: .\accounts\templates\accounts\staff\user_create.html:11
-#: .\accounts\templates\accounts\staff\user_detail.html:44
+#: .\accounts\templates\accounts\staff\user_detail.html:92
 msgid "Torna all'elenco"
 msgstr "Back to the list"
 
 #: .\accounts\templates\accounts\staff\user_detail.html:8
-#: .\accounts\templates\accounts\staff\user_list.html:25
+#: .\accounts\templates\accounts\staff\user_list.html:26
 msgid "Attivo"
 msgstr "Active"
 
 #: .\accounts\templates\accounts\staff\user_detail.html:8
-#: .\accounts\templates\accounts\staff\user_list.html:25
+#: .\accounts\templates\accounts\staff\user_list.html:26
 msgid "Disattivato"
 msgstr "Deactivated"
 
 #: .\accounts\templates\accounts\staff\user_detail.html:9
+#: .\accounts\templates\accounts\staff\user_list.html:27
+#: .\bookings\templates\bookings\_calendar.html:43
+#: .\bookings\templates\bookings\staff\booking_detail.html:18
+msgid "Bloccato"
+msgstr "Blocked"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:10
 msgid "Deve cambiare la password"
 msgstr "Must change password"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:12
+#: .\accounts\templates\accounts\staff\user_detail.html:13
+msgid "Debito e strike"
+msgstr "Debt and strikes"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:18
+msgid ""
+"L'account è bloccato: non può prenotare. Lo sblocco azzera gli strike "
+"attivi; il debito resta."
+msgstr "The account is blocked: it cannot book. Unblocking clears the active strikes; the debt stays."
+
+#: .\accounts\templates\accounts\staff\user_detail.html:19
+msgid "Sblocca account"
+msgstr "Unblock account"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:29
+msgid "Rimborsi da restituire"
+msgstr "Refunds to give back"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\bookings\templates\bookings\staff\booking_detail.html:87
+msgid "Strike"
+msgstr "Strikes"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\bookings\templates\bookings\staff\booking_detail.html:4
+#: .\bookings\templates\bookings\staff\booking_detail.html:7
+msgid "Prenotazione"
+msgstr "Booking"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\bookings\templates\bookings\_booking_table.html:6
+#: .\bookings\templates\bookings\_money_table.html:6
+#: .\bookings\templates\bookings\cancel.html:11
+#: .\bookings\templates\bookings\confirm.html:11
+#: .\bookings\templates\bookings\staff\booking_detail.html:20
+msgid "Data"
+msgstr "Date"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\accounts\templates\accounts\staff\user_list.html:14
+#: .\bookings\templates\bookings\_booking_table.html:9
+#: .\bookings\templates\bookings\_money_table.html:7
+#: .\bookings\templates\bookings\cancel.html:14
+#: .\bookings\templates\bookings\staff\booking_detail.html:23
+msgid "Stato"
+msgstr "Status"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:42
+#: .\bookings\templates\bookings\staff\booking_detail.html:90
+msgid "rimosso il"
+msgstr "removed on"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:49
+#: .\courts\templates\courts\staff\courts.html:50
+msgid "Rimuovi"
+msgstr "Remove"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:55
+msgid "Nessuno strike."
+msgstr "No strikes."
+
+#: .\accounts\templates\accounts\staff\user_detail.html:60
 msgid "Dati"
 msgstr "Details"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:20
+#: .\accounts\templates\accounts\staff\user_detail.html:68
 msgid "Nuova password temporanea"
 msgstr "New temporary password"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:25
+#: .\accounts\templates\accounts\staff\user_detail.html:73
 msgid "Assegna"
 msgstr "Assign"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:28
+#: .\accounts\templates\accounts\staff\user_detail.html:76
 msgid "Accesso"
 msgstr "Access"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:33
+#: .\accounts\templates\accounts\staff\user_detail.html:81
 msgid "Un account disattivato non può accedere. Storico e dati restano."
 msgstr "A deactivated account cannot log in. History and data are kept."
 
-#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\accounts\templates\accounts\staff\user_detail.html:82
 msgid "Disattiva account"
 msgstr "Deactivate account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:37
+#: .\accounts\templates\accounts\staff\user_detail.html:85
 msgid "Riattiva account"
 msgstr "Reactivate account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:41
+#: .\accounts\templates\accounts\staff\user_detail.html:89
 msgid "Prenotazioni"
 msgstr "Bookings"
 
@@ -277,48 +370,49 @@ msgstr "Users"
 msgid "Cognome"
 msgstr "Last name"
 
-#: .\accounts\templates\accounts\staff\user_list.html:14
-#: .\bookings\templates\bookings\_booking_table.html:9
-#: .\bookings\templates\bookings\cancel.html:14
-#: .\bookings\templates\bookings\staff\booking_detail.html:16
-msgid "Stato"
-msgstr "Status"
-
-#: .\accounts\templates\accounts\staff\user_list.html:26
+#: .\accounts\templates\accounts\staff\user_list.html:29
 msgid "Apri"
 msgstr "Open"
 
-#: .\accounts\templates\accounts\staff\user_list.html:29
+#: .\accounts\templates\accounts\staff\user_list.html:32
 msgid "Nessun tesserato."
 msgstr "No members."
 
-#: .\accounts\views.py:37
+#: .\accounts\views.py:41
 msgid "Password cambiata."
 msgstr "Password changed."
 
-#: .\accounts\views.py:52
+#: .\accounts\views.py:57
 msgid "Lingua aggiornata."
 msgstr "Language updated."
 
-#: .\accounts\views.py:93
+#: .\accounts\views.py:106
 msgid "Account creato."
 msgstr "Account created."
 
-#: .\accounts\views.py:111
+#: .\accounts\views.py:124
 msgid "Dati aggiornati."
 msgstr "Details updated."
 
-#: .\accounts\views.py:117
+#: .\accounts\views.py:130
 msgid "Password temporanea assegnata."
 msgstr "Temporary password assigned."
 
-#: .\accounts\views.py:121
+#: .\accounts\views.py:134
 msgid "Account disattivato."
 msgstr "Account deactivated."
 
-#: .\accounts\views.py:125
+#: .\accounts\views.py:138
 msgid "Account riattivato."
 msgstr "Account reactivated."
+
+#: .\accounts\views.py:146
+msgid "Strike rimosso."
+msgstr "Strike removed."
+
+#: .\accounts\views.py:150
+msgid "Account sbloccato."
+msgstr "Account unblocked."
 
 #: .\bookings\forms.py:22
 msgid "Offerta (gratuita)"
@@ -331,6 +425,20 @@ msgstr "Reason (optional)"
 #: .\bookings\forms.py:32
 msgid "Il tesserato lo vede così come è scritto, senza traduzione."
 msgstr "The member sees it exactly as written, without translation."
+
+#: .\bookings\forms.py:36
+msgid "Addebita l'importo"
+msgstr "Charge the amount"
+
+#: .\bookings\forms.py:38
+msgid ""
+"Su una prenotazione già pagata il pagamento copre l'addebito; senza addebito "
+"va restituito."
+msgstr "On a booking already paid, the payment covers the charge; without a charge it must be given back."
+
+#: .\bookings\forms.py:40
+msgid "Assegna uno strike"
+msgstr "Give a strike"
 
 #: .\bookings\models.py:23
 msgid "Prenotata"
@@ -396,31 +504,77 @@ msgstr "status"
 msgid "motivo"
 msgstr "reason"
 
+#: .\bookings\models.py:142
+msgid "no-show"
+msgstr "no-show"
+
+#: .\bookings\models.py:143
+msgid "non pagata"
+msgstr "unpaid"
+
+#: .\bookings\models.py:144
+msgid "cancellazione nelle ultime 2 ore"
+msgstr "cancellation in the last 2 hours"
+
+#: .\bookings\models.py:147
+msgid "saldo del debito"
+msgstr "debt settled"
+
+#: .\bookings\models.py:148
+msgid "rimosso dall'admin"
+msgstr "removed by the admin"
+
+#: .\bookings\models.py:149
+msgid "correzione dell'esito"
+msgstr "outcome corrected"
+
+#: .\bookings\models.py:150
+msgid "sblocco dell'account"
+msgstr "account unblocked"
+
+#: .\bookings\models.py:154 .\bookings\models.py:189
+msgid "tipo"
+msgstr "type"
+
+#: .\bookings\models.py:182
+msgid "pagamento"
+msgstr "payment"
+
+#: .\bookings\models.py:183
+msgid "addebito"
+msgstr "charge"
+
+#: .\bookings\models.py:184
+msgid "saldo"
+msgstr "settlement"
+
+#: .\bookings\models.py:185
+msgid "rimborso"
+msgstr "refund"
+
+#: .\bookings\models.py:190
+msgid "importo"
+msgstr "amount"
+
 #: .\bookings\templates\bookings\_booking_table.html:5
+#: .\bookings\templates\bookings\_money_table.html:5
 #: .\bookings\templates\bookings\cancel.html:10
 #: .\bookings\templates\bookings\confirm.html:10
-#: .\bookings\templates\bookings\staff\booking_detail.html:12
+#: .\bookings\templates\bookings\staff\booking_detail.html:19
 #: .\courts\forms.py:22 .\courts\templates\courts\staff\courts.html:37
 msgid "Campo"
 msgstr "Court"
 
-#: .\bookings\templates\bookings\_booking_table.html:6
-#: .\bookings\templates\bookings\cancel.html:11
-#: .\bookings\templates\bookings\confirm.html:11
-#: .\bookings\templates\bookings\staff\booking_detail.html:13
-msgid "Data"
-msgstr "Date"
-
 #: .\bookings\templates\bookings\_booking_table.html:7
 #: .\bookings\templates\bookings\cancel.html:12
-#: .\bookings\templates\bookings\staff\booking_detail.html:14
+#: .\bookings\templates\bookings\staff\booking_detail.html:21
 msgid "Orario"
 msgstr "Time"
 
 #: .\bookings\templates\bookings\_booking_table.html:8
 #: .\bookings\templates\bookings\cancel.html:13
 #: .\bookings\templates\bookings\confirm.html:14
-#: .\bookings\templates\bookings\staff\booking_detail.html:15
+#: .\bookings\templates\bookings\staff\booking_detail.html:22
 msgid "Prezzo"
 msgstr "Price"
 
@@ -434,6 +588,7 @@ msgid "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin."
 msgstr "Less than 2 hours to the start: to cancel, contact the admin."
 
 #: .\bookings\templates\bookings\_booking_table.html:34
+#: .\bookings\templates\bookings\_money_table.html:19
 msgid "Dettaglio"
 msgstr "Details"
 
@@ -469,10 +624,6 @@ msgstr "Your booking"
 msgid "Occupato"
 msgstr "Taken"
 
-#: .\bookings\templates\bookings\_calendar.html:43
-msgid "Bloccato"
-msgstr "Blocked"
-
 #: .\bookings\templates\bookings\_calendar.html:47
 msgid "Prenota"
 msgstr "Book"
@@ -482,7 +633,7 @@ msgid "dal sistema"
 msgstr "by the system"
 
 #: .\bookings\templates\bookings\_cancellation.html:5
-#: .\bookings\templates\bookings\staff\booking_detail.html:19
+#: .\bookings\templates\bookings\staff\booking_detail.html:26
 msgid "dal tesserato"
 msgstr "by the member"
 
@@ -491,9 +642,14 @@ msgid "da te"
 msgstr "by you"
 
 #: .\bookings\templates\bookings\_cancellation.html:6
-#: .\bookings\templates\bookings\staff\booking_detail.html:19
+#: .\bookings\templates\bookings\staff\booking_detail.html:26
 msgid "dall'admin"
 msgstr "by the admin"
+
+#: .\bookings\templates\bookings\_money_table.html:8
+#: .\bookings\templates\bookings\staff\booking_detail.html:72
+msgid "Importo"
+msgstr "Amount"
 
 #: .\bookings\templates\bookings\calendar.html:4
 #: .\bookings\templates\bookings\calendar.html:7 .\templates\base.html:15
@@ -502,8 +658,8 @@ msgstr "Calendar"
 
 #: .\bookings\templates\bookings\cancel.html:4
 #: .\bookings\templates\bookings\cancel.html:7
-#: .\bookings\templates\bookings\staff\booking_detail.html:26
-#: .\bookings\templates\bookings\staff\booking_detail.html:31
+#: .\bookings\templates\bookings\staff\booking_detail.html:114
+#: .\bookings\templates\bookings\staff\booking_detail.html:126
 msgid "Cancella prenotazione"
 msgstr "Cancel booking"
 
@@ -511,7 +667,8 @@ msgstr "Cancel booking"
 msgid ""
 "La cancellazione è gratuita e non si può annullare: lo slot torna libero per "
 "gli altri."
-msgstr "Cancelling is free and cannot be undone: the slot becomes free for others."
+msgstr ""
+"Cancelling is free and cannot be undone: the slot becomes free for others."
 
 #: .\bookings\templates\bookings\cancel.html:20
 msgid "Conferma cancellazione"
@@ -545,7 +702,7 @@ msgid "Conferma"
 msgstr "Confirm"
 
 #: .\bookings\templates\bookings\confirm.html:21
-#: .\bookings\templates\bookings\staff\booking_detail.html:35
+#: .\bookings\templates\bookings\staff\booking_detail.html:130
 msgid "Torna al calendario"
 msgstr "Back to the calendar"
 
@@ -562,35 +719,121 @@ msgstr "Upcoming"
 msgid "Passate"
 msgstr "Past"
 
-#: .\bookings\templates\bookings\staff\booking_detail.html:4
-#: .\bookings\templates\bookings\staff\booking_detail.html:7
-msgid "Prenotazione"
-msgstr "Booking"
+#: .\bookings\templates\bookings\staff\booking_detail.html:12
+msgid "Debito aperto del tesserato"
+msgstr "Member's open debt"
 
-#: .\bookings\templates\bookings\staff\booking_detail.html:17
+#: .\bookings\templates\bookings\staff\booking_detail.html:13
+msgid "Vedi il dettaglio"
+msgstr "See the details"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:24
 msgid "Creata"
 msgstr "Created"
 
-#: .\bookings\templates\bookings\staff\booking_detail.html:21
+#: .\bookings\templates\bookings\staff\booking_detail.html:28
+msgid "Esito registrato"
+msgstr "Outcome recorded"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:31
 msgid "Cancellazione"
 msgstr "Cancellation"
 
-#: .\bookings\templates\bookings\staff\booking_detail.html:29
+#: .\bookings\templates\bookings\staff\booking_detail.html:36
+msgid "Esito"
+msgstr "Outcome"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:46
+msgid "No-show e Non pagata si possono segnare dopo l'inizio dello slot."
+msgstr "No-show and Unpaid can be set after the slot has started."
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:52
+msgid "Correggi esito"
+msgstr "Correct the outcome"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:57
+msgid "Nuovo esito"
+msgstr "New outcome"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:61
+msgid "Correggi"
+msgstr "Correct"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:63
+msgid "Debito e strike si aggiornano; la correzione non sblocca l'account."
+msgstr "Debt and strike are updated; the correction does not unblock the account."
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:68
+msgid "Pagamenti e strike"
+msgstr "Payments and strikes"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:72
+msgid "Movimento"
+msgstr "Movement"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:72
+msgid "Registrato"
+msgstr "Recorded"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:80
+msgid "annullato"
+msgstr "voided"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:98
+msgid "Debito di questa prenotazione"
+msgstr "Debt of this booking"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:99
+msgid "Registra saldo"
+msgstr "Record settlement"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:100
+msgid ""
+"Il saldo è per intero e toglie lo strike collegato; non sblocca l'account."
+msgstr "The settlement is for the whole amount and removes the linked strike; it does not unblock the account."
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:107
+msgid "Rimborso da restituire"
+msgstr "Refund to give back"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:108
+msgid "Registra rimborso"
+msgstr "Record refund"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:118
 #, python-format
 msgid "Lo stato diventerà «%(status)s» e lo slot tornerà subito prenotabile."
-msgstr "The status will become “%(status)s” and the slot will be bookable again right away."
+msgstr ""
+"The status will become “%(status)s” and the slot will be bookable again "
+"right away."
 
-#: .\bookings\views.py:79
+#: .\bookings\views.py:93
 msgid "Prenotazione confermata."
 msgstr "Booking confirmed."
 
-#: .\bookings\views.py:123 .\bookings\views.py:144
+#: .\bookings\views.py:137 .\bookings\views.py:187
 msgid "Prenotazione cancellata."
 msgstr "Booking cancelled."
 
-#: .\bookings\views.py:126
+#: .\bookings\views.py:140
 msgid "Questa prenotazione non si può cancellare dal sito."
 msgstr "This booking cannot be cancelled on the website."
+
+#: .\bookings\views.py:191
+msgid "Esito registrato."
+msgstr "Outcome recorded."
+
+#: .\bookings\views.py:195
+msgid "Esito corretto."
+msgstr "Outcome corrected."
+
+#: .\bookings\views.py:199
+msgid "Saldo registrato."
+msgstr "Settlement recorded."
+
+#: .\bookings\views.py:203
+msgid "Rimborso registrato."
+msgstr "Refund recorded."
 
 #: .\common\errors.py:6
 msgid ""
@@ -650,12 +893,32 @@ msgstr "The booking must be in the name of a member."
 msgid ""
 "Mancano meno di 2 ore all'inizio: non puoi più cancellare dal sito. Contatta "
 "l'admin."
-msgstr "Less than 2 hours to the start: you can no longer cancel on the website. Contact the admin."
+msgstr ""
+"Less than 2 hours to the start: you can no longer cancel on the website. "
+"Contact the admin."
 
 #: .\common\errors.py:21
 msgid ""
 "Questa operazione non è possibile nello stato attuale della prenotazione."
 msgstr "This operation is not possible in the current status of the booking."
+
+#: .\common\errors.py:22
+msgid "No-show e Non pagata si possono segnare solo dopo l'inizio dello slot."
+msgstr "No-show and Unpaid can be set only after the slot has started."
+
+#: .\common\errors.py:24
+msgid ""
+"Il debito di questa prenotazione è già stato saldato: l'esito si può "
+"correggere solo tra No-show e Non pagata."
+msgstr "The debt of this booking has already been settled: the outcome can only be corrected between No-show and Unpaid."
+
+#: .\common\errors.py:26
+msgid "Questa prenotazione non ha un debito da saldare."
+msgstr "This booking has no debt to settle."
+
+#: .\common\errors.py:27
+msgid "Questa prenotazione non ha un rimborso da restituire."
+msgstr "This booking has no refund to give back."
 
 #: .\courts\forms.py:15
 msgid "Prezzo (€)"
@@ -731,10 +994,6 @@ msgid ""
 "annullate dal sistema."
 msgstr ""
 "Bookings not started yet that overlap the block are cancelled by the system."
-
-#: .\courts\templates\courts\staff\courts.html:50
-msgid "Rimuovi"
-msgstr "Remove"
 
 #: .\courts\templates\courts\staff\courts.html:55
 msgid "Nessun blocco in corso o futuro."

@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import wraps
 
 from django.contrib import messages
@@ -22,6 +23,9 @@ from accounts.forms import (
     TemporaryPasswordForm,
 )
 from accounts.models import User
+from bookings.models import Strike
+from bookings.services.payments import open_debts, refunds_due
+from bookings.services.sanctions import active_strikes, remove_strike, unblock_member
 
 
 class LoginView(auth_views.LoginView):
@@ -44,6 +48,7 @@ def home(request):
 
 @login_required
 def account(request):
+    """Own data and language; for members also debt, active strikes and block (RF-46, RF-55)."""
     form = LanguageForm(request.POST or None, instance=request.user)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -51,7 +56,15 @@ def account(request):
         translation.activate(request.user.language)
         messages.success(request, gettext("Lingua aggiornata."))
         return redirect("account")
-    return render(request, "accounts/account.html", {"form": form})
+    context = {"form": form}
+    if not request.user.is_admin:
+        debts = open_debts(request.user)
+        context |= {
+            "debts": debts,
+            "debt_total": sum((amount for _, amount in debts), Decimal("0")),
+            "active_strikes": active_strikes(request.user).count(),
+        }
+    return render(request, "accounts/account.html", context)
 
 
 def admin_required(view):
@@ -124,14 +137,31 @@ def staff_user_detail(request, pk):
             services.reactivate_member(request.user, member)
             messages.success(request, gettext("Account riattivato."))
             return redirect("staff_user_detail", pk=pk)
+        elif action == "remove_strike":
+            strike_id = request.POST.get("strike", "")
+            if not strike_id.isdigit():
+                return HttpResponseBadRequest()
+            strike = get_object_or_404(Strike, pk=strike_id, member=member)
+            remove_strike(request.user, strike)
+            messages.success(request, gettext("Strike rimosso."))
+            return redirect("staff_user_detail", pk=pk)
+        elif action == "unblock":
+            unblock_member(request.user, member)
+            messages.success(request, gettext("Account sbloccato."))
+            return redirect("staff_user_detail", pk=pk)
         else:
             return HttpResponseBadRequest()
 
+    debts = open_debts(member)
     context = {
         "member": member,
         "member_form": member_form,
         "password_form": password_form,
         # The member's history, cancelled bookings included (RF-20).
         "bookings": member.bookings.select_related("court").order_by("-start"),
+        "debts": debts,
+        "debt_total": sum((amount for _, amount in debts), Decimal("0")),
+        "refunds": refunds_due(member),
+        "strikes": member.strikes.select_related("booking__court").order_by("-created_at", "-pk"),
     }
     return render(request, "accounts/staff/user_detail.html", context)

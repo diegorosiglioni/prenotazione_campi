@@ -8,7 +8,9 @@ from accounts import services
 from accounts.models import User
 from accounts.tests.helpers import PASSWORD, make_admin, make_member
 from audit.models import ActionLog
-from bookings.models import Booking
+from bookings.models import Booking, Strike
+from bookings.services.cancellation import cancel_booking
+from bookings.services.outcomes import set_outcome
 from bookings.tests.helpers import insert_booking, rome
 from common.clock import fixed_now
 
@@ -323,3 +325,72 @@ class ActionLogTests(AdminUserTestCase):
         )
         self.client.post(reverse("account"), {"language": "en"})
         self.assertFalse(ActionLog.objects.exists())
+
+
+class StrikesAndDebtPageTests(AdminUserTestCase):
+    """Strikes, blocking and debt on the admin's member page (RF-26, RF-29, RF-48, RF-52)."""
+
+    def setUp(self):
+        super().setUp()
+        self.member = make_member(card_code="ABC1", first_name="Lucia", last_name="Bianchi")
+        self.first = insert_booking(self.member, "tennis_1", rome(2026, 10, 18, 18, 0))
+        self.second = insert_booking(self.member, "football", rome(2026, 10, 19, 18, 0))
+
+    def no_show(self, *bookings):
+        with fixed_now(rome(2026, 10, 20, 10, 0)):
+            for booking in bookings:
+                set_outcome(self.admin, booking, Booking.Status.NO_SHOW)
+
+    def test_rf26_user_page_shows_debt_and_strikes(self):
+        self.no_show(self.first)
+        response = self.client.get(self.detail_url(self.member))
+        for text in ("Debito aperto", "€ 18,00", "Strike", "no-show", "Rimuovi"):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Sblocca account")
+
+    def test_rf52_remove_strike_from_user_page(self):
+        self.no_show(self.first)
+        strike = Strike.objects.get()
+        response = self.client.post(self.detail_url(self.member), {"action": "remove_strike", "strike": strike.pk})
+        self.assertRedirects(response, self.detail_url(self.member), fetch_redirect_response=False)
+        strike.refresh_from_db()
+        self.assertEqual(strike.removal_cause, Strike.RemovalCause.MANUAL)
+        response = self.client.get(self.detail_url(self.member))
+        self.assertContains(response, "Strike rimosso.")
+        self.assertContains(response, "rimosso dall&#x27;admin")
+
+    def test_rf29_unblock_from_user_page(self):
+        self.no_show(self.first, self.second)
+        response = self.client.get(reverse("staff_users"))
+        self.assertContains(response, "Bloccato")
+        response = self.client.get(self.detail_url(self.member))
+        self.assertContains(response, "Bloccato")
+        self.assertContains(response, "Sblocca account")
+        self.client.post(self.detail_url(self.member), {"action": "unblock"})
+        self.member.refresh_from_db()
+        self.assertFalse(self.member.is_blocked)
+        response = self.client.get(self.detail_url(self.member))
+        self.assertContains(response, "Account sbloccato.")
+        self.assertNotContains(response, "Sblocca account")
+        # The debt stays (RF-29).
+        self.assertContains(response, "€ 78,00")
+
+    def test_rf48_user_page_lists_refunds_due(self):
+        future = insert_booking(self.member, "bocce", rome(2026, 10, 25, 18, 0))
+        with fixed_now(rome(2026, 10, 20, 10, 0)):
+            set_outcome(self.admin, future, Booking.Status.PAID)
+            cancel_booking(self.admin, future)
+        response = self.client.get(self.detail_url(self.member))
+        self.assertContains(response, "Rimborsi da restituire")
+        self.assertContains(response, reverse("staff_booking_detail", args=[future.pk]))
+
+    def test_rf52_strike_of_another_member_is_a_bad_request(self):
+        other = make_member(card_code="XYZ2")
+        booking = insert_booking(other, "bocce", rome(2026, 10, 18, 18, 0))
+        with fixed_now(rome(2026, 10, 20, 10, 0)):
+            set_outcome(self.admin, booking, Booking.Status.NO_SHOW)
+        strike = Strike.objects.get()
+        response = self.client.post(self.detail_url(self.member), {"action": "remove_strike", "strike": strike.pk})
+        self.assertEqual(response.status_code, 404)
+        strike.refresh_from_db()
+        self.assertTrue(strike.is_active)
