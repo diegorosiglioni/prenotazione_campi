@@ -279,5 +279,27 @@ Solo su richiesta, uno per ogni risultato verificato:
 | HTMX | Eseguita: `static/htmx.min.js` 2.0.11 scaricato da jsDelivr; codice sha384 uguale a quello pubblicato su htmx.org |
 | Traduzioni | Eseguita: 78 testi nuovi tradotti, nessuna voce vuota né "fuzzy"; `compilemessages` senza errori |
 | Server vero | Eseguita con `runserver`: `/login/` 200, `/static/htmx.min.js` 200, `/calendar/` e `/staff/courts/` rimandano al login |
-| Prova nel browser | Da fare (utente): passo 8 |
+| Prova nel browser | Eseguita il 09/12/2026 da Claude con Claude in Chrome, su database di sviluppo nuovo (vedi sotto) |
 | CI | Da fare: dopo push e PR, su richiesta |
+
+### Prova nel browser (09/12/2026)
+
+Prenotazioni per giovedì 10/12/2026. Admin `DIEGO` e tesserati di prova `T001` e `T002` creati dalla pagina Utenti.
+
+| Controllo | Esito |
+| --- | --- |
+| Primo accesso del tesserato | Chiede il cambio della password temporanea (RF-32) |
+| Il tesserato prenota | T001 prenota Calcio 18:00–19:30 a 60 €, e la prenotazione compare in "Le mie prenotazioni" |
+| Slot occupato per un altro tesserato | T002 vede "Occupato" senza nome; le partenze 16:45–17:45 non sono prenotabili; 19:30 sì |
+| Sovrapposizione forzata | T002 apre l'indirizzo di Calcio 18:30 e conferma: rifiutata con "Il campo è già occupato in questo orario." |
+| Prenotazione a nome di un tesserato | L'admin vede i nomi nel calendario e prenota Tennis 2 10:00 per T002 |
+| Offerta | L'admin prenota Bocce 15:00 per T001 come offerta: in calendario "Offerta" |
+| Cambio prezzo | Tennis da 18 € a 20 €; la prenotazione già fatta resta a 18 € |
+| Blocco del campo | Tennis 2 09:30–11:30: celle "Bloccato", prenotazione di T002 annullata dal sistema (`court_blocked`) |
+| Registro azioni | 7 voci: 2 utenti creati, 2 prenotazioni, cambio prezzo, blocco, annullamento del sistema (controllato nel database) |
+
+Osservazioni, da decidere se e quando correggere:
+
+1. Nel registro azioni la voce dell'annullamento del sistema scrive le ore in UTC (`09:00Z`), le altre in ora italiana (`10:00+01:00`): stesso istante, formato diverso.
+2. Dopo il blocco il messaggio è solo "Campo bloccato.": l'admin non sa se e quante prenotazioni sono state annullate.
+3. Nel modulo del blocco i due campi di data e ora non hanno un'etichetta ciascuno (da rivedere con l'abbellimento del sito).
