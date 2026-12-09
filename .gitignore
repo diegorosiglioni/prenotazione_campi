@@ -13,3 +13,7 @@ logs/
 
 # Materiale del corso
 LLM_Lez_*.pdf
+
+# Produzione: configurazione reale e file statici raccolti
+.env.prod
+staticfiles/
