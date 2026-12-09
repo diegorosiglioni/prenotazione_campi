@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -6,7 +7,7 @@ from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_lazy
 
 from accounts.views import admin_required, member_required
 from bookings.calendar import day_grid, visible_day
@@ -28,6 +29,8 @@ from bookings.services.outcomes import (
     set_outcome,
 )
 from bookings.services.payments import (
+    all_open_debts,
+    all_refunds_due,
     booking_debt,
     member_debt,
     refund_amount,
@@ -240,3 +243,45 @@ def staff_booking_detail(request, pk):
 def staff_to_close(request):
     """Ended bookings without an outcome; the outcome is set from the booking page (Funzioni admin, punto 4)."""
     return render(request, "bookings/staff/to_close.html", {"bookings": bookings_to_close()})
+
+
+# Money actions of the "Debiti e rimborsi" page: service and message.
+MONEY_ACTIONS = {
+    "settle": (register_settlement, gettext_lazy("Saldo registrato.")),
+    "refund": (register_refund, gettext_lazy("Rimborso registrato.")),
+}
+
+
+@admin_required
+def staff_money(request):
+    """Open debts and refunds of every member, settled or refunded from here (Funzioni admin, punto 8; RF-54, RF-48)."""
+    error = None
+    if request.method == "POST":
+        action = MONEY_ACTIONS.get(request.POST.get("action"))
+        try:
+            booking_id = int(request.POST.get("booking", ""))
+        except ValueError:
+            booking_id = None
+        if action is None or booking_id is None:
+            return HttpResponseBadRequest()
+        service, message = action
+        booking = get_object_or_404(Booking, pk=booking_id)
+        try:
+            service(request.user, booking)
+        except DomainError as domain_error:
+            error = domain_error.message
+        else:
+            messages.success(request, message)
+            return redirect("staff_money")
+
+    debts = all_open_debts()
+    refunds = all_refunds_due()
+    context = {
+        "error": error,
+        "debts": debts,
+        "debt_total": sum((amount for _, amount in debts), Decimal("0")),
+        "refunds": refunds,
+        "refund_total": sum((amount for _, amount in refunds), Decimal("0")),
+    }
+    return render(request, "bookings/staff/money.html", context)
+

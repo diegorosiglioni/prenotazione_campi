@@ -55,21 +55,43 @@ def refund_amount(booking):
     return _refund(booking, _valid_amounts(booking))
 
 
-def _member_amounts(member):
-    """Valid movements of the member, grouped by booking."""
+def _amounts_by_booking(**filters):
+    """Valid movements matching the filters, grouped by booking."""
     by_booking = {}
-    for booking_id, kind, amount in Movement.objects.filter(member=member, voided_at__isnull=True).values_list(
+    for booking_id, kind, amount in Movement.objects.filter(voided_at__isnull=True, **filters).values_list(
         "booking_id", "kind", "amount"
     ):
         by_booking.setdefault(booking_id, {})[kind] = amount
     return by_booking
 
 
+def _debt_rows(bookings, amounts):
+    """(booking, amount) for each booking with an open debt, in the order of the bookings."""
+    return [(booking, debt) for booking in bookings if (debt := _debt(amounts[booking.pk])) > 0]
+
+
+def _refund_rows(bookings, amounts):
+    """(booking, amount) for each booking with cash to give back, in the order of the bookings."""
+    return [(booking, refund) for booking in bookings if (refund := _refund(booking, amounts[booking.pk]))]
+
+
+def _member_bookings(amounts):
+    return Booking.objects.filter(pk__in=amounts).select_related("court").order_by("start")
+
+
+def _all_bookings(amounts):
+    """Bookings of every member, by surname and name, then by date."""
+    return (
+        Booking.objects.filter(pk__in=amounts)
+        .select_related("member", "court")
+        .order_by("member__last_name", "member__first_name", "member_id", "start")
+    )
+
+
 def open_debts(member):
     """(booking, amount) for each booking of the member with an open debt, oldest first (RF-46)."""
-    amounts = _member_amounts(member)
-    bookings = Booking.objects.filter(pk__in=amounts).select_related("court").order_by("start")
-    return [(booking, debt) for booking in bookings if (debt := _debt(amounts[booking.pk])) > 0]
+    amounts = _amounts_by_booking(member=member)
+    return _debt_rows(_member_bookings(amounts), amounts)
 
 
 def member_debt(member):
@@ -79,9 +101,21 @@ def member_debt(member):
 
 def refunds_due(member):
     """(booking, amount) for each booking of the member with cash to give back (RF-48)."""
-    amounts = _member_amounts(member)
-    bookings = Booking.objects.filter(pk__in=amounts).select_related("court").order_by("start")
-    return [(booking, refund) for booking in bookings if (refund := _refund(booking, amounts[booking.pk]))]
+    amounts = _amounts_by_booking(member=member)
+    return _refund_rows(_member_bookings(amounts), amounts)
+
+
+def all_open_debts():
+    """Open debts of every member, blocked or deactivated too (RF-26, RF-40)."""
+    charged = Movement.objects.filter(kind=Movement.Kind.CHARGE, voided_at__isnull=True).values("booking_id")
+    amounts = _amounts_by_booking(booking_id__in=charged)
+    return _debt_rows(_all_bookings(amounts), amounts)
+
+
+def all_refunds_due():
+    """Refunds to give back to every member (RF-48)."""
+    amounts = _amounts_by_booking(booking__status__in=Booking.CANCELLED_STATUSES)
+    return _refund_rows(_all_bookings(amounts), amounts)
 
 
 def notify_if_debt_opened(booking):

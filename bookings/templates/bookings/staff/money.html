@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+<h1>{% translate "Debiti e rimborsi" %}</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+
+<h2>{% translate "Debiti aperti" %}</h2>
+{% if debts %}
+{% include "bookings/staff/_money_rows.html" with rows=debts action="settle" %}
+{% else %}
+<p>{% translate "Nessun debito aperto." %}</p>
+{% endif %}
+<p><strong>{% blocktranslate with total=debt_total|floatformat:2 %}Totale debiti: € {{ total }}{% endblocktranslate %}</strong></p>
+
+<h2>{% translate "Rimborsi da restituire" %}</h2>
+{% if refunds %}
+{% include "bookings/staff/_money_rows.html" with rows=refunds action="refund" %}
+{% else %}
+<p>{% translate "Nessun rimborso da restituire." %}</p>
+{% endif %}
+<p><strong>{% blocktranslate with total=refund_total|floatformat:2 %}Totale rimborsi: € {{ total }}{% endblocktranslate %}</strong></p>
+{% endblock %}

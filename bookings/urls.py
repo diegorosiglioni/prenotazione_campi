@@ -9,4 +9,5 @@ urlpatterns = [
     path("bookings/<int:pk>/cancel/", views.cancel, name="cancel_booking"),
     path("staff/bookings/<int:pk>/", views.staff_booking_detail, name="staff_booking_detail"),
     path("staff/to-close/", views.staff_to_close, name="staff_to_close"),
+    path("staff/money/", views.staff_money, name="staff_money"),
 ]
