@@ -319,8 +319,8 @@ Ogni pezzo ha il suo piano e si chiude con i test verdi prima di passare al succ
 1. **Base del progetto:** Django, PostgreSQL in Docker, impostazioni, traduzioni, `now()`, CI.
 2. **Account e login:** utente personalizzato, login, tentativi falliti, cambio password, gestione utenti.
 3. **Campi e prenotazione:** tipi di campo, campi, blocchi, `create_booking` con vincoli e test di concorrenza, calendario.
-4. **Cancellazioni.**
-5. **Esiti, pagamenti, debiti e strike.**
+4. **Cancellazioni:** del tesserato e dell'admin, motivo, storico. Le scelte di addebito e strike nelle ultime 2 ore passano al pezzo 5 (decisione del 2026-12-09).
+5. **Esiti, pagamenti, debiti e strike**, compresi addebito e strike alla cancellazione dell'admin nelle ultime 2 ore (RF-17).
 6. **Notifiche e job giornaliero.**
 7. **Pannello admin:** da chiudere, debiti e rimborsi, incassi del giorno, deploy di produzione.
 

@@ -69,6 +69,8 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-10-28 | Blocchi dei campi (RF-14) | Inizio e fine con data e ora, anche su più giorni, senza obbligo dei 15 minuti; inizio nel futuro; la pagina mostra i blocchi non ancora finiti, ognuno si può rimuovere |
 | 2026-10-28 | Registro degli annullamenti (RNF-07) | Blocco del campo e disattivazione scrivono la riga dell'azione e una riga `booking_system_cancelled` per ogni prenotazione annullata |
 | 2026-10-28 | Prenotazione a nome di un tesserato | Dal calendario dell'admin, stesso riepilogo con l'elenco dei tesserati attivi (ordine di cognome) e la casella "Offerta" |
+| 2026-12-09 | Offerta cancellata dall'admin nelle ultime 2 ore (RF-17) | Confermata l'ipotesi: nessun addebito, perché non c'è un importo da addebitare; lo strike resta a scelta dell'admin, come per le altre prenotazioni |
+| 2026-12-09 | Pezzo 4: perimetro | Il pezzo 4 fa le cancellazioni (tesserato, admin con motivo facoltativo, storico con autore e data) senza le scelte di addebito e strike. Queste arrivano nel pezzo 5, con movimenti, strike e blocco al secondo strike: nel frattempo la cancellazione dell'admin nelle ultime 2 ore porta a `admin_cancelled` senza addebito né strike |
 
 ## Ipotesi aperte
 
@@ -76,4 +78,3 @@ Da confermare prima di implementare le parti collegate.
 
 - [ ] **Conservazione dei dati (RNF-06).** Per quanto tempo si tiene lo storico di prenotazioni e strike? Da decidere con il titolare insieme all'informativa privacy, prima della messa in produzione.
 - [ ] **Correzione dopo un saldo (RF-50, RF-54).** Cosa succede se l'admin corregge un esito su cui è già stato registrato un saldo? Da decidere nel piano del pezzo 5.
-- [ ] **Offerta cancellata dall'admin nelle ultime 2 ore (RF-17).** Le specifiche (sezione 3) deducono che non genera addebito, perché non c'è un importo da addebitare. Da confermare prima del pezzo 4.

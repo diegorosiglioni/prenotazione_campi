@@ -16,11 +16,11 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    ```
 3. Mettersi sul branch giusto e aggiornarlo:
    ```powershell
-   git switch feature/campi-prenotazione
+   git switch feature/cancellazioni
    git pull
    git status                           # deve dire "working tree clean"
    ```
-   Se nel frattempo la PR del pezzo 3 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
+   Se nel frattempo la PR del pezzo 4 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
 4. Preparare database e traduzioni (non fa danni ripeterlo):
    ```powershell
    .\.venv\Scripts\python.exe manage.py migrate
@@ -41,8 +41,8 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | --- | --- | --- |
 | 1. Base del progetto | Unito in `develop` (PR #6), CI verde | `piani/01-base-progetto.md` |
 | 2. Account e login | Unito in `develop` (PR #7), CI verde | `piani/02-account-login.md` |
-| 3. Campi e prenotazione | Fatto e provato nel browser. PR verso `develop` aperta: **CI e merge da fare** | `piani/03-campi-prenotazione.md` |
-| 4. Cancellazioni | – | – |
+| 3. Campi e prenotazione | Unito in `develop` (PR #9), CI verde, provato nel browser | `piani/03-campi-prenotazione.md` |
+| 4. Cancellazioni | **In corso** su `feature/cancellazioni`: scelte decise, piano da scrivere | `piani/04-cancellazioni.md` (da creare) |
 | 5. Esiti, pagamenti, debiti e strike | – | – |
 | 6. Notifiche e job giornaliero | – | – |
 | 7. Pannello admin e deploy | – | – |
@@ -53,19 +53,14 @@ Verifiche del pezzo 3 (28/10/2026, sul PC): 194 test superati, `check` e `makemi
 
 Prova nel browser (09/12/2026, fatta da Claude con Claude in Chrome): tutti i controlli del passo 8 superati. Esito e 3 piccole osservazioni in `piani/03-campi-prenotazione.md`, sezione 12.
 
-**Ancora da fare per chiudere il pezzo 3:**
-- CI verde sulla PR `feature/campi-prenotazione` → `develop`;
-- merge della PR, che fa l'utente.
-
-In `develop` c'è anche la PR #8 (README e licenza MIT, 18/11/2026), che il branch del pezzo 3 non contiene: tocca altri file.
+In `develop` ci sono anche README e licenza MIT (PR #8, 18/11/2026).
 
 ## Prossimi passi
 
-1. Controllare la CI della PR del pezzo 3; l'utente fa il merge.
-2. Decidere se e quando correggere le 3 osservazioni della prova nel browser (piano 3, sezione 12).
+1. Pezzo 4 (cancellazioni), su `feature/cancellazioni`: Ask → Plan (`piani/04-cancellazioni.md`, con scelte numerate e una proposta consigliata per ciascuna) → approvazione → Execute → Verifica (test, controlli, prova nel browser con Claude in Chrome) → commit, PR, CI. Scelte già decise: offerta cancellata nelle ultime 2 ore senza addebito; addebito e strike alla cancellazione dell'admin rimandati al pezzo 5.
+2. Decidere se e quando correggere le 3 osservazioni della prova nel browser del pezzo 3 (piano 3, sezione 12).
 3. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
-4. Pezzo 4 (cancellazioni): prima confermare l'ipotesi aperta sull'offerta cancellata dall'admin nelle ultime 2 ore, poi Ask → Plan (`piani/04-cancellazioni.md`, con scelte numerate e una proposta per ciascuna) → approvazione → Execute → Verifica e commit.
-5. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
+4. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
 
 ## Cose da ricordare per i prossimi pezzi
 
@@ -82,7 +77,6 @@ In `develop` c'è anche la PR #8 (README e licenza MIT, 18/11/2026), che il bran
 
 Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 
-- **Prima del pezzo 4:** una prenotazione offerta, cancellata dall'admin nelle ultime 2 ore, genera addebito? Le specifiche deducono di no: va confermato.
 - **Nel piano del pezzo 5:** cosa succede se l'admin corregge un esito su cui è già stato registrato un saldo.
 - **Prima della produzione:** per quanto tempo si conservano i dati (RNF-06).
 - **Grafica.** L'aspetto attuale (`static/css/site.css`) è provvisorio: l'utente vuole rifarlo più avanti ("abbellimento del sito"), con un piano dedicato. Fino ad allora le pagine nuove usano lo stesso stile semplice.
