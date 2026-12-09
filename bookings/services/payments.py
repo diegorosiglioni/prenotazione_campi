@@ -16,6 +16,8 @@ from bookings.models import Booking, Movement, Strike
 from bookings.services.booking import booking_money_snapshot
 from bookings.services.sanctions import withdraw_active_strike
 from common.errors import DomainError
+from notifications.models import Notification
+from notifications.services import booking_params, notify
 
 ZERO = Decimal("0")
 
@@ -82,6 +84,13 @@ def refunds_due(member):
     return [(booking, refund) for booking in bookings if (refund := _refund(booking, amounts[booking.pk]))]
 
 
+def notify_if_debt_opened(booking):
+    """Tell the member when an amount of this booking goes to debt (RF-26)."""
+    debt = booking_debt(booking)
+    if debt > 0:
+        notify(booking.member_id, Notification.Kind.DEBT_OPENED, amount=debt, **booking_params(booking))
+
+
 def _lock(actor, booking):
     """Only the admin handles money. Lock order user -> booking (RNF-04)."""
     if not actor.is_admin:
@@ -102,8 +111,15 @@ def register_settlement(actor, booking):
         member_id=booking.member_id, booking=booking, kind=Movement.Kind.SETTLEMENT, amount=debt, created_by=actor
     )
     # The account stays blocked until the admin unblocks it (RF-39, RF-29).
-    withdraw_active_strike(booking, Strike.RemovalCause.SETTLEMENT)
+    strike = withdraw_active_strike(booking, Strike.RemovalCause.SETTLEMENT)
     log_action(actor, "settlement_registered", booking, before=before, after=booking_money_snapshot(booking))
+    if strike is not None:
+        notify(
+            booking.member_id,
+            Notification.Kind.STRIKE_REMOVED,
+            still_blocked=booking.member.is_blocked,
+            **booking_params(booking),
+        )
     return booking
 
 
