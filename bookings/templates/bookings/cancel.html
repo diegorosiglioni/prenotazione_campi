@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Cancella prenotazione" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Cancella prenotazione" %}</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+<dl class="details">
+  <dt>{% translate "Campo" %}</dt><dd>{{ booking.court }}</dd>
+  <dt>{% translate "Data" %}</dt><dd>{{ booking.start|date:"l" }} {{ booking.start|date }}</dd>
+  <dt>{% translate "Orario" %}</dt><dd>{{ booking.start|time }}–{{ booking.end|time }}</dd>
+  <dt>{% translate "Prezzo" %}</dt><dd>€ {{ booking.price }}</dd>
+  <dt>{% translate "Stato" %}</dt><dd>{{ booking.get_status_display }}</dd>
+</dl>
+{% if can_cancel %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <p>{% translate "La cancellazione è gratuita e non si può annullare: lo slot torna libero per gli altri." %}</p>
+  <button type="submit">{% translate "Conferma cancellazione" %}</button>
+</form>
+{% endif %}
+<p><a href="{% url 'my_bookings' %}">{% translate "Torna alle mie prenotazioni" %}</a></p>
+{% endblock %}

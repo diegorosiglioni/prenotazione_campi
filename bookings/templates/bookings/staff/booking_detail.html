@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Prenotazione" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Prenotazione" %}</h1>
+{% if error %}<p class="error-box">{{ error }}</p>{% endif %}
+<dl class="details">
+  <dt>{% translate "Tesserato" %}</dt>
+  <dd><a href="{% url 'staff_user_detail' booking.member.pk %}">{{ booking.member.last_name }} {{ booking.member.first_name }}</a> ({{ booking.member.card_code }})</dd>
+  <dt>{% translate "Campo" %}</dt><dd>{{ booking.court }}</dd>
+  <dt>{% translate "Data" %}</dt><dd>{{ booking.start|date:"l" }} {{ booking.start|date }}</dd>
+  <dt>{% translate "Orario" %}</dt><dd>{{ booking.start|time }}–{{ booking.end|time }}</dd>
+  <dt>{% translate "Prezzo" %}</dt><dd>€ {{ booking.price }}</dd>
+  <dt>{% translate "Stato" %}</dt><dd>{{ booking.get_status_display }}</dd>
+  <dt>{% translate "Creata" %}</dt>
+  <dd>{{ booking.created_at|date }} {{ booking.created_at|time }} ·
+    {% if booking.created_by.is_admin %}{% translate "dall'admin" %}{% else %}{% translate "dal tesserato" %}{% endif %}</dd>
+  {% if booking.cancelled_at %}
+  <dt>{% translate "Cancellazione" %}</dt><dd>{% include "bookings/_cancellation.html" %}</dd>
+  {% endif %}
+</dl>
+
+{% if can_cancel %}
+<h2>{% translate "Cancella prenotazione" %}</h2>
+<form method="post" class="card">
+  {% csrf_token %}
+  <p>{% blocktranslate with status=cancel_status.label %}Lo stato diventerà «{{ status }}» e lo slot tornerà subito prenotabile.{% endblocktranslate %}</p>
+  {{ form.as_div }}
+  <button type="submit">{% translate "Cancella prenotazione" %}</button>
+</form>
+{% endif %}
+
+<p><a href="{% url 'calendar' %}?date={{ booking.start|date:'Y-m-d' }}">{% translate "Torna al calendario" %}</a></p>
+{% endblock %}

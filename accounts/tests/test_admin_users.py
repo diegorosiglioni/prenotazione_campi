@@ -194,6 +194,20 @@ class EditMemberTests(AdminUserTestCase):
         actions = list(ActionLog.objects.order_by("pk").values_list("action", flat=True))
         self.assertEqual(actions, ["user_deactivated", "booking_system_cancelled", "booking_system_cancelled"])
 
+    def test_rf20_user_page_lists_member_bookings(self):
+        upcoming = insert_booking(self.member, "tennis_1", rome(2026, 10, 21, 18, 0))
+        cancelled = insert_booking(
+            self.member, "bocce", rome(2026, 10, 22, 18, 0), status=Booking.Status.CANCELLED
+        )
+        other = make_member(card_code="ZZZ9")
+        others = insert_booking(other, "basketball", rome(2026, 10, 21, 18, 0))
+        with fixed_now(rome(2026, 10, 20, 10, 0)):
+            response = self.client.get(self.detail_url(self.member))
+        for booking in (upcoming, cancelled):
+            self.assertContains(response, f'href="{reverse("staff_booking_detail", args=[booking.pk])}"')
+        self.assertContains(response, "Cancellata")
+        self.assertNotContains(response, reverse("staff_booking_detail", args=[others.pk]))
+
     def test_rf40_admin_reactivates_member(self):
         self.member.is_active = False
         self.member.save()
