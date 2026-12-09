@@ -1,6 +1,6 @@
 # Piano 4 – Cancellazioni
 
-09/12/2026 · scelte della sezione 3 prese da Claude con la proposta consigliata, su delega dell'utente ("prendi tu la proposta consigliata")
+09/12/2026 · realizzato · scelte della sezione 3 prese da Claude con la proposta consigliata, su delega dell'utente ("prendi tu la proposta consigliata")
 
 Quarto dei 7 pezzi di `specifiche-tecniche.md` (sezione 7). Alla fine di questo pezzo il tesserato cancella le proprie prenotazioni fino a 2 ore prima dell'inizio, l'admin cancella qualsiasi prenotazione Prenotata, Pagata o Offerta prima della fine dello slot, con un motivo facoltativo, e lo storico mostra chi ha cancellato, quando e perché.
 
@@ -175,8 +175,38 @@ Funzioni di supporto, usate anche dalle pagine per mostrare o disattivare i puls
 
 ## 11. Note dall'esecuzione
 
-(da compilare)
+- **Motivo dell'admin.** Gli spazi all'inizio e alla fine si tolgono. Il modulo rifiuta più di 200 caratteri; se il servizio ricevesse comunque un testo più lungo, si ferma con un errore di programmazione (`ValueError`), non con un messaggio per l'utente.
+- **Indirizzo di cancellazione aperto a mano nelle ultime 2 ore.** La pagina di conferma mostra "Questa prenotazione non si può cancellare dal sito." e nessun pulsante; se si invia comunque, compare il messaggio di `too_late_to_cancel`.
+- **Annullamenti del sistema già nel database.** La riga del registro di un annullamento fatto prima di questo pezzo resta con l'ora in UTC (`...Z`): le righe non si modificano mai. Quelle nuove sono in ora italiana.
+- **Modulo dell'admin inviato vuoto.** Il primo test della pagina di dettaglio ha trovato un errore: con un invio senza campi la cancellazione non partiva (`request.POST or None` considera "vuoto" un invio senza campi). Corretto: il motivo è facoltativo, quindi anche un invio vuoto cancella.
+- **Test rossi delle pagine.** I test delle pagine sono stati scritti prima del codice, ma eseguiti per la prima volta dopo, perché in quel momento il database di prova era occupato dalla suite completa. Per i passi 1–3 i test sono stati visti fallire prima del codice.
+- **Password di prova.** Per la prova nel browser sono state impostate nuove password di prova per `DIEGO`, `T001` e `T002` nel database di sviluppo; non sono scritte in nessun file del progetto.
 
 ## 12. Verifiche eseguite
 
-(da compilare)
+09/12/2026, sul PC.
+
+| Verifica | Esito |
+| --- | --- |
+| Test rossi prima del codice | Eseguita per i passi 1–3: passo 1 `AttributeError` (`CANCELLED_STATUSES` mancante); passo 2 `ModuleNotFoundError` (`bookings.services.cancellation`). Passo 4: vedi sezione 11 |
+| Controprova di concorrenza | Eseguita: senza i blocchi delle righe il test fallisce 3 volte su 5 (`2 != 1`, due cancellazioni riuscite); con i blocchi passa 5 volte su 5 |
+| Test verdi | Eseguita: 224 test superati (223 secondi) |
+| `manage.py check` | Eseguita: "System check identified no issues (0 silenced)." |
+| `makemigrations --check --dry-run` | Eseguita: "No changes detected" |
+| Migrazioni sul database di sviluppo | Eseguita: `bookings.0002_admin_reason_and_history_constraints` applicata senza errori |
+| Traduzioni | Eseguita: 23 testi nuovi tradotti, 12 proposte "fuzzy" riscritte; nessuna voce vuota né "fuzzy"; `compilemessages` senza errori |
+| Prova nel browser | Eseguita da Claude con Claude in Chrome (vedi sotto) |
+| CI | Vedi la PR |
+
+### Prova nel browser (09/12/2026, verso le 14:25)
+
+| Controllo | Esito |
+| --- | --- |
+| Il tesserato cancella | T001 apre "Cancella" su Calcio 10/12 18:00, vede il riepilogo, conferma: "Prenotazione cancellata.", stato Cancellata "da te" con data e ora |
+| Ultime 2 ore | L'admin prenota Tennis 1 alle 16:00 di oggi per T001; T001 vede il pulsante disattivato e la spiegazione; aprendo a mano l'indirizzo, nessun pulsante di conferma |
+| Admin nelle ultime 2 ore | Dal nome nel calendario al dettaglio; la nota annuncia "Cancellata dall'admin"; cancellata con motivo "Rete da sistemare" |
+| Admin prima delle ultime 2 ore | L'offerta di Bocce 10/12 15:00, motivo "Torneo sociale": stato Cancellata |
+| Slot di nuovo libero | Tennis 1 alle 16:00 torna "Prenota" nel calendario |
+| Storico dell'admin | La pagina di T001 elenca le 3 prenotazioni cancellate con autore, motivo e link al dettaglio |
+| Storico del tesserato | "da te", "dall'admin" con il motivo; in inglese "by you", "by the admin", stati tradotti, motivo dell'admin uguale |
+| Registro azioni | 2 righe `booking_cancelled` (prima/dopo, ore italiane, motivo); nessuna riga per la cancellazione del tesserato |
