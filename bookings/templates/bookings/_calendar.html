@@ -34,7 +34,7 @@
         {% if cell.state == "booked" %}
         <td class="cell-booked{% if cell.own %} cell-own{% endif %}">
           {% if cell.first %}
-            {% if user.is_admin %}{{ cell.booking.member.last_name }} {{ cell.booking.member.first_name }} · {{ cell.booking.get_status_display }}
+            {% if user.is_admin %}<a href="{% url 'staff_booking_detail' cell.booking.pk %}">{{ cell.booking.member.last_name }} {{ cell.booking.member.first_name }}</a> · {{ cell.booking.get_status_display }}
             {% elif cell.own %}{% translate "La tua prenotazione" %}
             {% else %}{% translate "Occupato" %}{% endif %}
           {% endif %}

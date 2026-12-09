@@ -7,6 +7,7 @@
       <th>{% translate "Orario" %}</th>
       <th>{% translate "Prezzo" %}</th>
       <th>{% translate "Stato" %}</th>
+      {% if actions or detail_links %}<th></th>{% endif %}
     </tr>
   </thead>
   <tbody>
@@ -18,11 +19,23 @@
       <td>€ {{ booking.price }}</td>
       <td>
         {{ booking.get_status_display }}
-        {% if booking.system_reason %}<span class="muted">({{ booking.get_system_reason_display }})</span>{% endif %}
+        {% if booking.cancelled_at %}<br>{% include "bookings/_cancellation.html" %}{% endif %}
       </td>
+      {% if actions %}
+      <td>
+        {% if booking.can_cancel %}
+        <a href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}</a>
+        {% elif booking.too_late %}
+        <button type="button" disabled>{% translate "Cancella" %}</button>
+        <span class="helptext">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
+        {% endif %}
+      </td>
+      {% elif detail_links %}
+      <td><a href="{% url 'staff_booking_detail' booking.pk %}">{% translate "Dettaglio" %}</a></td>
+      {% endif %}
     </tr>
     {% empty %}
-    <tr><td colspan="5">{% translate "Nessuna prenotazione." %}</td></tr>
+    <tr><td colspan="{% if actions or detail_links %}6{% else %}5{% endif %}">{% translate "Nessuna prenotazione." %}</td></tr>
     {% endfor %}
   </tbody>
 </table>

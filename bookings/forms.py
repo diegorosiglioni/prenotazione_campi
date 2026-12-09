@@ -2,6 +2,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
+from bookings.models import ADMIN_REASON_MAX_LENGTH
 
 
 class MemberChoiceField(forms.ModelChoiceField):
@@ -19,3 +20,14 @@ class AdminBookingForm(forms.Form):
         ),
     )
     offered = forms.BooleanField(label=_("Offerta (gratuita)"), required=False)
+
+
+class AdminCancelForm(forms.Form):
+    """Optional free-text reason of the admin, never translated (RF-18)."""
+
+    reason = forms.CharField(
+        label=_("Motivo (facoltativo)"),
+        max_length=ADMIN_REASON_MAX_LENGTH,
+        required=False,
+        help_text=_("Il tesserato lo vede così come è scritto, senza traduzione."),
+    )

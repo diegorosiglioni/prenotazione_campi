@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-28 16:21+0100\n"
+"POT-Creation-Date: 2026-12-09 14:14+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -82,7 +82,8 @@ msgstr ""
 "The card code may contain only letters A to Z and digits, up to 20 "
 "characters."
 
-#: .\accounts\models.py:47 .\bookings\forms.py:16
+#: .\accounts\models.py:47 .\bookings\forms.py:17
+#: .\bookings\templates\bookings\staff\booking_detail.html:10
 msgid "Tesserato"
 msgstr "Member"
 
@@ -217,7 +218,7 @@ msgid "Crea account"
 msgstr "Create account"
 
 #: .\accounts\templates\accounts\staff\user_create.html:11
-#: .\accounts\templates\accounts\staff\user_detail.html:41
+#: .\accounts\templates\accounts\staff\user_detail.html:44
 msgid "Torna all'elenco"
 msgstr "Back to the list"
 
@@ -263,6 +264,10 @@ msgstr "Deactivate account"
 msgid "Riattiva account"
 msgstr "Reactivate account"
 
+#: .\accounts\templates\accounts\staff\user_detail.html:41
+msgid "Prenotazioni"
+msgstr "Bookings"
+
 #: .\accounts\templates\accounts\staff\user_list.html:5
 #: .\templates\base.html:18
 msgid "Utenti"
@@ -274,6 +279,8 @@ msgstr "Last name"
 
 #: .\accounts\templates\accounts\staff\user_list.html:14
 #: .\bookings\templates\bookings\_booking_table.html:9
+#: .\bookings\templates\bookings\cancel.html:14
+#: .\bookings\templates\bookings\staff\booking_detail.html:16
 msgid "Stato"
 msgstr "Status"
 
@@ -313,9 +320,17 @@ msgstr "Account deactivated."
 msgid "Account riattivato."
 msgstr "Account reactivated."
 
-#: .\bookings\forms.py:21
+#: .\bookings\forms.py:22
 msgid "Offerta (gratuita)"
 msgstr "Offered (free)"
+
+#: .\bookings\forms.py:29
+msgid "Motivo (facoltativo)"
+msgstr "Reason (optional)"
+
+#: .\bookings\forms.py:32
+msgid "Il tesserato lo vede così come è scritto, senza traduzione."
+msgstr "The member sees it exactly as written, without translation."
 
 #: .\bookings\models.py:23
 msgid "Prenotata"
@@ -349,55 +364,80 @@ msgstr "No-show"
 msgid "Non pagata"
 msgstr "Unpaid"
 
-#: .\bookings\models.py:49
+#: .\bookings\models.py:58
 msgid "account bloccato"
 msgstr "account blocked"
 
-#: .\bookings\models.py:50
+#: .\bookings\models.py:59
 msgid "account disattivato"
 msgstr "account deactivated"
 
-#: .\bookings\models.py:51
+#: .\bookings\models.py:60
 msgid "campo bloccato"
 msgstr "court blocked"
 
-#: .\bookings\models.py:63 .\courts\models.py:63
+#: .\bookings\models.py:73 .\courts\models.py:63
 msgid "inizio"
 msgstr "start"
 
-#: .\bookings\models.py:64 .\courts\models.py:64
+#: .\bookings\models.py:74 .\courts\models.py:64
 msgid "fine"
 msgstr "end"
 
-#: .\bookings\models.py:66 .\courts\models.py:20
+#: .\bookings\models.py:76 .\courts\models.py:20
 msgid "prezzo"
 msgstr "price"
 
-#: .\bookings\models.py:67
+#: .\bookings\models.py:77
 msgid "stato"
 msgstr "status"
 
+#: .\bookings\models.py:87
+msgid "motivo"
+msgstr "reason"
+
 #: .\bookings\templates\bookings\_booking_table.html:5
-#: .\bookings\templates\bookings\confirm.html:10 .\courts\forms.py:22
-#: .\courts\templates\courts\staff\courts.html:37
+#: .\bookings\templates\bookings\cancel.html:10
+#: .\bookings\templates\bookings\confirm.html:10
+#: .\bookings\templates\bookings\staff\booking_detail.html:12
+#: .\courts\forms.py:22 .\courts\templates\courts\staff\courts.html:37
 msgid "Campo"
 msgstr "Court"
 
 #: .\bookings\templates\bookings\_booking_table.html:6
+#: .\bookings\templates\bookings\cancel.html:11
 #: .\bookings\templates\bookings\confirm.html:11
+#: .\bookings\templates\bookings\staff\booking_detail.html:13
 msgid "Data"
 msgstr "Date"
 
 #: .\bookings\templates\bookings\_booking_table.html:7
+#: .\bookings\templates\bookings\cancel.html:12
+#: .\bookings\templates\bookings\staff\booking_detail.html:14
 msgid "Orario"
 msgstr "Time"
 
 #: .\bookings\templates\bookings\_booking_table.html:8
+#: .\bookings\templates\bookings\cancel.html:13
 #: .\bookings\templates\bookings\confirm.html:14
+#: .\bookings\templates\bookings\staff\booking_detail.html:15
 msgid "Prezzo"
 msgstr "Price"
 
-#: .\bookings\templates\bookings\_booking_table.html:25
+#: .\bookings\templates\bookings\_booking_table.html:27
+#: .\bookings\templates\bookings\_booking_table.html:29
+msgid "Cancella"
+msgstr "Cancel"
+
+#: .\bookings\templates\bookings\_booking_table.html:30
+msgid "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin."
+msgstr "Less than 2 hours to the start: to cancel, contact the admin."
+
+#: .\bookings\templates\bookings\_booking_table.html:34
+msgid "Dettaglio"
+msgstr "Details"
+
+#: .\bookings\templates\bookings\_booking_table.html:38
 msgid "Nessuna prenotazione."
 msgstr "No bookings."
 
@@ -437,10 +477,49 @@ msgstr "Blocked"
 msgid "Prenota"
 msgstr "Book"
 
+#: .\bookings\templates\bookings\_cancellation.html:4
+msgid "dal sistema"
+msgstr "by the system"
+
+#: .\bookings\templates\bookings\_cancellation.html:5
+#: .\bookings\templates\bookings\staff\booking_detail.html:19
+msgid "dal tesserato"
+msgstr "by the member"
+
+#: .\bookings\templates\bookings\_cancellation.html:5
+msgid "da te"
+msgstr "by you"
+
+#: .\bookings\templates\bookings\_cancellation.html:6
+#: .\bookings\templates\bookings\staff\booking_detail.html:19
+msgid "dall'admin"
+msgstr "by the admin"
+
 #: .\bookings\templates\bookings\calendar.html:4
 #: .\bookings\templates\bookings\calendar.html:7 .\templates\base.html:15
 msgid "Calendario"
 msgstr "Calendar"
+
+#: .\bookings\templates\bookings\cancel.html:4
+#: .\bookings\templates\bookings\cancel.html:7
+#: .\bookings\templates\bookings\staff\booking_detail.html:26
+#: .\bookings\templates\bookings\staff\booking_detail.html:31
+msgid "Cancella prenotazione"
+msgstr "Cancel booking"
+
+#: .\bookings\templates\bookings\cancel.html:19
+msgid ""
+"La cancellazione è gratuita e non si può annullare: lo slot torna libero per "
+"gli altri."
+msgstr "Cancelling is free and cannot be undone: the slot becomes free for others."
+
+#: .\bookings\templates\bookings\cancel.html:20
+msgid "Conferma cancellazione"
+msgstr "Confirm cancellation"
+
+#: .\bookings\templates\bookings\cancel.html:23
+msgid "Torna alle mie prenotazioni"
+msgstr "Back to my bookings"
 
 #: .\bookings\templates\bookings\confirm.html:4
 #: .\bookings\templates\bookings\confirm.html:7
@@ -466,6 +545,7 @@ msgid "Conferma"
 msgstr "Confirm"
 
 #: .\bookings\templates\bookings\confirm.html:21
+#: .\bookings\templates\bookings\staff\booking_detail.html:35
 msgid "Torna al calendario"
 msgstr "Back to the calendar"
 
@@ -482,14 +562,42 @@ msgstr "Upcoming"
 msgid "Passate"
 msgstr "Past"
 
-#: .\bookings\views.py:73
+#: .\bookings\templates\bookings\staff\booking_detail.html:4
+#: .\bookings\templates\bookings\staff\booking_detail.html:7
+msgid "Prenotazione"
+msgstr "Booking"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:17
+msgid "Creata"
+msgstr "Created"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:21
+msgid "Cancellazione"
+msgstr "Cancellation"
+
+#: .\bookings\templates\bookings\staff\booking_detail.html:29
+#, python-format
+msgid "Lo stato diventerà «%(status)s» e lo slot tornerà subito prenotabile."
+msgstr "The status will become “%(status)s” and the slot will be bookable again right away."
+
+#: .\bookings\views.py:79
 msgid "Prenotazione confermata."
 msgstr "Booking confirmed."
+
+#: .\bookings\views.py:123 .\bookings\views.py:144
+msgid "Prenotazione cancellata."
+msgstr "Booking cancelled."
+
+#: .\bookings\views.py:126
+msgid "Questa prenotazione non si può cancellare dal sito."
+msgstr "This booking cannot be cancelled on the website."
 
 #: .\common\errors.py:6
 msgid ""
 "Orario non valido: si gioca dalle 8:00 alle 23:00, con inizio ogni 15 minuti."
-msgstr "Invalid time: courts are open from 8:00 to 23:00, with a start every 15 minutes."
+msgstr ""
+"Invalid time: courts are open from 8:00 to 23:00, with a start every 15 "
+"minutes."
 
 #: .\common\errors.py:7
 msgid "Questo orario è già passato."
@@ -507,7 +615,8 @@ msgstr "The court is already taken at this time."
 msgid ""
 "Il tesserato ha già una prenotazione in questo orario, anche su un altro "
 "campo."
-msgstr "The member already has a booking at this time, possibly on another court."
+msgstr ""
+"The member already has a booking at this time, possibly on another court."
 
 #: .\common\errors.py:11
 msgid "Il campo non è disponibile in questo orario."
@@ -536,6 +645,17 @@ msgstr "The account is deactivated."
 #: .\common\errors.py:17
 msgid "La prenotazione deve essere intestata a un tesserato."
 msgstr "The booking must be in the name of a member."
+
+#: .\common\errors.py:19
+msgid ""
+"Mancano meno di 2 ore all'inizio: non puoi più cancellare dal sito. Contatta "
+"l'admin."
+msgstr "Less than 2 hours to the start: you can no longer cancel on the website. Contact the admin."
+
+#: .\common\errors.py:21
+msgid ""
+"Questa operazione non è possibile nello stato attuale della prenotazione."
+msgstr "This operation is not possible in the current status of the booking."
 
 #: .\courts\forms.py:15
 msgid "Prezzo (€)"
@@ -609,7 +729,8 @@ msgstr "Court blocks"
 msgid ""
 "Le prenotazioni non ancora iniziate che si sovrappongono al blocco vengono "
 "annullate dal sistema."
-msgstr "Bookings not started yet that overlap the block are cancelled by the system."
+msgstr ""
+"Bookings not started yet that overlap the block are cancelled by the system."
 
 #: .\courts\templates\courts\staff\courts.html:50
 msgid "Rimuovi"

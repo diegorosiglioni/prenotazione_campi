@@ -38,5 +38,8 @@
   {% endif %}
 </form>
 
+<h2>{% translate "Prenotazioni" %}</h2>
+{% include "bookings/_booking_table.html" with detail_links=True %}
+
 <p><a href="{% url 'staff_users' %}">{% translate "Torna all'elenco" %}</a></p>
 {% endblock %}

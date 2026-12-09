@@ -15,6 +15,10 @@ MESSAGES = {
     "account_blocked": _("L'account è bloccato: rivolgiti all'admin."),
     "account_inactive": _("L'account è disattivato."),
     "not_a_member": _("La prenotazione deve essere intestata a un tesserato."),
+    "too_late_to_cancel": _(
+        "Mancano meno di 2 ore all'inizio: non puoi più cancellare dal sito. Contatta l'admin."
+    ),
+    "invalid_transition": _("Questa operazione non è possibile nello stato attuale della prenotazione."),
 }
 
 

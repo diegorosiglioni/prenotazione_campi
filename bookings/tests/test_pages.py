@@ -214,3 +214,132 @@ class MyBookingsTests(PageTestCase):
 
     def test_rf31_admin_has_no_bookings_page(self):
         self.assertEqual(self.get(reverse("my_bookings"), self.admin).status_code, 403)
+
+
+def cancel_url(booking):
+    return reverse("cancel_booking", args=[booking.pk])
+
+
+def detail_url(booking):
+    return reverse("staff_booking_detail", args=[booking.pk])
+
+
+class MemberCancellationPageTests(PageTestCase):
+    def test_rf15_member_cancels_from_my_bookings(self):
+        booking = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.get(reverse("my_bookings"), self.mario)
+        self.assertContains(response, f'href="{cancel_url(booking)}"')
+        response = self.get(cancel_url(booking), self.mario)
+        for text in ("Tennis 1", "21/10/2026", "18:00", "19:00", "Conferma cancellazione"):
+            self.assertContains(response, text)
+        response = self.post(cancel_url(booking), self.mario)
+        self.assertRedirects(response, reverse("my_bookings"), fetch_redirect_response=False)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.CANCELLED)
+        response = self.get(reverse("my_bookings"), self.mario)
+        self.assertContains(response, "Prenotazione cancellata.")
+        self.assertNotContains(response, f'href="{cancel_url(booking)}"')
+
+    def test_rf16_cancel_button_disabled_with_explanation(self):
+        # 11:30 is less than 2 hours after NOW (10:00).
+        booking = insert_booking(self.mario, "tennis_1", rome(2026, 10, 20, 11, 30))
+        explanation = "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin."
+        response = self.get(reverse("my_bookings"), self.mario)
+        self.assertContains(response, explanation)
+        self.assertContains(response, "disabled")
+        self.assertNotContains(response, f'href="{cancel_url(booking)}"')
+        # Opening the address anyway shows the rule and cancels nothing.
+        response = self.post(cancel_url(booking), self.mario)
+        self.assertContains(response, "non puoi più cancellare dal sito")
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.BOOKED)
+        self.mario.language = "en"
+        self.mario.save()
+        response = self.get(reverse("my_bookings"), self.mario)
+        self.assertContains(response, "Less than 2 hours to the start: to cancel, contact the admin.")
+        response = self.post(cancel_url(booking), self.mario)
+        self.assertContains(response, "you can no longer cancel on the website")
+
+    def test_rf15_member_cannot_open_others_cancel_page(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        self.assertEqual(self.get(cancel_url(booking), self.mario).status_code, 404)
+        self.assertEqual(self.post(cancel_url(booking), self.mario).status_code, 404)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.BOOKED)
+
+    def test_rf20_member_history_shows_author_and_reason(self):
+        own = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0), status=Booking.Status.CANCELLED)
+        own.cancelled_by = self.mario
+        own.save()
+        insert_booking(
+            self.mario,
+            "tennis_2",
+            rome(2026, 10, 22, 18, 0),
+            status=Booking.Status.ADMIN_CANCELLED,
+            cancelled_by=self.admin,
+            cancelled_at=rome(2026, 10, 20, 9, 15),
+            admin_reason="Rete da riparare",
+        )
+        insert_booking(self.mario, "bocce", rome(2026, 10, 23, 18, 0), status=Booking.Status.SYSTEM_CANCELLED)
+        response = self.get(reverse("my_bookings"), self.mario)
+        for text in ("da te", "dall'admin", "20/10/2026 09:15", "Rete da riparare", "dal sistema", "campo bloccato"):
+            self.assertContains(response, text)
+        self.mario.language = "en"
+        self.mario.save()
+        response = self.get(reverse("my_bookings"), self.mario)
+        # The admin's reason is never translated; the system reason is (RF-18).
+        for text in ("by you", "by the admin", "Rete da riparare", "by the system", "court blocked"):
+            self.assertContains(response, text)
+
+
+class AdminBookingDetailTests(PageTestCase):
+    def test_rf19_admin_cancels_from_detail_page(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.get(detail_url(booking), self.admin)
+        for text in ("Bianchi Lucia", "Tennis 1", "21/10/2026", "18:00", "Prenotata", "Cancella prenotazione"):
+            self.assertContains(response, text)
+        response = self.post(detail_url(booking), self.admin, {"reason": "Torneo sociale"})
+        self.assertRedirects(response, detail_url(booking), fetch_redirect_response=False)
+        booking.refresh_from_db()
+        self.assertEqual((booking.status, booking.admin_reason), (Booking.Status.CANCELLED, "Torneo sociale"))
+        response = self.get(detail_url(booking), self.admin)
+        for text in ("Prenotazione cancellata.", "Cancellata", "Torneo sociale", "20/10/2026 10:00"):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Cancella prenotazione")
+
+    def test_rf17_detail_page_announces_admin_cancelled(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 20, 11, 0))
+        response = self.get(detail_url(booking), self.admin)
+        self.assertContains(response, "Cancellata dall&#x27;admin")
+        self.post(detail_url(booking), self.admin)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.ADMIN_CANCELLED)
+
+    def test_rf18_reason_longer_than_200_refused(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.post(detail_url(booking), self.admin, {"reason": "x" * 201})
+        self.assertEqual(response.status_code, 200)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, Booking.Status.BOOKED)
+
+    def test_rf19_detail_page_without_form_when_not_cancellable(self):
+        ended = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 20, 8, 0))
+        no_show = insert_booking(self.lucia, "tennis_2", rome(2026, 10, 19, 18, 0), status=Booking.Status.NO_SHOW)
+        for booking in (ended, no_show):
+            with self.subTest(status=booking.status):
+                response = self.get(detail_url(booking), self.admin)
+                self.assertNotContains(response, "Cancella prenotazione")
+        response = self.post(detail_url(ended), self.admin)
+        self.assertContains(response, "Questa operazione non è possibile nello stato attuale della prenotazione.")
+
+    def test_rf01_member_gets_403_on_booking_detail(self):
+        booking = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
+        self.assertEqual(self.get(detail_url(booking), self.mario).status_code, 403)
+        self.assertEqual(self.post(detail_url(booking), self.mario).status_code, 403)
+
+    def test_rf02_admin_calendar_links_to_detail(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.get(calendar_url(DAY), self.admin)
+        self.assertContains(response, f'href="{detail_url(booking)}"')
+        response = self.get(calendar_url(DAY), self.mario)
+        self.assertNotContains(response, detail_url(booking))

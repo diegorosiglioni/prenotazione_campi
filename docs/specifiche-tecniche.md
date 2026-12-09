@@ -97,7 +97,7 @@ I nomi mostrati all'utente si generano dal `code` con gettext: non ci sono testi
 | `outcome_by`, `outcome_at` | Chi ha impostato l'ultimo esito e quando |
 | `cancelled_by`, `cancelled_at` | `cancelled_by` vuoto = cancellazione del sistema |
 | `system_reason` | `account_blocked`, `account_deactivated` o `court_blocked` (RF-18) |
-| `admin_reason` | Testo libero facoltativo dell'admin, non tradotto |
+| `admin_reason` | Testo libero facoltativo dell'admin, non tradotto, al massimo 200 caratteri |
 
 Addebito e strike non hanno colonne proprie: si ricavano da `Movement` e `Strike`, così non possono andare fuori sincrono.
 
@@ -106,7 +106,9 @@ Vincoli nel database:
 - **RF-44.** Vincolo di esclusione su (`member` uguale, intervallo `[start, end)` sovrapposto).
 - Entrambi valgono solo per gli stati che occupano il campo: `booked`, `paid`, `offered`, `no_show`, `unpaid`.
 - `end > start`, `price >= 0`.
-- Richiedono l'estensione PostgreSQL `btree_gist`, attivata con una migrazione.
+- `cancelled_at` presente se e solo se lo stato è `cancelled`, `admin_cancelled` o `system_cancelled` (RF-20).
+- `system_reason` non vuoto se e solo se lo stato è `system_cancelled` (RF-18).
+- I vincoli di esclusione richiedono l'estensione PostgreSQL `btree_gist`, attivata con una migrazione.
 
 ### `bookings.Strike`
 
@@ -220,9 +222,9 @@ Da dettagliare nel piano del pezzo 5: la correzione di un esito su cui è già s
 | `account_blocked` | Account bloccato | RF-10 |
 | `account_inactive` | Account disattivato | RF-40 |
 | `not_a_member` | L'intestatario non è un tesserato (per esempio l'admin) | RF-31 |
-| `too_late_to_cancel` | Il tesserato cancella nelle ultime 2 ore | RF-16 |
+| `too_late_to_cancel` | Il tesserato cancella nelle ultime 2 ore, o a slot iniziato o finito | RF-16 |
 | `outcome_too_early` | No-show o non pagata prima dell'inizio | RF-49 |
-| `invalid_transition` | Passaggio di stato non ammesso | RF-21 |
+| `invalid_transition` | Passaggio di stato non ammesso; anche la cancellazione dell'admin dopo la fine dello slot | RF-19, RF-21 |
 
 Gli errori non previsti mostrano un messaggio generico e finiscono nel log del server.
 
@@ -236,7 +238,8 @@ Gli errori non previsti mostrano un messaggio generico e finiscono nel log del s
 | Cambio password | Obbligatoria al primo accesso, poi sempre disponibile | RF-32 |
 | Calendario | Giorno e campo; slot liberi, occupati e bloccati, senza nomi. HTMX aggiorna la griglia | RF-11, RF-14 |
 | Conferma prenotazione | Campo, data, inizio, fine, prezzo, pulsante "Conferma" | RF-42 |
-| Le mie prenotazioni | Future e passate, con stato e prezzo; pulsante "Cancella", disattivato con spiegazione nelle ultime 2 ore | RF-12, RF-16 |
+| Le mie prenotazioni | Future e passate, con stato e prezzo; pulsante "Cancella", disattivato con spiegazione nelle ultime 2 ore; per le cancellate data, autore e motivo | RF-12, RF-16, RF-20 |
+| Conferma cancellazione | Campo, data, orario, prezzo, pulsante "Conferma cancellazione" | RF-15 |
 | Area personale | Debito con dettaglio, strike attivi, scadenza della tessera, lingua | RF-46, RF-55 |
 | Notifiche | Elenco, segna come letta; contatore dei non letti nel menu | RF-38 |
 
@@ -247,7 +250,7 @@ Gli errori non previsti mostrano un messaggio generico e finiscono nel log del s
 | Calendario completo | Tutti i campi con nome e stato; da qui si prenota a nome di un tesserato | Funzioni admin 1, 2 |
 | Dettaglio prenotazione | Esito, correzione, cancellazione con scelte su addebito e strike, debito del tesserato in evidenza | RF-17, RF-49, RF-50, RF-53 |
 | Da chiudere | Prenotazioni finite senza esito; contatore nel menu | Funzioni admin 4 |
-| Utenti | Elenco, crea, modifica, disattiva, password temporanea, strike, sblocco | RF-29, RF-30, RF-40, RF-52 |
+| Utenti | Elenco, crea, modifica, disattiva, password temporanea, strike, sblocco; prenotazioni del tesserato con link al dettaglio | RF-20, RF-29, RF-30, RF-40, RF-52 |
 | Debiti e rimborsi | Debiti aperti, rimborsi da restituire, registrazione di saldi e rimborsi | RF-26, RF-48, RF-54 |
 | Prezzi e blocchi | Prezzo per tipo di campo; creazione e rimozione dei blocchi | RF-05, RF-14 |
 | Incassi del giorno | Pagamenti, saldi, rimborsi e totale di un giorno | RF-56 |
@@ -319,8 +322,8 @@ Ogni pezzo ha il suo piano e si chiude con i test verdi prima di passare al succ
 1. **Base del progetto:** Django, PostgreSQL in Docker, impostazioni, traduzioni, `now()`, CI.
 2. **Account e login:** utente personalizzato, login, tentativi falliti, cambio password, gestione utenti.
 3. **Campi e prenotazione:** tipi di campo, campi, blocchi, `create_booking` con vincoli e test di concorrenza, calendario.
-4. **Cancellazioni.**
-5. **Esiti, pagamenti, debiti e strike.**
+4. **Cancellazioni:** del tesserato e dell'admin, motivo, storico. Le scelte di addebito e strike nelle ultime 2 ore passano al pezzo 5 (decisione del 2026-12-09).
+5. **Esiti, pagamenti, debiti e strike**, compresi addebito e strike alla cancellazione dell'admin nelle ultime 2 ore (RF-17).
 6. **Notifiche e job giornaliero.**
 7. **Pannello admin:** da chiudere, debiti e rimborsi, incassi del giorno, deploy di produzione.
 

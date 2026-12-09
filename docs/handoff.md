@@ -16,11 +16,11 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    ```
 3. Mettersi sul branch giusto e aggiornarlo:
    ```powershell
-   git switch feature/campi-prenotazione
+   git switch feature/cancellazioni
    git pull
    git status                           # deve dire "working tree clean"
    ```
-   Se nel frattempo la PR del pezzo 3 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
+   Se nel frattempo la PR del pezzo 4 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
 4. Preparare database e traduzioni (non fa danni ripeterlo):
    ```powershell
    .\.venv\Scripts\python.exe manage.py migrate
@@ -31,7 +31,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    .\.venv\Scripts\python.exe manage.py runserver
    ```
 
-**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate per la prova nel browser. Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
+**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate per la prova nel browser del pezzo 4 (non salvate nel progetto). Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
 
 **Attenzione:** il 09/12/2026 Docker ha ricreato da zero il volume del database (`prenotazioni_campi_pgdata`) e i dati di prova di ottobre sono andati persi. Se succede di nuovo: `migrate`, poi ricreare l'admin con `create_admin` da un terminale dell'utente.
 
@@ -41,8 +41,8 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | --- | --- | --- |
 | 1. Base del progetto | Unito in `develop` (PR #6), CI verde | `piani/01-base-progetto.md` |
 | 2. Account e login | Unito in `develop` (PR #7), CI verde | `piani/02-account-login.md` |
-| 3. Campi e prenotazione | Fatto e provato nel browser. PR verso `develop` aperta: **CI e merge da fare** | `piani/03-campi-prenotazione.md` |
-| 4. Cancellazioni | – | – |
+| 3. Campi e prenotazione | Unito in `develop` (PR #9), CI verde, provato nel browser | `piani/03-campi-prenotazione.md` |
+| 4. Cancellazioni | **Realizzato** su `feature/cancellazioni`, PR verso `develop` in attesa di merge; provato nel browser | `piani/04-cancellazioni.md` |
 | 5. Esiti, pagamenti, debiti e strike | – | – |
 | 6. Notifiche e job giornaliero | – | – |
 | 7. Pannello admin e deploy | – | – |
@@ -53,26 +53,24 @@ Verifiche del pezzo 3 (28/10/2026, sul PC): 194 test superati, `check` e `makemi
 
 Prova nel browser (09/12/2026, fatta da Claude con Claude in Chrome): tutti i controlli del passo 8 superati. Esito e 3 piccole osservazioni in `piani/03-campi-prenotazione.md`, sezione 12.
 
-**Ancora da fare per chiudere il pezzo 3:**
-- CI verde sulla PR `feature/campi-prenotazione` → `develop`;
-- merge della PR, che fa l'utente.
+In `develop` ci sono anche README e licenza MIT (PR #8, 18/11/2026).
 
-In `develop` c'è anche la PR #8 (README e licenza MIT, 18/11/2026), che il branch del pezzo 3 non contiene: tocca altri file.
+Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemigrations --check` senza problemi, migrazione applicata al database di sviluppo, prova nel browser con Claude in Chrome superata. Dettagli e note: `piani/04-cancellazioni.md`, sezioni 11 e 12. Le scelte del piano le ha prese Claude su delega (sezione 3, e `decisioni.md`): si possono rivedere.
 
 ## Prossimi passi
 
-1. Controllare la CI della PR del pezzo 3; l'utente fa il merge.
-2. Decidere se e quando correggere le 3 osservazioni della prova nel browser (piano 3, sezione 12).
-3. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
-4. Pezzo 4 (cancellazioni): prima confermare l'ipotesi aperta sull'offerta cancellata dall'admin nelle ultime 2 ore, poi Ask → Plan (`piani/04-cancellazioni.md`, con scelte numerate e una proposta per ciascuna) → approvazione → Execute → Verifica e commit.
+1. Merge della PR del pezzo 4 (lo fa l'utente), poi `git switch develop`, `git pull`.
+2. Pezzo 5 (esiti, pagamenti, debiti e strike) su un nuovo `feature/...` da `develop`, compresi addebito e strike alla cancellazione dell'admin nelle ultime 2 ore: si aggiungono in `cancel_booking` e nella pagina di dettaglio della prenotazione.
+3. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
+4. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
 5. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
 
 ## Cose da ricordare per i prossimi pezzi
 
-- **Notifiche (pezzo 6).** Vanno aggiunte nei servizi già scritti: `create_booking` quando agisce l'admin, `cancel_by_system` (blocco del campo, disattivazione, e dal pezzo 5 blocco dell'account).
+- **Notifiche (pezzo 6).** Vanno aggiunte nei servizi già scritti: `create_booking` quando agisce l'admin, `cancel_booking` quando cancella l'admin, `cancel_by_system` (blocco del campo, disattivazione, e dal pezzo 5 blocco dell'account).
 - **Rimborsi (pezzo 5).** `cancel_by_system` non crea movimenti: il rimborso da restituire si ricava dai movimenti, come dicono le specifiche.
-- **Pezzo 4.** `Booking.admin_reason` non esiste ancora; `outcome_by` e `outcome_at` arrivano con il pezzo 5. Il pulsante "Cancella" va in "Le mie prenotazioni" (`bookings/templates/bookings/_booking_table.html`).
-- **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione; i codici dei pezzi 4 e 5 (`too_late_to_cancel`, `outcome_too_early`, `invalid_transition`) non ci sono ancora.
+- **Pezzo 5.** `outcome_by` e `outcome_at` non esistono ancora. La pagina di dettaglio della prenotazione per l'admin è `bookings/templates/bookings/staff/booking_detail.html`: lì vanno esiti, scelte di addebito e strike, debito in evidenza (RF-53). `cancel_booking` decide già `cancelled` o `admin_cancelled`.
+- **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione; `too_late_to_cancel` e `invalid_transition` ci sono; `outcome_too_early` arriva con il pezzo 5.
 - **Ora corrente.** Solo da `common.now()`; nei test `common.clock.fixed_now()`. I campi `created_at` usano `default=common.clock.now`, mai `auto_now_add`.
 - **Registro azioni.** Ogni azione dell'admin chiama `audit.services.log_action()` nella stessa transazione.
 - **Ordine dei blocchi delle righe.** Utente → campo → prenotazione, in ogni nuovo servizio.
@@ -82,7 +80,6 @@ In `develop` c'è anche la PR #8 (README e licenza MIT, 18/11/2026), che il bran
 
 Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 
-- **Prima del pezzo 4:** una prenotazione offerta, cancellata dall'admin nelle ultime 2 ore, genera addebito? Le specifiche deducono di no: va confermato.
 - **Nel piano del pezzo 5:** cosa succede se l'admin corregge un esito su cui è già stato registrato un saldo.
 - **Prima della produzione:** per quanto tempo si conservano i dati (RNF-06).
 - **Grafica.** L'aspetto attuale (`static/css/site.css`) è provvisorio: l'utente vuole rifarlo più avanti ("abbellimento del sito"), con un piano dedicato. Fino ad allora le pagine nuove usano lo stesso stile semplice.

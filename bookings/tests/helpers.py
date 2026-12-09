@@ -17,10 +17,18 @@ def court(code):
 
 
 def insert_booking(member, court_code, start, status=Booking.Status.BOOKED, **fields):
-    """Insert a booking directly, without the service rules (for setup and database tests)."""
+    """Insert a booking directly, without the service rules (for setup and database tests).
+
+    A cancelled booking gets a cancellation date, and a system reason when the system cancelled it,
+    as the database requires (RF-18, RF-20).
+    """
     target = court(court_code)
     fields.setdefault("created_by", member)
     fields.setdefault("price", target.court_type.price)
+    if status in Booking.CANCELLED_STATUSES:
+        fields.setdefault("cancelled_at", start - datetime.timedelta(days=1))
+    if status == Booking.Status.SYSTEM_CANCELLED:
+        fields.setdefault("system_reason", "court_blocked")
     return Booking.objects.create(
         member=member,
         court=target,

@@ -6,9 +6,11 @@ from django.db import connection
 from django.test import TransactionTestCase
 
 from accounts.tests.helpers import make_admin, make_member
+from audit.models import ActionLog
 from bookings.models import Booking
 from bookings.services.booking import create_booking
-from bookings.tests.helpers import court, rome
+from bookings.services.cancellation import cancel_booking
+from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from common.errors import DomainError
 from courts.models import CourtBlock
@@ -103,3 +105,21 @@ class SimultaneousBookingTests(ConcurrencyTestCase):
         )
         self.assertEqual(sum(isinstance(r, Booking) for r in results), 1)
         self.assert_only_domain_errors(results, "member_overlap")
+
+
+class SimultaneousCancellationTests(ConcurrencyTestCase):
+    def test_rnf04_two_cancellations_together_one_wins(self):
+        admin = make_admin()
+        mario = make_member(card_code="MARIO")
+        booking = insert_booking(mario, "tennis_1", rome(2026, 10, 21, 18, 0))
+        results = run_together(
+            lambda: cancel_booking(mario, booking),
+            lambda: cancel_booking(admin, booking, reason="Pioggia"),
+        )
+        self.assertEqual(sum(isinstance(r, Booking) for r in results), 1)
+        self.assert_only_domain_errors(results, "invalid_transition")
+        booking.refresh_from_db()
+        winner = next(r for r in results if isinstance(r, Booking))
+        self.assertEqual(booking.cancelled_by, winner.cancelled_by)
+        # The action log matches the cancellation that really happened.
+        self.assertEqual(ActionLog.objects.filter(action="booking_cancelled").count(), int(winner.cancelled_by == admin))

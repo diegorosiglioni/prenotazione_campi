@@ -127,5 +127,11 @@ def staff_user_detail(request, pk):
         else:
             return HttpResponseBadRequest()
 
-    context = {"member": member, "member_form": member_form, "password_form": password_form}
+    context = {
+        "member": member,
+        "member_form": member_form,
+        "password_form": password_form,
+        # The member's history, cancelled bookings included (RF-20).
+        "bookings": member.bookings.select_related("court").order_by("-start"),
+    }
     return render(request, "accounts/staff/user_detail.html", context)

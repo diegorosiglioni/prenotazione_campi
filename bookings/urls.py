@@ -6,4 +6,6 @@ urlpatterns = [
     path("calendar/", views.calendar, name="calendar"),
     path("book/", views.book, name="book"),
     path("bookings/", views.my_bookings, name="my_bookings"),
+    path("bookings/<int:pk>/cancel/", views.cancel, name="cancel_booking"),
+    path("staff/bookings/<int:pk>/", views.staff_booking_detail, name="staff_booking_detail"),
 ]
