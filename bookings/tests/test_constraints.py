@@ -67,3 +67,20 @@ class BookingConstraintTests(TestCase):
 
     def test_price_not_negative_in_db(self):
         self.assert_rejected(self.mario, "bocce", START, price=Decimal("-1.00"))
+
+    def test_rf20_cancelled_status_requires_cancelled_at_in_db(self):
+        for status in Booking.CANCELLED_STATUSES:
+            with self.subTest(status=status):
+                fields = {"system_reason": "court_blocked"} if status == Booking.Status.SYSTEM_CANCELLED else {}
+                self.assert_rejected(self.mario, "tennis_1", START, status=status, cancelled_at=None, **fields)
+        for status in Booking.OCCUPYING_STATUSES:
+            with self.subTest(status=status):
+                self.assert_rejected(self.mario, "tennis_1", START, status=status, cancelled_at=START)
+
+    def test_rf18_system_reason_only_for_system_cancelled_in_db(self):
+        self.assert_rejected(
+            self.mario, "tennis_1", START, status=Booking.Status.SYSTEM_CANCELLED, cancelled_at=START, system_reason=""
+        )
+        for status in (Booking.Status.BOOKED, Booking.Status.CANCELLED, Booking.Status.ADMIN_CANCELLED):
+            with self.subTest(status=status):
+                self.assert_rejected(self.mario, "tennis_1", START, status=status, system_reason="court_blocked")
