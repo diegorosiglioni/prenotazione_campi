@@ -229,3 +229,47 @@ I test esistenti dei servizi non cambiano: le notifiche si provano nei file nuov
 4. `feat(notifiche): aggiunge il comando dei promemoria della tessera`
 5. `feat(notifiche): aggiunge la pagina delle notifiche e il contatore nel menu`
 6. `docs: aggiorna decisioni, specifiche e passaggio di consegne del pezzo 6`
+
+## 11. Note dall'esecuzione
+
+- **Funzioni in più rispetto al piano.** `notify_once()` (crea una notifica solo se la chiave `dedup_key` non c'è già, anche con due esecuzioni insieme) e `booking_params()` in `notifications/services.py`; `notify_if_debt_opened()` in `bookings/services/payments.py`, usata da esiti e cancellazioni. `notify()` accetta l'utente o il suo numero, così i servizi passano `booking.member_id`.
+- **Primo strike.** `block_if_second_strike()` riceve lo strike appena creato (`new_strike`); per questo `_apply()` degli esiti e `cancel_booking()` restituiscono lo strike che creano. Nella correzione tra No-show e Non pagata non si passa niente: lo strike è solo sostituito.
+- **Ordine delle notifiche.** Come le righe del registro: prima quella dell'azione (cancellazione, debito), poi primo strike o blocco, poi gli annullamenti del sistema.
+- **File vuoti di Django.** `notifications/tests.py` (creato da `startapp`) è diventato la cartella `notifications/tests/`.
+- **Test rossi.** Tutti e quattro i passi con i test eseguiti e visti fallire prima del codice: passo 1 `ImportError` (`Notification` mancante); passo 2: 20 test su 23 falliti perché le notifiche non nascevano (i 3 superati controllano che una notifica **non** nasca, o che sparisca con la transazione: passavano già, com'era da aspettarsi); passo 3 `ModuleNotFoundError` (`notifications.reminders`); passo 4: 9 errori `NoReverseMatch` e 1 fallimento (contatore nel menu). I test in inglese sono passati solo dopo la traduzione.
+- **Traduzioni.** Fatte a ogni passo, così ogni commit ha i test verdi: 23 testi nuovi; 5 proposte "fuzzy" riscritte.
+- **Merge della PR #12.** Il branch `docs/stato-pezzo-5`, ancora aperto, è stato unito in `feature/notifiche` con un merge normale, perché tocca gli stessi file (`CLAUDE.md`, `handoff.md`) di questo pezzo.
+- **Dati di prova.** Per la prova nel browser: nuove password di prova per `DIEGO`, `T001` e `T002` (non salvate nel progetto); tre prenotazioni di T002 inserite con uno script (due già iniziate oggi alle 15:00 e alle 16:00, una per l'11/12); alla fine la scadenza della tessera di T001 è tornata al 31/12/2027 e il blocco di prova del campo Calcio è stato rimosso, con i servizi del sito (le due azioni sono nel registro).
+
+## 12. Verifiche eseguite
+
+09/12/2026, sul PC.
+
+| Verifica | Esito |
+| --- | --- |
+| Test rossi prima del codice | Eseguita per tutti i passi (vedi sezione 11) |
+| Test verdi | Eseguita: 333 test superati (336 secondi) |
+| `manage.py check` | Eseguita: "System check identified no issues (0 silenced)." |
+| `makemigrations --check --dry-run` | Eseguita: "No changes detected" |
+| Migrazioni sul database di sviluppo | Eseguita: `notifications.0001_initial` applicata senza errori |
+| Comando | Eseguita: "Promemoria della tessera creati: 1", poi "Promemoria della tessera creati: 0" |
+| Traduzioni | Eseguita: `msgfmt --statistics` dice 252 testi tradotti, nessuno vuoto né "fuzzy"; `compilemessages` senza errori |
+| Prova nel browser | Eseguita da Claude con Claude in Chrome (vedi sotto) |
+| CI | Da vedere sulla PR |
+
+### Prova nel browser (09/12/2026, verso le 17:05)
+
+| Controllo | Esito |
+| --- | --- |
+| Prenotazione dell'admin | L'admin prenota Tennis 1 del 12/12 alle 09:00 per T002: T002 riceve "L'admin ha prenotato per te Tennis 1 il 12/12/2026 alle 09:00." |
+| Cancellazione dell'admin | Con motivo "Prova notifiche": "L'admin ha cancellato la tua prenotazione di Tennis 1 del 12/12/2026 alle 09:00. Motivo: Prova notifiche" |
+| No-show e secondo strike | No-show sulle 15:00 di T002: "Hai un debito di € 20,00…" e "Hai ricevuto uno strike (no-show, …)"; Non pagata sulle 16:00: debito di € 10,00, "Il tuo account è stato bloccato…", Pallacanestro dell'11/12 "annullata dal sistema. Motivo: account bloccato." |
+| Avviso all'admin | Menu "Notifiche (1)": "L'account di Luca Prova (T002) è stato bloccato al secondo strike." con il link, che apre la pagina di T002 |
+| Saldo e sblocco | Saldo delle 15:00: "…lo strike collegato è stato rimosso. L'account resta bloccato finché non lo sblocca l'admin."; sblocco: "Il tuo account è stato sbloccato…" |
+| Blocco del campo | Calcio del 10/12 alle 18:00 offerto a T001, poi Calcio bloccato 17:00–20:00: T001 riceve "L'admin ti ha offerto Calcio…" e "…annullata dal sistema. Motivo: campo bloccato." |
+| Promemoria della tessera | Scadenza di T001 portata al 15/12/2026; comando: T001 riceve "La tua tessera scade il 15/12/2026. Rinnovala in sede per continuare a prenotare." |
+| Pagina e contatore | T002 "Notifiche (9)", dalla più recente, le non lette in grassetto; "Segna come letta" → "Letta" e "Notifiche (8)"; "Segna tutte come lette" → contatore sparito, le 9 notifiche restano nell'elenco |
+| Inglese | T002 in inglese: tutte e 9 tradotte ("You owe € 20.00 for Tennis 1 on 09/12/2026 at 15:00…"), motivo dell'admin non tradotto; poi lingua rimessa in italiano |
+
+Osservazione: dopo l'aggiornamento il browser usava ancora il vecchio `site.css` dalla sua memoria (cache), quindi le non lette non erano in grassetto finché la pagina non ha riletto il file. In produzione la questione si risolve con i nomi dei file statici che cambiano a ogni versione; da vedere con il deploy (pezzo 7).
+
