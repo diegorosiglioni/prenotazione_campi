@@ -79,10 +79,15 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-09 | Registro delle cancellazioni (RNF-07) | Riga `booking_cancelled` per ogni cancellazione dell'admin, nessuna per il tesserato. Le fotografie delle prenotazioni nel registro usano l'ora italiana (corregge l'osservazione 1 della prova del pezzo 3) |
 | 2026-12-09 | Coerenza dello storico (RF-20) | Vincoli nel database: data di cancellazione presente solo e sempre negli stati di cancellazione; motivo di sistema solo e sempre in `system_cancelled` |
 | 2026-12-09 | Pezzo 4: notifiche | Nessuna notifica: il pezzo 6 aggiunge in `cancel_booking` quella della cancellazione dell'admin |
+| 2026-12-09 | Pezzo 5: piano | Approvato dall'utente con le proposte consigliate; dettagli in `piani/05-esiti-pagamenti.md`, sezione 3 |
+| 2026-12-09 | Correzione dopo un saldo (RF-50, RF-54) | Dopo un saldo l'esito si corregge solo tra No-show e Non pagata (cambia solo il nome); verso Pagata o Offerta il sito rifiuta con `outcome_settled`. Gli incassi di un giorno passato non cambiano |
+| 2026-12-09 | Pagata e cancellata dall'admin con addebito (RF-17, RF-48) | L'addebito si registra anche sulla prenotazione pagata; debito di una prenotazione = addebito − pagamento − saldo. Così "pagata con addebito" (nessun debito, nessun rimborso) si distingue da "pagata senza addebito" (rimborso da restituire). Corregge le specifiche |
+| 2026-12-09 | Correzione dell'esito (RF-50) | Si annullano movimenti e strike ancora attivi dell'esito vecchio e si applicano quelli del nuovo. Tra No-show e Non pagata l'addebito resta e lo strike si sostituisce solo se è ancora attivo. Non si torna a Prenotata |
+| 2026-12-09 | Pagine del pezzo 5 | Esiti, correzione, saldo, rimborso e scelte di addebito e strike nel dettaglio della prenotazione; strike, sblocco e debito nella pagina del tesserato; debito e strike nell'area personale. Caselle di addebito e strike non spuntate in partenza; nessuna finestra di conferma. Lista "da chiudere", debiti di tutti e incassi restano al pezzo 7 |
+| 2026-12-09 | Pezzo 5: notifiche | Nessuna notifica: il pezzo 6 le aggiunge nei servizi di esiti, saldi, strike e sblocco |
 
 ## Ipotesi aperte
 
 Da confermare prima di implementare le parti collegate.
 
 - [ ] **Conservazione dei dati (RNF-06).** Per quanto tempo si tiene lo storico di prenotazioni e strike? Da decidere con il titolare insieme all'informativa privacy, prima della messa in produzione.
-- [ ] **Correzione dopo un saldo (RF-50, RF-54).** Cosa succede se l'admin corregge un esito su cui è già stato registrato un saldo? Da decidere nel piano del pezzo 5.
