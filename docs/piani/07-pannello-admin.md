@@ -231,8 +231,20 @@ I file del deploy (Dockerfile, compose, Caddy, script) non hanno test automatici
 
 ## 11. Note dall'esecuzione
 
-Da compilare durante il lavoro.
+- **PR #14.** Ancora aperta all'inizio del lavoro: `docs/stato-pezzo-6` è stato unito in questo branch (avanzamento veloce, nessun conflitto).
+- **Passo 1 (fatto, commit `652fb47`).** Test visti fallire prima del codice: 6 errori (`ImportError` di `bookings_to_close`, `NoReverseMatch` di `staff_to_close`); il test in inglese è passato solo dopo la traduzione. Nel menu "Utenti" ora viene prima di "Prezzi e blocchi" (ordine della scelta 3).
+- **Passi 2 e 3 (in corso, non ancora in un commit).** I test sono già scritti in `bookings/tests/test_admin_panel.py` (`AllDebtsTests`, `DailyTakingsTests`) e `bookings/tests/test_admin_pages.py` (`MoneyPageTests`, `TakingsPageTests`), ma **non ancora eseguiti**: vanno lanciati e visti fallire prima di scrivere `all_open_debts()`, `all_refunds_due()`, `daily_takings(day)` (con `rows`, `payments`, `settlements`, `refunds`, `total`), le view `staff_money` e `staff_takings`, i template e le voci del menu. I totali vanno mostrati con due decimali anche quando valgono zero ("€ 0,00").
+- **Versioni verificate** (09/12/2026, scaricando le immagini): `python:3.13.18-slim` (Debian 13, ultima 3.13, ora solo correzioni di sicurezza) e `caddy:2.11.9` (ultima versione, 05/11/2026, dalle release ufficiali su GitHub). Il `.venv` del PC è Python 3.13.14.
+- **File del deploy già scritti, non ancora provati né in un commit:** `docker/Dockerfile`, `docker/start-web.sh`, `docker/scheduler.sh`, `docker/Caddyfile`, `compose.prod.yaml`, `.env.prod.example`, `.dockerignore`, `.gitattributes`, `docs/deploy.md`, due righe nuove in `.gitignore` (`.env.prod`, `staticfiles/`).
+- **`.gitattributes` (in più rispetto al piano).** Sul PC Git ha `core.autocrlf=true` e trasforma gli a-capo in formato Windows: gli script `.sh` non partirebbero nel contenitore Linux. Il file li tiene in formato Linux.
+- **Differenze dalla scelta 17.** `DJANGO_ALLOWED_HOSTS` si ricava da `SITE_DOMAIN` e `DJANGO_HTTPS=true` è scritto in `compose.prod.yaml`: in `.env.prod` restano solo dominio, chiave segreta e dati del database. Anche sul server il file si chiama `.env.prod` (non `.env`), come sul PC.
+- **Ancora da fare nel passo 4:** `DJANGO_HTTPS` e `STATIC_ROOT` in `config/settings.py`, file statici con impronta, log degli errori, pagine 403/404/500 (scelte 12–14), con i test prima.
 
 ## 12. Verifiche eseguite
 
-Da compilare durante il lavoro.
+| Verifica | Esito |
+| --- | --- |
+| Test rossi del passo 1 | Eseguita: 6 errori per i motivi attesi |
+| Suite completa dopo il passo 1 | Eseguita: 340 test superati (478 secondi) |
+| `check` e `makemigrations --check --dry-run` dopo il passo 1 | Eseguite: nessun problema, "No changes detected" |
+| Passi 2–6 | Da fare |

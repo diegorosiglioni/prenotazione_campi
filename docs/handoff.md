@@ -45,7 +45,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 4. Cancellazioni | Unito in `develop` (PR #10), CI verde, provato nel browser | `piani/04-cancellazioni.md` |
 | 5. Esiti, pagamenti, debiti e strike | Unito in `develop` (PR #11), CI verde, provato nel browser | `piani/05-esiti-pagamenti.md` |
 | 6. Notifiche e job giornaliero | Unito in `develop` (PR #13), CI verde, provato nel browser | `piani/06-notifiche.md` |
-| 7. Pannello admin e deploy | – | – |
+| 7. Pannello admin e deploy | **In corso** su `feature/pannello-admin`: piano approvato (`5f7e314`), passo 1 "da chiudere" fatto (`652fb47`) | `piani/07-pannello-admin.md` |
 
 Commit del pezzo 3, dal più vecchio: `3673af4` (piano), `46082b7` (campi), `9578afb` (prenotazione e vincoli), `c4208f6` (prezzi, blocchi, disattivazione), `7517e7a` (concorrenza), `513788e` (pagine e traduzioni), `bf7e403` e successivi (documenti).
 
@@ -63,7 +63,13 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. Pezzo 7 (pannello admin e deploy) su `feature/pannello-admin`, creato da `develop`: Ask → Plan (`piani/07-pannello-admin.md`, con scelte numerate e una proposta per ciascuna) → approvazione → Execute → Verifica e commit.
+1. **Continuare il pezzo 7** su `feature/pannello-admin` (già creato, **non** ricrearlo da `develop`). Il piano è approvato: niente nuova fase Ask/Plan. Lo stato preciso è nella sezione 11 del piano:
+   - passi 2 e 3 (debiti e rimborsi, incassi): i test sono scritti ma non ancora eseguiti; prima vanno visti fallire, poi il codice. Si può fare un commit per passo (commit 3 e 4 della sezione 10 del piano);
+   - passo 4: impostazioni di produzione, con i test prima;
+   - passo 5: provare sul PC i file del deploy già scritti (comandi nel piano e in `docs/deploy.md`); serve un `.env.prod` con `SITE_DOMAIN=localhost`;
+   - passi 6 e 7: verifiche, prova nel browser, documenti (anche il `README.md`, fermo al pezzo 3).
+
+   **Da leggere per ripartire (e basta):** `piani/07-pannello-admin.md` (tutto), `bookings/tests/test_admin_panel.py` e `bookings/tests/test_admin_pages.py`, le ultime funzioni di `bookings/services/payments.py` e `bookings/services/outcomes.py`, la fine di `bookings/views.py`, `templates/base.html`. Per il passo 4: `config/settings.py` e la sezione 5 delle specifiche. Requisiti e decisioni non servono: le scelte sono già nel piano.
 2. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
 3. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
 4. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
