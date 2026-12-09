@@ -1,0 +1,16 @@
+{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+{# Unexpected error (RNF-02). Stand-alone on purpose: it must work even when base.html is the problem. #}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% translate "Errore imprevisto" %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <main>
+    <h1>{% translate "Errore imprevisto" %}</h1>
+    <p>{% translate "Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema continua, avvisa il gestore dei campi." %}</p>
+    <p><a href="/">{% translate "Torna alla pagina iniziale" %}</a></p>
+  </main>
+</body>
+</html>

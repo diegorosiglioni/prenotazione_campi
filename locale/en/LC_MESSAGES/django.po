@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:05+0100\n"
+"POT-Creation-Date: 2026-12-09 18:13+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -873,7 +873,9 @@ msgstr "Show"
 msgid ""
 "Contanti registrati in questo giorno: pagamenti e saldi entrano, i rimborsi "
 "escono. Gli addebiti non sono contanti e non compaiono."
-msgstr "Cash recorded on this day: payments and settlements come in, refunds go out. Charges are not cash and are not listed."
+msgstr ""
+"Cash recorded on this day: payments and settlements come in, refunds go out. "
+"Charges are not cash and are not listed."
 
 #: .\bookings\templates\bookings\staff\takings.html:20
 msgid "Tipo"
@@ -1284,6 +1286,36 @@ msgstr "Your card expires today. Renew it at the club to keep booking."
 #: .\notifications\texts.py:128
 msgid "Notifica non disponibile."
 msgstr "Notification not available."
+
+#: .\templates\403.html:4 .\templates\403.html:6
+msgid "Accesso non consentito"
+msgstr "Access denied"
+
+#: .\templates\403.html:7
+msgid "Non hai il permesso di aprire questa pagina."
+msgstr "You are not allowed to open this page."
+
+#: .\templates\403.html:8 .\templates\404.html:8 .\templates\500.html:13
+msgid "Torna alla pagina iniziale"
+msgstr "Back to the home page"
+
+#: .\templates\404.html:4 .\templates\404.html:6
+msgid "Pagina non trovata"
+msgstr "Page not found"
+
+#: .\templates\404.html:7
+msgid "L'indirizzo non corrisponde a nessuna pagina del sito."
+msgstr "This address does not match any page of the site."
+
+#: .\templates\500.html:6 .\templates\500.html:11
+msgid "Errore imprevisto"
+msgstr "Unexpected error"
+
+#: .\templates\500.html:12
+msgid ""
+"Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema "
+"continua, avvisa il gestore dei campi."
+msgstr "Something went wrong. Try again in a few minutes; if the problem goes on, tell the manager of the courts."
 
 #: .\templates\base.html:5 .\templates\base.html:12
 msgid "Prenotazione campi"

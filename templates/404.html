@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Page not found (RNF-02): Django's own page is only in English. #}
+{% block title %}{% translate "Pagina non trovata" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Pagina non trovata" %}</h1>
+<p>{% translate "L'indirizzo non corrisponde a nessuna pagina del sito." %}</p>
+<p><a href="{% url 'home' %}">{% translate "Torna alla pagina iniziale" %}</a></p>
+{% endblock %}
