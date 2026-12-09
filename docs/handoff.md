@@ -1,44 +1,82 @@
 # Passaggio di consegne
 
-28/10/2026 · da aggiornare alla fine di ogni sessione
+09/12/2026 · da aggiornare alla fine di ogni sessione
 
 Punto di partenza per chi riprende il lavoro (una persona o una nuova sessione di Claude Code). Le regole di lavoro sono in `CLAUDE.md`; requisiti, specifiche e decisioni sono in `docs/`.
+
+Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continua"*.
+
+## Per ripartire (PowerShell, nella cartella del progetto)
+
+1. Avviare **Docker Desktop** dal menu Start e aspettare che sia pronto.
+2. Accendere il database e controllare che sia pronto:
+   ```powershell
+   docker compose up -d db
+   docker compose ps                    # "db" deve essere "healthy"
+   ```
+3. Mettersi sul branch giusto e aggiornarlo:
+   ```powershell
+   git switch feature/campi-prenotazione
+   git pull
+   git status                           # deve dire "working tree clean"
+   ```
+   Se nel frattempo la PR del pezzo 3 è stata unita: `git switch develop`, `git pull`, e da lì si crea il branch del lavoro successivo.
+4. Preparare database e traduzioni (non fa danni ripeterlo):
+   ```powershell
+   .\.venv\Scripts\python.exe manage.py migrate
+   .\.venv\Scripts\python.exe manage.py compilemessages --ignore=.venv
+   ```
+5. Accendere il sito e aprire **http://127.0.0.1:8000/** (si ferma con `Ctrl+C`):
+   ```powershell
+   .\.venv\Scripts\python.exe manage.py runserver
+   ```
+
+**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate per la prova nel browser. Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
+
+**Attenzione:** il 09/12/2026 Docker ha ricreato da zero il volume del database (`prenotazioni_campi_pgdata`) e i dati di prova di ottobre sono andati persi. Se succede di nuovo: `migrate`, poi ricreare l'admin con `create_admin` da un terminale dell'utente.
 
 ## Dove siamo
 
 | Pezzo (specifiche, sezione 7) | Stato | Piano |
 | --- | --- | --- |
 | 1. Base del progetto | Unito in `develop` (PR #6), CI verde | `piani/01-base-progetto.md` |
-| 2. Account e login | Fatto; PR #7 `feature/account-login` → `develop` aperta, CI verde, **da unire** | `piani/02-account-login.md` |
-| 3. Campi e prenotazione | Da pianificare | – |
+| 2. Account e login | Unito in `develop` (PR #7), CI verde | `piani/02-account-login.md` |
+| 3. Campi e prenotazione | Fatto e provato nel browser. PR verso `develop` aperta: **CI e merge da fare** | `piani/03-campi-prenotazione.md` |
 | 4. Cancellazioni | – | – |
 | 5. Esiti, pagamenti, debiti e strike | – | – |
 | 6. Notifiche e job giornaliero | – | – |
 | 7. Pannello admin e deploy | – | – |
 
-Ultimi commit del pezzo 2: `f011d87` (piano), `3180fcf` (codice e test), `b59886d` (documenti).
+Commit del pezzo 3, dal più vecchio: `3673af4` (piano), `46082b7` (campi), `9578afb` (prenotazione e vincoli), `c4208f6` (prezzi, blocchi, disattivazione), `7517e7a` (concorrenza), `513788e` (pagine e traduzioni), `bf7e403` e successivi (documenti).
 
-Verifiche del pezzo 2, eseguite il 28/10/2026: 104 test superati sul PC e nella CI della PR #7, `check` e `makemigrations --check` senza problemi, prova nel browser fatta dall'utente.
+Verifiche del pezzo 3 (28/10/2026, sul PC): 194 test superati, `check` e `makemigrations --check` senza problemi, migrazioni applicate al database di sviluppo, server vero acceso. Dettagli: `piani/03-campi-prenotazione.md`, sezione 12.
+
+Prova nel browser (09/12/2026, fatta da Claude con Claude in Chrome): tutti i controlli del passo 8 superati. Esito e 3 piccole osservazioni in `piani/03-campi-prenotazione.md`, sezione 12.
+
+**Ancora da fare per chiudere il pezzo 3:**
+- CI verde sulla PR `feature/campi-prenotazione` → `develop`;
+- merge della PR, che fa l'utente.
+
+In `develop` c'è anche la PR #8 (README e licenza MIT, 18/11/2026), che il branch del pezzo 3 non contiene: tocca altri file.
 
 ## Prossimi passi
 
-1. L'utente unisce la PR #7: https://github.com/diegorosiglioni/prenotazione_campi/pull/7
-2. Aggiornare `develop` sul PC e creare `feature/campi-prenotazione`.
-3. Pezzo 3: Ask → Plan (`piani/03-campi-prenotazione.md`, con scelte numerate e una proposta per ciascuna) → approvazione → Execute → Verifica e commit.
+1. Controllare la CI della PR del pezzo 3; l'utente fa il merge.
+2. Decidere se e quando correggere le 3 osservazioni della prova nel browser (piano 3, sezione 12).
+3. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
+4. Pezzo 4 (cancellazioni): prima confermare l'ipotesi aperta sull'offerta cancellata dall'admin nelle ultime 2 ore, poi Ask → Plan (`piani/04-cancellazioni.md`, con scelte numerate e una proposta per ciascuna) → approvazione → Execute → Verifica e commit.
+5. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti").
 
-## Cose da ricordare per il pezzo 3
+## Cose da ricordare per i prossimi pezzi
 
-Lasciate in sospeso dal pezzo 2 (`piani/02-account-login.md`, sezione 9):
-
-- **RF-40.** `accounts.services.deactivate_member()` per ora blocca solo l'accesso: deve anche annullare le prenotazioni non ancora iniziate, con motivo "account disattivato" (e rimborso da restituire se erano pagate, RF-48).
-- **RF-31.** L'admin non può essere intestatario di una prenotazione.
-- **RF-40, RF-41.** L'admin non prenota per un account disattivato.
-- **`DomainError`** in `common`, con i codici della tabella "Errori" delle specifiche: nasce nel pezzo 3.
-- **Database.** `django.contrib.postgres` tra le app ed estensione `btree_gist` con una migrazione, per i vincoli di esclusione di RF-07 e RF-44.
-- **HTMX 2.0.11.** Il file `static/htmx.min.js` si scarica nel pezzo 3, con il calendario.
-- **Pagina iniziale.** `accounts.views.home` oggi manda il tesserato su "Il mio account" e l'admin sull'elenco utenti: dal pezzo 3 entrambi vanno al calendario.
+- **Notifiche (pezzo 6).** Vanno aggiunte nei servizi già scritti: `create_booking` quando agisce l'admin, `cancel_by_system` (blocco del campo, disattivazione, e dal pezzo 5 blocco dell'account).
+- **Rimborsi (pezzo 5).** `cancel_by_system` non crea movimenti: il rimborso da restituire si ricava dai movimenti, come dicono le specifiche.
+- **Pezzo 4.** `Booking.admin_reason` non esiste ancora; `outcome_by` e `outcome_at` arrivano con il pezzo 5. Il pulsante "Cancella" va in "Le mie prenotazioni" (`bookings/templates/bookings/_booking_table.html`).
+- **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione; i codici dei pezzi 4 e 5 (`too_late_to_cancel`, `outcome_too_early`, `invalid_transition`) non ci sono ancora.
 - **Ora corrente.** Solo da `common.now()`; nei test `common.clock.fixed_now()`. I campi `created_at` usano `default=common.clock.now`, mai `auto_now_add`.
 - **Registro azioni.** Ogni azione dell'admin chiama `audit.services.log_action()` nella stessa transazione.
+- **Ordine dei blocchi delle righe.** Utente → campo → prenotazione, in ogni nuovo servizio.
+- **Prove di concorrenza.** `TransactionTestCase` con `serialized_rollback = True`. Fare sempre la controprova: togliendo il blocco delle righe il test deve fallire, altrimenti non prova niente.
 
 ## Punti aperti
 
@@ -47,18 +85,19 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 - **Prima del pezzo 4:** una prenotazione offerta, cancellata dall'admin nelle ultime 2 ore, genera addebito? Le specifiche deducono di no: va confermato.
 - **Nel piano del pezzo 5:** cosa succede se l'admin corregge un esito su cui è già stato registrato un saldo.
 - **Prima della produzione:** per quanto tempo si conservano i dati (RNF-06).
-- **Grafica.** L'aspetto attuale (`static/css/site.css`) è provvisorio: l'utente vuole rifarlo in futuro. Finché non c'è un piano dedicato, le pagine nuove usano lo stesso stile semplice.
+- **Grafica.** L'aspetto attuale (`static/css/site.css`) è provvisorio: l'utente vuole rifarlo più avanti ("abbellimento del sito"), con un piano dedicato. Fino ad allora le pagine nuove usano lo stesso stile semplice.
 - **Lezioni del corso.** In cartella c'è solo `LLM_Lez_3.pdf`. Quando arriva la lezione 4 (Docker e Superpowers), leggerla e proporre gli aggiornamenti a `CLAUDE.md`.
 
 ## Ambiente: cose che hanno fatto perdere tempo
 
-- **Docker Desktop spento:** i test si fermano con "connection timeout expired". Avviare Docker Desktop, poi `docker compose up -d db`.
+- **Docker Desktop spento:** i test si fermano con "connection timeout expired", e `docker compose` dice "failed to connect to the docker API". Avviare Docker Desktop, poi `docker compose up -d db`.
 - **Host del database:** `127.0.0.1`, non `localhost` (su Windows `localhost` prova prima IPv6 e resta appeso).
 - **Chiave segreta senza `$`:** Docker Compose legge anche `.env`.
 - **gettext e `gh`:** in un terminale aperto prima dell'installazione non sono nel PATH.
-- **Push dei workflow:** `gh` ora ha il permesso `workflow`; senza, GitHub rifiuta il push di `.github/workflows/`.
-- **Test lenti:** 104 test in circa 70 secondi, quasi tutti spesi nell'hash delle password. Si può accorciare con un hash veloce solo per i test, se diventa scomodo.
-- **`create_admin`:** chiede la password in modo interattivo, quindi va lanciato da un terminale dell'utente. Per una nuova password dell'admin: `changepassword ADMIN`, con il codice in maiuscolo.
+- **Push dei workflow:** `gh` ha il permesso `workflow`; senza, GitHub rifiuta il push di `.github/workflows/`.
+- **Test lenti:** dal pezzo 3 la suite completa dura circa 6 minuti (194 test), quasi tutti spesi nell'hash delle password degli utenti creati nei test. Si può accorciare con un hash veloce solo per i test.
+- **Traduzioni "fuzzy":** `makemessages` propone traduzioni prese da testi simili, spesso sbagliate, marcate `#, fuzzy`. Vanno riscritte tutte e la marcatura tolta, altrimenti non vengono usate.
+- **`create_admin`:** chiede la password in modo interattivo, quindi va lanciato da un terminale dell'utente. Per una nuova password dell'admin: `changepassword DIEGO`, con il codice in maiuscolo.
 
 ## Comandi principali
 
