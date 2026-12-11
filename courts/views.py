@@ -37,11 +37,14 @@ def staff_courts(request):
             if block_form.is_valid():
                 data = block_form.cleaned_data
                 try:
-                    services.block_court(request.user, data["court"], data["start"], data["end"])
+                    _block, cancelled = services.block_court(request.user, data["court"], data["start"], data["end"])
                 except DomainError as error:
                     block_form.add_error(None, error.message)
                 else:
-                    messages.success(request, gettext("Campo bloccato."))
+                    messages.success(
+                        request,
+                        gettext("Campo bloccato. Prenotazioni annullate: %(count)d.") % {"count": len(cancelled)},
+                    )
                     return redirect("staff_courts")
         elif action == "remove":
             block = get_object_or_404(CourtBlock, pk=request.POST.get("block"))

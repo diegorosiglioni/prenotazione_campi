@@ -89,7 +89,7 @@ class SimultaneousBookingTests(ConcurrencyTestCase):
         start = rome(2026, 10, 21, 18, 0)
         results = run_together(
             self.booking_task(mario, "tennis_1", start),
-            lambda: block_court(admin, tennis, rome(2026, 10, 21, 8, 0), rome(2026, 10, 21, 23, 0)),
+            lambda: block_court(admin, tennis, rome(2026, 10, 21, 8, 0), rome(2026, 10, 21, 23, 0))[0],
         )
         self.assertIsInstance(results[1], CourtBlock)
         # Whichever ran first, no active booking is left inside the block.
