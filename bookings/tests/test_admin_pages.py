@@ -1,5 +1,7 @@
 """Pages of the admin panel: to close, debts and refunds, daily takings."""
 
+import datetime
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -193,6 +195,19 @@ class TakingsPageTests(AdminPageTestCase):
         self.assertContains(response, "Totale in contanti: € 0,00")
         response = self.get(f"{url}?date=not-a-date", self.admin)
         self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
+
+    def test_admin11_takings_page_first_and_last_date_fall_back_to_today(self):
+        """Without a day before or after them, these dates are treated as invalid, not as a server error."""
+        url = reverse("staff_takings")
+        for date in ("0001-01-01", "9999-12-31"):
+            with self.subTest(date=date):
+                response = self.get(f"{url}?date={date}", self.admin)
+                self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
+        # The days next to them still work.
+        for date in ("0001-01-02", "9999-12-30"):
+            with self.subTest(date=date):
+                response = self.get(f"{url}?date={date}", self.admin)
+                self.assertEqual(response.context["day"], datetime.date.fromisoformat(date))
 
     def test_admin_panel_menu_links(self):
         response = self.get(reverse("staff_takings"), self.admin)

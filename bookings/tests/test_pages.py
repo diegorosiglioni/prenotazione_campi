@@ -132,6 +132,17 @@ class CalendarTests(PageTestCase):
             with self.subTest(day=day):
                 self.assertEqual(self.get(calendar_url(day), self.admin).context["day"], day)
 
+    def test_rf11_admin_calendar_first_and_last_date_fall_back_to_today(self):
+        """Without a day before or after them, these dates are treated as invalid, not as a server error."""
+        for query in ("?date=0001-01-01", "?date=9999-12-31"):
+            with self.subTest(query=query):
+                response = self.get(reverse("calendar") + query, self.admin)
+                self.assertEqual(response.context["day"], datetime.date(2026, 10, 20))
+        # The days next to them still work.
+        for day in (datetime.date(1, 1, 2), datetime.date(9999, 12, 30)):
+            with self.subTest(day=day):
+                self.assertEqual(self.get(calendar_url(day), self.admin).context["day"], day)
+
     def test_calendar_defaults_to_today(self):
         for query in ("", "?date=not-a-date"):
             with self.subTest(query=query):
