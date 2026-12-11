@@ -6,6 +6,8 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
 - Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Pezzo 7 (pannello admin e deploy) realizzato e provato su `feature/pannello-admin`, da unire con una PR. I piani dei pezzi sono in `docs/piani/`.
+- Rifiniture dell'11/12/2026 (hash veloce nei test, date al limite, messaggio del blocco) su `feature/rifiniture`, creato da `feature/pannello-admin`: da unire dopo il pezzo 7. Diario in `PROGRESS.md`.
+- Con `manage.py test` le password usano l'hash veloce MD5 (`TESTING` in `config/settings.py`); il sito tiene quello predefinito.
 - Produzione: `compose.prod.yaml` (db, web, caddy, scheduler) con i valori di `.env.prod`; guida in `docs/deploy.md`. Le impostazioni HTTPS si accendono solo con `DJANGO_HTTPS=true`, che c'è solo in produzione.
 - Utente personalizzato `accounts.User` (login con codice tessera); azioni dell'admin registrate con `audit.services.log_action()`.
 - Le regole violate sollevano `common.errors.DomainError(codice)`; ogni codice ha il suo messaggio tradotto in `common/errors.py`.
@@ -78,7 +80,7 @@ Si aggiungono qui solo dopo averli eseguiti davvero.
 - Database: `docker compose up -d db`; `docker compose ps` deve mostrare `db` "healthy".
   Se Docker Desktop è spento, i test si fermano con "connection timeout expired".
 - Migrazioni: `.\.venv\Scripts\python.exe manage.py migrate`.
-- Test: `.\.venv\Scripts\python.exe manage.py test --noinput`
+- Test: `.\.venv\Scripts\python.exe manage.py test --noinput` (circa 20 secondi con l'hash veloce dei test)
   (`--noinput` elimina senza chiedere un database di test rimasto da un'esecuzione interrotta; senza, Django chiede conferma).
 - Controlli: `.\.venv\Scripts\python.exe manage.py check` e `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`.
 - Promemoria della tessera: `.\.venv\Scripts\python.exe manage.py send_card_reminders` (stampa quanti ne ha creati; rieseguito non crea doppioni).

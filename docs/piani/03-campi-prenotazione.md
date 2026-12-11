@@ -300,6 +300,6 @@ Prenotazioni per giovedì 10/12/2026. Admin `DIEGO` e tesserati di prova `T001` 
 
 Osservazioni, da decidere se e quando correggere:
 
-1. Nel registro azioni la voce dell'annullamento del sistema scrive le ore in UTC (`09:00Z`), le altre in ora italiana (`10:00+01:00`): stesso istante, formato diverso.
-2. Dopo il blocco il messaggio è solo "Campo bloccato.": l'admin non sa se e quante prenotazioni sono state annullate.
+1. Nel registro azioni la voce dell'annullamento del sistema scrive le ore in UTC (`09:00Z`), le altre in ora italiana (`10:00+01:00`): stesso istante, formato diverso. **Risolta** dal pezzo 4.
+2. Dopo il blocco il messaggio è solo "Campo bloccato.": l'admin non sa se e quante prenotazioni sono state annullate. **Risolta** l'11/12/2026 (branch `feature/rifiniture`, commit `a097c93`): "Campo bloccato. Prenotazioni annullate: N."
 3. Nel modulo del blocco i due campi di data e ora non hanno un'etichetta ciascuno (da rivedere con l'abbellimento del sito).
