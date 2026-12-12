@@ -3,15 +3,15 @@
 
 {% block content %}
 <h1>{% blocktranslate with day=day|date %}Incassi del {{ day }}{% endblocktranslate %}</h1>
-<p>
+<nav class="day-nav">
   <a href="{% url 'staff_takings' %}?date={{ previous_day|date:'Y-m-d' }}">&larr; {% translate "Giorno prima" %}</a>
   <a href="{% url 'staff_takings' %}?date={{ next_day|date:'Y-m-d' }}">{% translate "Giorno dopo" %} &rarr;</a>
-</p>
-<form method="get" class="inline">
-  <label for="takings-date">{% translate "Vai al giorno" %}</label>
-  <input type="date" id="takings-date" name="date" value="{{ day|date:'Y-m-d' }}">
-  <button type="submit">{% translate "Mostra" %}</button>
-</form>
+  <form method="get">
+    <label for="takings-date">{% translate "Vai al giorno" %}</label>
+    <input type="date" id="takings-date" name="date" value="{{ day|date:'Y-m-d' }}">
+    <button type="submit" class="btn-secondary">{% translate "Mostra" %}</button>
+  </form>
+</nav>
 <p>{% translate "Contanti registrati in questo giorno: pagamenti e saldi entrano, i rimborsi escono. Gli addebiti non sono contanti e non compaiono." %}</p>
 <table>
   <thead>

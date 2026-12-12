@@ -39,7 +39,7 @@
   <input type="hidden" name="action" value="outcome">
   <div class="inline-form">
     {% for status, label, enabled in outcome_buttons %}
-    <button type="submit" name="status" value="{{ status }}"{% if not enabled %} disabled{% endif %}>{{ label }}</button>
+    <button type="submit" class="btn-secondary" name="status" value="{{ status }}"{% if not enabled %} disabled{% endif %}>{{ label }}</button>
     {% endfor %}
   </div>
   {% if outcome_too_early %}
@@ -123,7 +123,7 @@
   {% if cancel_choices.strike %}
   <div>{{ form.strike }} {{ form.strike.label_tag }}</div>
   {% endif %}
-  <button type="submit">{% translate "Cancella prenotazione" %}</button>
+  <button type="submit" class="btn-danger">{% translate "Cancella prenotazione" %}</button>
 </form>
 {% endif %}
 

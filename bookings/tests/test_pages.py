@@ -66,14 +66,14 @@ class CalendarTests(PageTestCase):
     def test_rf11_member_calendar_has_no_names(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
         response = self.get(calendar_url(DAY), self.mario)
-        self.assertContains(response, "Occupato")
+        self.assertContains(response, '<td class="cell-booked">\n          \n            Occupato')
         self.assertNotContains(response, "Bianchi")
         self.assertNotContains(response, "LUCIA")
 
     def test_rf11_member_sees_own_booking(self):
         insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
         response = self.get(calendar_url(DAY), self.mario)
-        self.assertContains(response, "La tua prenotazione")
+        self.assertContains(response, '<td class="cell-booked cell-own">\n          \n            La tua prenotazione')
 
     def test_rf02_admin_calendar_shows_names_and_status(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
@@ -84,7 +84,7 @@ class CalendarTests(PageTestCase):
     def test_rf11_cancelled_booking_shows_free(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0), status=Booking.Status.CANCELLED)
         response = self.get(calendar_url(DAY), self.mario)
-        self.assertNotContains(response, "Occupato")
+        self.assertNotContains(response, 'class="cell-booked')
         self.assertContains(response, escaped(book_url("tennis_1", DAY, "18:00")))
 
     def test_rf11_bookable_links_only_where_a_slot_fits(self):
@@ -109,7 +109,7 @@ class CalendarTests(PageTestCase):
     def test_rf14_calendar_shows_blocked(self):
         CourtBlock.objects.create(court=court("bocce"), start=rome(2026, 10, 21, 8, 0), end=rome(2026, 10, 21, 12, 0))
         response = self.get(calendar_url(DAY), self.mario)
-        self.assertContains(response, "Bloccato")
+        self.assertContains(response, '<td class="cell-blocked">Bloccato</td>', count=16)
         self.assertNotContains(response, escaped(book_url("bocce", DAY, "11:30")))
         self.assertContains(response, escaped(book_url("bocce", DAY, "12:00")))
 
@@ -142,6 +142,31 @@ class CalendarTests(PageTestCase):
         for day in (datetime.date(1, 1, 2), datetime.date(9999, 12, 30)):
             with self.subTest(day=day):
                 self.assertEqual(self.get(calendar_url(day), self.admin).context["day"], day)
+
+    def test_rf11_member_calendar_legend(self):
+        response = self.get(calendar_url(DAY), self.mario)
+        self.assertContains(response, 'class="calendar-legend"')
+        for label in ("Libero", "Occupato", "La tua prenotazione", "Bloccato", "Passato"):
+            with self.subTest(label=label):
+                self.assertContains(response, f"</span>{label}</li>")
+
+    def test_rf11_admin_calendar_legend_without_own_bookings(self):
+        response = self.get(calendar_url(DAY), self.admin)
+        self.assertContains(response, 'class="calendar-legend"')
+        self.assertContains(response, "</span>Occupato</li>")
+        self.assertNotContains(response, "La tua prenotazione")
+
+    def test_rnf02_calendar_legend_in_english(self):
+        self.mario.language = "en"
+        self.mario.save()
+        response = self.get(calendar_url(DAY), self.mario)
+        for label in ("Free", "Taken", "Your booking", "Blocked", "Past"):
+            with self.subTest(label=label):
+                self.assertContains(response, f"</span>{label}</li>")
+
+    def test_rf11_legend_also_in_htmx_grid(self):
+        response = self.get(calendar_url(DAY), self.mario, HX_Request="true")
+        self.assertContains(response, 'class="calendar-legend"')
 
     def test_calendar_defaults_to_today(self):
         for query in ("", "?date=not-a-date"):

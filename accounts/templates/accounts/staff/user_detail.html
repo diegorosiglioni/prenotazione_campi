@@ -46,7 +46,7 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="remove_strike">
           <input type="hidden" name="strike" value="{{ strike.pk }}">
-          <button type="submit">{% translate "Rimuovi" %}</button>
+          <button type="submit" class="btn-secondary">{% translate "Rimuovi" %}</button>
         </form>
         {% endif %}
       </td>
@@ -79,7 +79,7 @@
   {% if member.is_active %}
   <input type="hidden" name="action" value="deactivate">
   <p>{% translate "Un account disattivato non può accedere. Storico e dati restano." %}</p>
-  <button type="submit">{% translate "Disattiva account" %}</button>
+  <button type="submit" class="btn-danger">{% translate "Disattiva account" %}</button>
   {% else %}
   <input type="hidden" name="action" value="reactivate">
   <button type="submit">{% translate "Riattiva account" %}</button>

@@ -26,7 +26,7 @@
         {% if booking.can_cancel %}
         <a href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}</a>
         {% elif booking.too_late %}
-        <button type="button" disabled>{% translate "Cancella" %}</button>
+        <button type="button" class="btn-secondary" disabled>{% translate "Cancella" %}</button>
         <span class="helptext">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
         {% endif %}
       </td>

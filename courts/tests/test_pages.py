@@ -58,6 +58,21 @@ class CourtsPageTests(TestCase):
         data.update(overrides)
         return data
 
+    def test_rf14_block_form_labels_date_and_time(self):
+        """Observation 3 of plan 3: each date and time field has its own label."""
+        response = self.client.get(reverse("staff_courts"))
+        for field in ("start", "end"):
+            with self.subTest(field=field):
+                self.assertContains(response, f'<label for="id_{field}_0">Data</label>', html=True)
+                self.assertContains(response, f'<label for="id_{field}_1">Ora</label>', html=True)
+
+    def test_rnf02_block_form_labels_in_english(self):
+        self.admin.language = "en"
+        self.admin.save()
+        response = self.client.get(reverse("staff_courts"))
+        self.assertContains(response, '<label for="id_start_0">Date</label>', html=True)
+        self.assertContains(response, '<label for="id_start_1">Time</label>', html=True)
+
     def test_rf14_admin_blocks_court_page(self):
         booking = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 9, 0))
         response = self.post(self.block_data())
