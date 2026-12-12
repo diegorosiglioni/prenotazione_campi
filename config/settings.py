@@ -1,5 +1,6 @@
 """Django settings. Every machine-specific or secret value comes from the environment."""
 
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -105,6 +106,12 @@ AUTH_PASSWORD_VALIDATORS = [
         "OPTIONS": {"min_length": 8},
     },
 ]
+
+# "manage.py test" only: the tests create hundreds of users, and the default hash is slow on
+# purpose. A fast hash there, as the Django testing docs suggest; the site keeps the default.
+TESTING = sys.argv[1:2] == ["test"]
+if TESTING:
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
 # Internationalization (RNF-02, RNF-03, RNF-10).

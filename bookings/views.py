@@ -43,11 +43,17 @@ from common.errors import DomainError
 from courts.models import Court
 
 
-def _parse_date(value):
+def _parse_date(value: str | None) -> datetime.date | None:
+    """The date of a ?date= parameter, or None when it is missing or invalid.
+
+    The first and last dates Python knows have no day before or after them, which the pages
+    link to: they count as invalid, instead of ending in a server error.
+    """
     try:
-        return datetime.date.fromisoformat(value or "")
+        day = datetime.date.fromisoformat(value or "")
     except ValueError:
         return None
+    return day if datetime.date.min < day < datetime.date.max else None
 
 
 @login_required

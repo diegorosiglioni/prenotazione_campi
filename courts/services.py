@@ -27,7 +27,10 @@ def set_price(actor, court_type, price):
 
 @transaction.atomic
 def block_court(actor, court, start, end):
-    """Make the court unbookable from `start` to `end` and cancel the bookings not started yet (RF-14)."""
+    """Make the court unbookable from `start` to `end` and cancel the bookings not started yet (RF-14).
+
+    Return the block and the list of bookings it cancelled, so the admin can be told how many.
+    """
     # Same lock as create_booking: a booking and a block on this court cannot cross (RNF-04).
     court = Court.objects.select_for_update().get(pk=court.pk)
     if start <= now():
@@ -35,8 +38,8 @@ def block_court(actor, court, start, end):
     block = CourtBlock.objects.create(court=court, start=start, end=end)
     log_action(actor, "court_blocked", block, after=block_snapshot(block))
     overlapping = Booking.objects.filter(court=court, start__lt=end, end__gt=start)
-    cancel_by_system(overlapping, SystemReason.COURT_BLOCKED, actor)
-    return block
+    cancelled = cancel_by_system(overlapping, SystemReason.COURT_BLOCKED, actor)
+    return block, cancelled
 
 
 @transaction.atomic

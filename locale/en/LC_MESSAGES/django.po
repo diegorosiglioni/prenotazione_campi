@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 18:13+0100\n"
+"POT-Creation-Date: 2026-12-11 03:33+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -920,31 +920,31 @@ msgstr ""
 msgid "Nessuna prenotazione da chiudere."
 msgstr "No bookings to close."
 
-#: .\bookings\views.py:98
+#: .\bookings\views.py:104
 msgid "Prenotazione confermata."
 msgstr "Booking confirmed."
 
-#: .\bookings\views.py:142 .\bookings\views.py:192
+#: .\bookings\views.py:148 .\bookings\views.py:198
 msgid "Prenotazione cancellata."
 msgstr "Booking cancelled."
 
-#: .\bookings\views.py:145
+#: .\bookings\views.py:151
 msgid "Questa prenotazione non si può cancellare dal sito."
 msgstr "This booking cannot be cancelled on the website."
 
-#: .\bookings\views.py:196
+#: .\bookings\views.py:202
 msgid "Esito registrato."
 msgstr "Outcome recorded."
 
-#: .\bookings\views.py:200
+#: .\bookings\views.py:206
 msgid "Esito corretto."
 msgstr "Outcome corrected."
 
-#: .\bookings\views.py:204 .\bookings\views.py:251
+#: .\bookings\views.py:210 .\bookings\views.py:257
 msgid "Saldo registrato."
 msgstr "Settlement recorded."
 
-#: .\bookings\views.py:208 .\bookings\views.py:252
+#: .\bookings\views.py:214 .\bookings\views.py:258
 msgid "Rimborso registrato."
 msgstr "Refund recorded."
 
@@ -1126,11 +1126,12 @@ msgstr "Block the court"
 msgid "Prezzo aggiornato."
 msgstr "Price updated."
 
-#: .\courts\views.py:44
-msgid "Campo bloccato."
-msgstr "Court blocked."
+#: .\courts\views.py:46
+#, python-format
+msgid "Campo bloccato. Prenotazioni annullate: %(count)d."
+msgstr "Court blocked. Bookings cancelled: %(count)d."
 
-#: .\courts\views.py:49
+#: .\courts\views.py:52
 msgid "Blocco rimosso."
 msgstr "Block removed."
 
@@ -1315,7 +1316,9 @@ msgstr "Unexpected error"
 msgid ""
 "Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema "
 "continua, avvisa il gestore dei campi."
-msgstr "Something went wrong. Try again in a few minutes; if the problem goes on, tell the manager of the courts."
+msgstr ""
+"Something went wrong. Try again in a few minutes; if the problem goes on, "
+"tell the manager of the courts."
 
 #: .\templates\base.html:5 .\templates\base.html:12
 msgid "Prenotazione campi"

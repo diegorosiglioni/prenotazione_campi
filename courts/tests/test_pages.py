@@ -67,6 +67,23 @@ class CourtsPageTests(TestCase):
         booking.refresh_from_db()
         self.assertEqual(booking.status, Booking.Status.SYSTEM_CANCELLED)
 
+    def test_rf14_block_message_tells_how_many_bookings_were_cancelled(self):
+        insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 9, 0))
+        insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 10, 0))
+        with fixed_now(NOW):
+            response = self.client.post(reverse("staff_courts"), self.block_data(), follow=True)
+            self.assertContains(response, "Campo bloccato. Prenotazioni annullate: 2.")
+            response = self.client.post(
+                reverse("staff_courts"), self.block_data(start_0="22/10/2026", end_0="22/10/2026"), follow=True
+            )
+            self.assertContains(response, "Campo bloccato. Prenotazioni annullate: 0.")
+            self.admin.language = "en"
+            self.admin.save()
+            response = self.client.post(
+                reverse("staff_courts"), self.block_data(start_0="23/10/2026", end_0="23/10/2026"), follow=True
+            )
+            self.assertContains(response, "Court blocked. Bookings cancelled: 0.")
+
     def test_rf14_block_in_past_refused_with_message(self):
         response = self.post(self.block_data(start_0="20/10/2026", start_1="09:00"))
         self.assertContains(response, "Questo orario è già passato.")

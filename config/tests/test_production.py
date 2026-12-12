@@ -28,6 +28,7 @@ print(json.dumps({
     "proxy_ssl_header": settings.SECURE_PROXY_SSL_HEADER,
     "staticfiles": settings.STORAGES["staticfiles"]["BACKEND"],
     "static_root": str(settings.STATIC_ROOT),
+    "password_hasher": settings.PASSWORD_HASHERS[0],
 }))
 """
 
@@ -69,6 +70,20 @@ class HttpsSettingsTests(SimpleTestCase):
         self.assertEqual(values["hsts_seconds"], 0)
         self.assertIsNone(values["proxy_ssl_header"])
         self.assertEqual(values["staticfiles"], "django.contrib.staticfiles.storage.StaticFilesStorage")
+
+
+class PasswordHashTests(SimpleTestCase):
+    def test_rnf05_site_keeps_slow_password_hash(self):
+        """Outside "manage.py test" passwords keep Django's default hash, with or without HTTPS."""
+        for https in ("true", ""):
+            with self.subTest(https=https):
+                self.assertEqual(
+                    read_settings(https)["password_hasher"], "django.contrib.auth.hashers.PBKDF2PasswordHasher"
+                )
+
+    def test_env_tests_use_fast_password_hash(self):
+        """The tests create many users: they use the fast hash suggested by the Django docs."""
+        self.assertEqual(settings.PASSWORD_HASHERS, ["django.contrib.auth.hashers.MD5PasswordHasher"])
 
 
 def broken_view(request):

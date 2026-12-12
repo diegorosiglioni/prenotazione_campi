@@ -24,7 +24,8 @@ class CourtServiceTestCase(TestCase):
 
     def block(self, court_code, start, end):
         with fixed_now(NOW):
-            return services.block_court(self.admin, court(court_code), start, end)
+            block, _cancelled = services.block_court(self.admin, court(court_code), start, end)
+        return block
 
     def remove(self, block):
         with fixed_now(NOW):
@@ -77,6 +78,17 @@ class BlockTests(CourtServiceTestCase):
             self.assertIsNone(booking.cancelled_by)
         self.assert_status(adjacent, Booking.Status.BOOKED)
         self.assert_status(other_court, Booking.Status.BOOKED)
+
+    def test_rf14_block_returns_cancelled_bookings(self):
+        first = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
+        second = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 19, 0))
+        insert_booking(self.lucia, "tennis_2", rome(2026, 10, 21, 18, 0))
+        with fixed_now(NOW):
+            block, cancelled = services.block_court(
+                self.admin, court("tennis_1"), rome(2026, 10, 21, 8, 0), rome(2026, 10, 21, 23, 0)
+            )
+        self.assertEqual(block, CourtBlock.objects.get())
+        self.assertEqual([booking.pk for booking in cancelled], [first.pk, second.pk])
 
     def test_rf14_block_leaves_started_booking(self):
         started = insert_booking(self.mario, "tennis_1", rome(2026, 10, 20, 9, 30))

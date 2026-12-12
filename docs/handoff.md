@@ -1,6 +1,6 @@
 # Passaggio di consegne
 
-09/12/2026 · da aggiornare alla fine di ogni sessione
+12/12/2026 · da aggiornare alla fine di ogni sessione
 
 Punto di partenza per chi riprende il lavoro (una persona o una nuova sessione di Claude Code). Le regole di lavoro sono in `CLAUDE.md`; requisiti, specifiche e decisioni sono in `docs/`.
 
@@ -14,7 +14,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi su `develop` aggiornato (dopo il merge della PR del pezzo 7) e creare da lì il branch del lavoro successivo:
+3. Mettersi su `develop` aggiornato (dopo il merge della PR delle rifiniture) e creare da lì il branch del lavoro successivo:
    ```powershell
    git switch develop
    git pull
@@ -45,7 +45,10 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 4. Cancellazioni | Unito in `develop` (PR #10), CI verde, provato nel browser | `piani/04-cancellazioni.md` |
 | 5. Esiti, pagamenti, debiti e strike | Unito in `develop` (PR #11), CI verde, provato nel browser | `piani/05-esiti-pagamenti.md` |
 | 6. Notifiche e job giornaliero | Unito in `develop` (PR #13), CI verde, provato nel browser | `piani/06-notifiche.md` |
-| 7. Pannello admin e deploy | **Fatto** su `feature/pannello-admin`, provato sul PC e nel browser; **non ancora pushato**, PR verso `develop` da aprire | `piani/07-pannello-admin.md` |
+| 7. Pannello admin e deploy | Unito in `develop` (PR #15), CI verde, provato sul PC e nel browser | `piani/07-pannello-admin.md` |
+| Rifiniture (lavoro notturno dell'11/12/2026) | **Fatto** su `feature/rifiniture`, pushato il 12/12/2026; PR verso `develop` aperta, merge dell'utente da fare | `../PROGRESS.md` |
+
+Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
 Commit del pezzo 3, dal più vecchio: `3673af4` (piano), `46082b7` (campi), `9578afb` (prenotazione e vincoli), `c4208f6` (prezzi, blocchi, disattivazione), `7517e7a` (concorrenza), `513788e` (pagine e traduzioni), `bf7e403` e successivi (documenti).
 
@@ -67,14 +70,13 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Chiudere il pezzo 7.** Quando l'utente lo chiede: push di `feature/pannello-admin` e PR verso `develop` (con `gh`, collegato a `diegorosiglioni`); controllare che la CI sia verde. Il merge lo fa l'utente. La PR #14 (`docs/stato-pezzo-6`) è ancora aperta, ma il suo contenuto è già in questo branch: con il merge risulterà unita anche lei.
+1. **Chiudere le rifiniture.** La PR del pezzo 7 (#15) è unita in `develop` (12/12/2026). `feature/rifiniture` è pushato con la PR verso `develop` aperta (4 commit più l'aggiornamento dei documenti): controllare che la CI sia verde; il merge lo fa l'utente. Facoltativo: provare nel browser il messaggio del blocco del campo.
 2. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato, e provare Firefox, Edge e Safari prima della messa online (RNF-01). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
 3. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
-4. Decidere se e quando correggere le osservazioni 2 e 3 della prova nel browser del pezzo 3 (piano 3, sezione 12); la 1 è risolta dal pezzo 4.
-5. Decidere se accorciare i test con un hash veloce delle password solo per i test (vedi "Ambiente").
-6. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti"), anche per la piccola osservazione sulla pagina degli incassi (piano 7, sezione 11).
+4. Osservazione 3 della prova nel browser del pezzo 3 (etichette dei campi data e ora del blocco): resta per l'abbellimento del sito. La 1 è risolta dal pezzo 4, la 2 dalle rifiniture.
+5. Più avanti, con un piano dedicato: **abbellimento del sito** (vedi "Punti aperti"), anche per la piccola osservazione sulla pagina degli incassi (piano 7, sezione 11).
 
-**Da leggere per ripartire:** per la PR, `piani/07-pannello-admin.md`, sezioni 10–12. Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
+**Da leggere per ripartire:** per la PR delle rifiniture, `../PROGRESS.md`. Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
 
 ## Cose da ricordare per i prossimi pezzi
 
@@ -105,7 +107,7 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 - **Account GitHub:** in Chrome (Claude in Chrome) GitHub è collegato a `diegogott`, che non può fare il merge; `gh` sul PC è collegato a `diegorosiglioni`, il proprietario. Le PR #10 e #11 le ha unite Claude con `gh pr merge --merge`, su richiesta dell'utente; la #13 l'ha unita l'utente.
 - **Push dei workflow:** `gh` ha il permesso `workflow`; senza, GitHub rifiuta il push di `.github/workflows/`.
 - **File con lettere accentate:** non modificarli con `Get-Content`/`Set-Content` di Windows PowerShell 5.1, che li legge come ANSI e rovina gli accenti.
-- **Test lenti:** dal pezzo 3 la suite completa dura circa 5–6 minuti (333 test nel pezzo 6, circa 6–9 minuti), quasi tutti spesi nell'hash delle password degli utenti creati nei test. Si può accorciare con un hash veloce solo per i test.
+- **Test lenti (risolto nelle rifiniture):** fino al pezzo 7 la suite completa durava circa 6–7 minuti, quasi tutti spesi nell'hash delle password degli utenti creati nei test. Con `feature/rifiniture` i test usano un hash veloce e la suite dura circa 20 secondi; il sito tiene l'hash lento.
 - **Traduzioni "fuzzy":** `makemessages` propone traduzioni prese da testi simili, spesso sbagliate, marcate `#, fuzzy`. Vanno riscritte tutte e la marcatura tolta, altrimenti non vengono usate.
 - **Stack di produzione sul PC:** usa le porte 80 e 443; si ferma con `down`, mai con `down -v` (cancellerebbe i volumi). Chrome segnala il certificato di `https://localhost` come non attendibile: è normale per la prova.
 - **gunicorn 26:** senza `--no-control-socket` stampa un errore all'avvio, perché l'utente del contenitore non ha una cartella home.
