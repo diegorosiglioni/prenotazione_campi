@@ -36,7 +36,7 @@ class UserLanguageMiddleware:
 class PasswordChangeRequiredMiddleware:
     """Send users with a temporary password to the password change page (RF-32)."""
 
-    ALLOWED_VIEWS = {"password_change", "logout", "set_language"}
+    ALLOWED_VIEWS = {"password_change", "logout", "set_language", "privacy"}
 
     def __init__(self, get_response):
         self.get_response = get_response

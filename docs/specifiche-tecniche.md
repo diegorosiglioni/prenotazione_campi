@@ -336,5 +336,5 @@ Ogni pezzo ha il suo piano e si chiude con i test verdi prima di passare al succ
 
 ## 8. Fuori da questa specifica
 
-- **Conservazione dei dati (RNF-06):** ancora aperta in `decisioni.md`; va decisa prima della messa in produzione.
+- **Conservazione dei dati (RNF-06):** decisa il 2026-12-12 e realizzata con il piano 9 (`piani/09-privacy.md`).
 - **Backup del database:** escluso per scelta, per ora (`decisioni.md`).

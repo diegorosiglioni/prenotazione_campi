@@ -9,14 +9,16 @@ Guida per mettere online il sito su un server (VPS) con Docker. I file usati son
 | `db` | PostgreSQL 18.6. I dati stanno nel volume `pgdata`; nessuna porta aperta verso l'esterno |
 | `web` | Django con gunicorn. A ogni avvio applica le migrazioni e copia i file statici nel volume `static` |
 | `caddy` | Riceve le richieste sulle porte 80 e 443, ottiene da solo il certificato HTTPS, serve i file statici e passa il resto a `web` |
-| `scheduler` | Lancia `send_card_reminders` subito e poi ogni ora (RF-36) |
+| `scheduler` | Lancia `send_card_reminders` (RF-36) e `purge_old_data` (RNF-06) subito e poi ogni ora |
 
 Tutti i servizi ripartono da soli dopo un errore o un riavvio del server.
 
 ## Prima di aprire il sito al pubblico
 
-- [ ] Decidere con il titolare per quanto tempo si conservano i dati e scrivere l'informativa privacy (RNF-06, `decisioni.md`).
-- [ ] Provare le pagine principali con Firefox, Edge e Safari, oltre a Chrome (RNF-01).
+- [ ] Scegliere un server (VPS) che tiene i dati nell'Unione Europea: l'informativa privacy lo promette (RNF-06).
+- [ ] Scrivere in `.env.prod` il titolare (`PRIVACY_OWNER`: nome e indirizzo del circolo) e il contatto per la privacy (`PRIVACY_CONTACT`): senza, lo stack non parte.
+- [ ] Far rileggere al titolare l'informativa (`/privacy/`, testo in `templates/privacy.html`): segue lo schema del GDPR ma non è una consulenza legale. I tempi di conservazione sono in `accounts/privacy.py` (piano 9).
+- Le prove con Firefox, Edge e Safari non servono: decisione dell'utente del 2026-12-12 (RNF-01).
 - [ ] Ricordare che i backup del database sono esclusi per scelta (decisione del 2026-10-20): se il disco del server si rompe, i dati vanno persi.
 
 ## Cosa serve
@@ -30,7 +32,7 @@ Sul server, nella cartella del progetto (copiata con `git clone`):
 
 ```sh
 cp .env.prod.example .env.prod
-nano .env.prod          # SITE_DOMAIN, DJANGO_SECRET_KEY (senza "$"), POSTGRES_PASSWORD
+nano .env.prod          # SITE_DOMAIN, DJANGO_SECRET_KEY (senza "$"), PRIVACY_OWNER, PRIVACY_CONTACT, POSTGRES_PASSWORD
 docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
 docker compose -f compose.prod.yaml --env-file .env.prod ps
 ```
@@ -54,7 +56,7 @@ Le migrazioni partono da sole all'avvio di `web`.
 
 ```sh
 docker compose -f compose.prod.yaml --env-file .env.prod logs web          # errori di Django e richieste
-docker compose -f compose.prod.yaml --env-file .env.prod logs scheduler    # "Promemoria della tessera creati: N" ogni ora
+docker compose -f compose.prod.yaml --env-file .env.prod logs scheduler    # ogni ora "Promemoria della tessera creati: N" e i conteggi della pulizia dei dati
 docker compose -f compose.prod.yaml --env-file .env.prod logs caddy        # certificato HTTPS
 docker compose -f compose.prod.yaml --env-file .env.prod exec web python manage.py check --deploy
 ```

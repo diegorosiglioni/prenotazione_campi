@@ -155,6 +155,10 @@ if HTTPS:
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
     }
 
+# Data controller named in the privacy notice (RNF-06): required in production, optional on the PC.
+PRIVACY_OWNER = env_str("PRIVACY_OWNER") if HTTPS else env_str("PRIVACY_OWNER", "")
+PRIVACY_CONTACT = env_str("PRIVACY_CONTACT") if HTTPS else env_str("PRIVACY_CONTACT", "")
+
 
 # Unexpected errors go to the container output (docker compose logs web), not by email:
 # the project sends no email. 403 and 404 are expected answers and are not logged.
