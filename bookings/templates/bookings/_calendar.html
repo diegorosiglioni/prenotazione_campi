@@ -19,6 +19,15 @@
     </form>
   </nav>
 
+  {# Colour legend; the member's own bookings have their own colour. #}
+  <ul class="calendar-legend">
+    <li><span class="legend-swatch cell-free"></span>{% translate "Libero" %}</li>
+    <li><span class="legend-swatch cell-booked"></span>{% translate "Occupato" %}</li>
+    {% if not user.is_admin %}<li><span class="legend-swatch cell-own"></span>{% translate "La tua prenotazione" %}</li>{% endif %}
+    <li><span class="legend-swatch cell-blocked"></span>{% translate "Bloccato" %}</li>
+    <li><span class="legend-swatch cell-past"></span>{% translate "Passato" %}</li>
+  </ul>
+
   <table class="calendar">
     <thead>
       <tr>
