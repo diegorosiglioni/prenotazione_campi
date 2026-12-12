@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Informativa privacy" %}{% endblock %}
+
+{% block content %}
+{# Privacy notice (RNF-06), following article 13 of the GDPR. The periods come from accounts/privacy.py. #}
+<div class="prose">
+<h1>{% translate "Informativa privacy" %}</h1>
+<p class="muted">{% blocktranslate with day=notice_date|date %}Ultimo aggiornamento: {{ day }}{% endblocktranslate %}</p>
+
+<p>{% blocktranslate trimmed %}
+  Questo sito serve a prenotare i campi del circolo. Qui spieghiamo quali dati personali usa, perché,
+  per quanto tempo li tiene e quali diritti hai.
+{% endblocktranslate %}</p>
+
+<h2>{% translate "Chi è il titolare" %}</h2>
+<dl class="details">
+  <dt>{% translate "Titolare del trattamento" %}</dt>
+  <dd>{% if owner %}{{ owner }}{% else %}<em>{% translate "da completare prima della messa online" %}</em>{% endif %}</dd>
+  <dt>{% translate "Contatto per la privacy" %}</dt>
+  <dd>{% if contact %}{{ contact }}{% else %}<em>{% translate "da completare prima della messa online" %}</em>{% endif %}</dd>
+</dl>
+
+<h2>{% translate "Quali dati usiamo" %}</h2>
+<ul>
+  <li>{% translate "Dati dell'account: nome, cognome, codice e scadenza della tessera, lingua preferita; email e telefono solo se li comunichi." %}</li>
+  <li>{% translate "Prenotazioni: campo, giorno, orario, prezzo, stato ed eventuali cancellazioni con il loro motivo." %}</li>
+  <li>{% translate "Pagamenti in contanti registrati in sede, debiti, rimborsi e strike." %}</li>
+  <li>{% translate "Avvisi interni del sito (notifiche)." %}</li>
+  <li>{% translate "Per la sicurezza: i tentativi di accesso non riusciti con il codice tessera usato, e il registro delle azioni dell'admin." %}</li>
+</ul>
+<p>{% blocktranslate trimmed %}
+  Il sito non registra il tuo indirizzo IP, non usa strumenti di statistica o pubblicità e non riceve
+  dati di pagamento: si paga in contanti in sede.
+{% endblocktranslate %}</p>
+
+<h2>{% translate "Perché li usiamo" %}</h2>
+<ul>
+  <li>{% blocktranslate trimmed %}
+    Gestire le prenotazioni dei tesserati e applicare il regolamento del circolo (cancellazioni, debiti,
+    strike). La base è il rapporto di tesseramento con il circolo (articolo 6, paragrafo 1, lettera b del GDPR).
+  {% endblocktranslate %}</li>
+  <li>{% blocktranslate trimmed %}
+    Proteggere gli account e sapere chi ha fatto cosa nel pannello dell'admin. La base è il legittimo
+    interesse del circolo alla sicurezza del servizio (articolo 6, paragrafo 1, lettera f del GDPR).
+  {% endblocktranslate %}</li>
+</ul>
+<p>{% blocktranslate trimmed %}
+  Nome, cognome e dati della tessera servono per usare il servizio; email e telefono sono facoltativi.
+{% endblocktranslate %}</p>
+
+<h2>{% translate "Decisioni automatiche" %}</h2>
+<p>{% blocktranslate trimmed %}
+  Il sito applica da solo alcune regole del regolamento: per esempio, al secondo strike l'account viene
+  bloccato finché l'admin non lo sblocca. Puoi sempre chiedere all'admin di rivedere la decisione.
+{% endblocktranslate %}</p>
+
+<h2>{% translate "Chi vede i dati" %}</h2>
+<p>{% blocktranslate trimmed %}
+  I dati li vede il personale del circolo che usa l'account admin. Gli altri tesserati vedono nel
+  calendario solo se un campo è occupato, mai chi lo ha prenotato. Il sito è ospitato da un fornitore di
+  server nell'Unione Europea, che tratta i dati solo per conto del titolare. I dati non vengono venduti né
+  trasferiti fuori dall'Unione Europea.
+{% endblocktranslate %}</p>
+
+<h2>{% translate "Per quanto tempo li teniamo" %}</h2>
+<ul>
+  <li>{% blocktranslate trimmed with hours=login_hours %}
+    Tentativi di accesso non riusciti: {{ hours }} ore.
+  {% endblocktranslate %}</li>
+  <li>{% blocktranslate trimmed with months=notification_months %}
+    Notifiche: {{ months }} mesi.
+  {% endblocktranslate %}</li>
+  <li>{% blocktranslate trimmed with months=history_months %}
+    Prenotazioni, con i loro pagamenti e strike, e registro delle azioni dell'admin: {{ months }} mesi.
+    Una prenotazione con un debito ancora aperto, uno strike attivo o un rimborso da restituire resta
+    finché la questione non è chiusa.
+  {% endblocktranslate %}</li>
+  <li>{% blocktranslate trimmed with months=card_months %}
+    Account: {{ months }} mesi dopo la scadenza della tessera, se non resta nulla di aperto, nome, cognome,
+    email, telefono e codice tessera vengono cancellati e l'account resta solo come riga anonima.
+  {% endblocktranslate %}</li>
+</ul>
+<p>{% translate "La cancellazione avviene in automatico, ogni ora." %}</p>
+
+<h2>{% translate "Cookie" %}</h2>
+<p>{% blocktranslate trimmed with minutes=session_minutes %}
+  Il sito usa solo cookie tecnici, necessari per funzionare: quello della sessione, che scade dopo
+  {{ minutes }} minuti senza attività, quello che protegge i moduli e quello che ricorda la lingua scelta.
+  Nessun cookie di profilazione o di terze parti.
+{% endblocktranslate %}</p>
+
+<h2>{% translate "I tuoi diritti" %}</h2>
+<p>{% blocktranslate trimmed %}
+  Puoi chiedere al titolare di vedere i tuoi dati, correggerli, cancellarli, limitarne l'uso, opporti al
+  loro uso o riceverne una copia (articoli 15–21 del GDPR). Nome, cognome, email e telefono li corregge
+  l'admin; per le altre richieste usa il contatto qui sopra. Puoi anche presentare un reclamo al Garante
+  per la protezione dei dati personali (www.garanteprivacy.it).
+{% endblocktranslate %}</p>
+</div>
+{% endblock %}

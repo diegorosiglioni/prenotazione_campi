@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:26+0100\n"
+"POT-Creation-Date: 2026-12-12 15:28+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -436,39 +436,39 @@ msgstr "Open"
 msgid "Nessun tesserato."
 msgstr "No members."
 
-#: .\accounts\views.py:41
+#: .\accounts\views.py:43
 msgid "Password cambiata."
 msgstr "Password changed."
 
-#: .\accounts\views.py:57
+#: .\accounts\views.py:59
 msgid "Lingua aggiornata."
 msgstr "Language updated."
 
-#: .\accounts\views.py:106
+#: .\accounts\views.py:108
 msgid "Account creato."
 msgstr "Account created."
 
-#: .\accounts\views.py:124
+#: .\accounts\views.py:126
 msgid "Dati aggiornati."
 msgstr "Details updated."
 
-#: .\accounts\views.py:130
+#: .\accounts\views.py:132
 msgid "Password temporanea assegnata."
 msgstr "Temporary password assigned."
 
-#: .\accounts\views.py:134
+#: .\accounts\views.py:136
 msgid "Account disattivato."
 msgstr "Account deactivated."
 
-#: .\accounts\views.py:138
+#: .\accounts\views.py:140
 msgid "Account riattivato."
 msgstr "Account reactivated."
 
-#: .\accounts\views.py:146
+#: .\accounts\views.py:148
 msgid "Strike rimosso."
 msgstr "Strike removed."
 
-#: .\accounts\views.py:150
+#: .\accounts\views.py:152
 msgid "Account sbloccato."
 msgstr "Account unblocked."
 
@@ -1388,3 +1388,222 @@ msgstr "Log out"
 #: .\templates\base.html:36
 msgid "Incassi"
 msgstr "Takings"
+
+#: .\templates\base.html:56 .\templates\privacy.html:4
+#: .\templates\privacy.html:9
+msgid "Informativa privacy"
+msgstr "Privacy notice"
+
+#: .\templates\privacy.html:10
+#, python-format
+msgid "Ultimo aggiornamento: %(day)s"
+msgstr "Last updated: %(day)s"
+
+#: .\templates\privacy.html:12
+msgid ""
+"Questo sito serve a prenotare i campi del circolo. Qui spieghiamo quali dati "
+"personali usa, perché, per quanto tempo li tiene e quali diritti hai."
+msgstr ""
+"This site is used to book the club's courts. Here we explain which personal "
+"data it uses, why, how long it keeps them and what rights you have."
+
+#: .\templates\privacy.html:17
+msgid "Chi è il titolare"
+msgstr "Who the controller is"
+
+#: .\templates\privacy.html:19
+msgid "Titolare del trattamento"
+msgstr "Data controller"
+
+#: .\templates\privacy.html:20 .\templates\privacy.html:22
+msgid "da completare prima della messa online"
+msgstr "to be completed before going online"
+
+#: .\templates\privacy.html:21
+msgid "Contatto per la privacy"
+msgstr "Privacy contact"
+
+#: .\templates\privacy.html:25
+msgid "Quali dati usiamo"
+msgstr "Which data we use"
+
+#: .\templates\privacy.html:27
+msgid ""
+"Dati dell'account: nome, cognome, codice e scadenza della tessera, lingua "
+"preferita; email e telefono solo se li comunichi."
+msgstr ""
+"Account data: first name, last name, card code and expiry date, preferred "
+"language; email and phone only if you provide them."
+
+#: .\templates\privacy.html:28
+msgid ""
+"Prenotazioni: campo, giorno, orario, prezzo, stato ed eventuali "
+"cancellazioni con il loro motivo."
+msgstr ""
+"Bookings: court, day, time, price, status and any cancellations with their "
+"reason."
+
+#: .\templates\privacy.html:29
+msgid "Pagamenti in contanti registrati in sede, debiti, rimborsi e strike."
+msgstr "Cash payments recorded at the club, debts, refunds and strikes."
+
+#: .\templates\privacy.html:30
+msgid "Avvisi interni del sito (notifiche)."
+msgstr "The site's internal notices (notifications)."
+
+#: .\templates\privacy.html:31
+msgid ""
+"Per la sicurezza: i tentativi di accesso non riusciti con il codice tessera "
+"usato, e il registro delle azioni dell'admin."
+msgstr ""
+"For security: failed login attempts with the card code used, and the log of "
+"the admin's actions."
+
+#: .\templates\privacy.html:33
+msgid ""
+"Il sito non registra il tuo indirizzo IP, non usa strumenti di statistica o "
+"pubblicità e non riceve dati di pagamento: si paga in contanti in sede."
+msgstr ""
+"The site does not record your IP address, uses no analytics or advertising "
+"tools and receives no payment data: you pay in cash at the club."
+
+#: .\templates\privacy.html:38
+msgid "Perché li usiamo"
+msgstr "Why we use them"
+
+#: .\templates\privacy.html:40
+msgid ""
+"Gestire le prenotazioni dei tesserati e applicare il regolamento del circolo "
+"(cancellazioni, debiti, strike). La base è il rapporto di tesseramento con "
+"il circolo (articolo 6, paragrafo 1, lettera b del GDPR)."
+msgstr ""
+"To manage members' bookings and apply the club's rules (cancellations, "
+"debts, strikes). The legal basis is your membership of the club (GDPR, "
+"article 6, paragraph 1, point b)."
+
+#: .\templates\privacy.html:44
+msgid ""
+"Proteggere gli account e sapere chi ha fatto cosa nel pannello dell'admin. "
+"La base è il legittimo interesse del circolo alla sicurezza del servizio "
+"(articolo 6, paragrafo 1, lettera f del GDPR)."
+msgstr ""
+"To protect accounts and know who did what in the admin panel. The legal "
+"basis is the club's legitimate interest in a secure service (GDPR, article "
+"6, paragraph 1, point f)."
+
+#: .\templates\privacy.html:49
+msgid ""
+"Nome, cognome e dati della tessera servono per usare il servizio; email e "
+"telefono sono facoltativi."
+msgstr ""
+"First name, last name and card data are needed to use the service; email "
+"and phone are optional."
+
+#: .\templates\privacy.html:53
+msgid "Decisioni automatiche"
+msgstr "Automated decisions"
+
+#: .\templates\privacy.html:54
+msgid ""
+"Il sito applica da solo alcune regole del regolamento: per esempio, al "
+"secondo strike l'account viene bloccato finché l'admin non lo sblocca. Puoi "
+"sempre chiedere all'admin di rivedere la decisione."
+msgstr ""
+"The site applies some of the club's rules by itself: for example, at the "
+"second strike the account is blocked until the admin unblocks it. You can "
+"always ask the admin to review the decision."
+
+#: .\templates\privacy.html:59
+msgid "Chi vede i dati"
+msgstr "Who sees the data"
+
+#: .\templates\privacy.html:60
+msgid ""
+"I dati li vede il personale del circolo che usa l'account admin. Gli altri "
+"tesserati vedono nel calendario solo se un campo è occupato, mai chi lo ha "
+"prenotato. Il sito è ospitato da un fornitore di server nell'Unione Europea, "
+"che tratta i dati solo per conto del titolare. I dati non vengono venduti né "
+"trasferiti fuori dall'Unione Europea."
+msgstr ""
+"The data are seen by the club staff who use the admin account. Other "
+"members only see in the calendar whether a court is taken, never who booked "
+"it. The site is hosted by a server provider in the European Union, which "
+"handles the data only on behalf of the controller. The data are not sold or "
+"transferred outside the European Union."
+
+#: .\templates\privacy.html:67
+msgid "Per quanto tempo li teniamo"
+msgstr "How long we keep them"
+
+#: .\templates\privacy.html:69
+#, python-format
+msgid "Tentativi di accesso non riusciti: %(hours)s ore."
+msgstr "Failed login attempts: %(hours)s hours."
+
+#: .\templates\privacy.html:72
+#, python-format
+msgid "Notifiche: %(months)s mesi."
+msgstr "Notifications: %(months)s months."
+
+#: .\templates\privacy.html:75
+#, python-format
+msgid ""
+"Prenotazioni, con i loro pagamenti e strike, e registro delle azioni "
+"dell'admin: %(months)s mesi. Una prenotazione con un debito ancora aperto, "
+"uno strike attivo o un rimborso da restituire resta finché la questione non "
+"è chiusa."
+msgstr ""
+"Bookings, with their payments and strikes, and the log of the admin's "
+"actions: %(months)s months. A booking with a debt still open, an active "
+"strike or a refund to give back stays until the matter is closed."
+
+#: .\templates\privacy.html:80
+#, python-format
+msgid ""
+"Account: %(months)s mesi dopo la scadenza della tessera, se non resta nulla "
+"di aperto, nome, cognome, email, telefono e codice tessera vengono "
+"cancellati e l'account resta solo come riga anonima."
+msgstr ""
+"Account: %(months)s months after the card expires, if nothing is left open, "
+"first name, last name, email, phone and card code are deleted and the "
+"account remains only as an anonymous record."
+
+#: .\templates\privacy.html:85
+msgid "La cancellazione avviene in automatico, ogni ora."
+msgstr "Deletion is automatic and runs every hour."
+
+#: .\templates\privacy.html:87
+msgid "Cookie"
+msgstr "Cookies"
+
+#: .\templates\privacy.html:88
+#, python-format
+msgid ""
+"Il sito usa solo cookie tecnici, necessari per funzionare: quello della "
+"sessione, che scade dopo %(minutes)s minuti senza attività, quello che "
+"protegge i moduli e quello che ricorda la lingua scelta. Nessun cookie di "
+"profilazione o di terze parti."
+msgstr ""
+"The site only uses technical cookies it needs to work: the session cookie, "
+"which expires after %(minutes)s minutes of inactivity, the one that "
+"protects forms and the one that remembers the chosen language. No profiling "
+"or third-party cookies."
+
+#: .\templates\privacy.html:94
+msgid "I tuoi diritti"
+msgstr "Your rights"
+
+#: .\templates\privacy.html:95
+msgid ""
+"Puoi chiedere al titolare di vedere i tuoi dati, correggerli, cancellarli, "
+"limitarne l'uso, opporti al loro uso o riceverne una copia (articoli 15–21 "
+"del GDPR). Nome, cognome, email e telefono li corregge l'admin; per le altre "
+"richieste usa il contatto qui sopra. Puoi anche presentare un reclamo al "
+"Garante per la protezione dei dati personali (www.garanteprivacy.it)."
+msgstr ""
+"You can ask the controller to see your data, correct them, delete them, "
+"restrict or object to their use, or receive a copy (GDPR, articles 15–21). "
+"The admin corrects first name, last name, email and phone; for other "
+"requests use the contact above. You can also lodge a complaint with the "
+"Italian data protection authority, the Garante per la protezione dei dati "
+"personali (www.garanteprivacy.it)."

@@ -1,6 +1,7 @@
 from decimal import Decimal
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
@@ -13,6 +14,7 @@ from django.utils import translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
+from accounts import privacy as retention
 from accounts import services
 from accounts.forms import (
     LanguageForm,
@@ -165,3 +167,21 @@ def staff_user_detail(request, pk):
         "strikes": member.strikes.select_related("booking__court").order_by("-created_at", "-pk"),
     }
     return render(request, "accounts/staff/user_detail.html", context)
+
+
+def privacy(request):
+    """The privacy notice, open to everyone (RNF-06). Periods come from the purge's own settings."""
+    return render(
+        request,
+        "privacy.html",
+        {
+            "owner": settings.PRIVACY_OWNER,
+            "contact": settings.PRIVACY_CONTACT,
+            "notice_date": retention.PRIVACY_NOTICE_DATE,
+            "login_hours": retention.LOGIN_ATTEMPT_HOURS,
+            "notification_months": retention.NOTIFICATION_MONTHS,
+            "history_months": retention.HISTORY_MONTHS,
+            "card_months": retention.CARD_EXPIRED_MONTHS,
+            "session_minutes": settings.SESSION_COOKIE_AGE // 60,
+        },
+    )

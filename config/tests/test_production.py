@@ -33,16 +33,23 @@ print(json.dumps({
 """
 
 
-def read_settings(https):
-    env = dict(os.environ, DJANGO_HTTPS=https)
-    result = subprocess.run(
+PRIVACY_ENV = {"PRIVACY_OWNER": "Circolo", "PRIVACY_CONTACT": "segreteria@example.com"}
+
+
+def run_settings(https, **extra_env):
+    env = dict(os.environ, DJANGO_HTTPS=https, **extra_env)
+    return subprocess.run(
         [sys.executable, "-c", READ_SETTINGS],
         cwd=settings.BASE_DIR,
         env=env,
         capture_output=True,
         text=True,
-        check=True,
     )
+
+
+def read_settings(https):
+    result = run_settings(https, **PRIVACY_ENV)
+    result.check_returncode()
     return json.loads(result.stdout)
 
 
@@ -61,6 +68,21 @@ class HttpsSettingsTests(SimpleTestCase):
         # File names carry a hash of their content (choice 12).
         self.assertEqual(values["staticfiles"], "django.contrib.staticfiles.storage.ManifestStaticFilesStorage")
         self.assertEqual(values["static_root"], str(settings.BASE_DIR / "staticfiles"))
+
+    def test_rnf06_production_needs_privacy_owner_and_contact(self):
+        for missing in ("PRIVACY_OWNER", "PRIVACY_CONTACT"):
+            with self.subTest(missing=missing):
+                env = dict(PRIVACY_ENV, **{missing: ""})
+                result = run_settings("true", **env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Missing required environment variable {missing}", result.stderr)
+        # On the PC they may be missing.
+        self.assertEqual(run_settings("false", PRIVACY_OWNER="", PRIVACY_CONTACT="").returncode, 0)
+
+    def test_rnf06_compose_requires_privacy_values(self):
+        compose = (settings.BASE_DIR / "compose.prod.yaml").read_text(encoding="utf-8")
+        self.assertIn("PRIVACY_OWNER: ${PRIVACY_OWNER:?set PRIVACY_OWNER}", compose)
+        self.assertIn("PRIVACY_CONTACT: ${PRIVACY_CONTACT:?set PRIVACY_CONTACT}", compose)
 
     def test_rnf05_https_settings_off_by_default(self):
         values = read_settings("")

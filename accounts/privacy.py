@@ -19,6 +19,9 @@ from bookings.services.payments import booking_debt, member_debt, refund_amount,
 from common.clock import now
 from notifications.models import Notification
 
+# Date of the current text of the privacy notice: update it when the notice changes.
+PRIVACY_NOTICE_DATE = datetime.date(2026, 12, 12)
+
 LOGIN_ATTEMPT_HOURS = 24
 NOTIFICATION_MONTHS = 12
 HISTORY_MONTHS = 24  # bookings with their payments and strikes, and the admin action log
