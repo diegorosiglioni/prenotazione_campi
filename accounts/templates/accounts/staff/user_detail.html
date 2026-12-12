@@ -2,7 +2,10 @@
 {% load i18n %}
 
 {% block content %}
-<h1>{{ member.first_name }} {{ member.last_name }}</h1>
+<h1>{% if member.anonymized_at %}{% translate "Account anonimo" %}{% else %}{{ member.first_name }} {{ member.last_name }}{% endif %}</h1>
+{% if member.anonymized_at %}
+<p class="notice">{% blocktranslate with day=member.anonymized_at|date %}Dati personali rimossi il {{ day }}, finito il tempo di conservazione (privacy).{% endblocktranslate %}</p>
+{% endif %}
 <p>
   {% translate "Codice tessera" %}: {{ member.card_code }} ·
   {% if member.is_active %}{% translate "Attivo" %}{% else %}<span class="danger">{% translate "Disattivato" %}</span>{% endif %}

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 14:21+0100\n"
+"POT-Creation-Date: 2026-12-12 15:26+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -74,6 +74,36 @@ msgstr "The admin already exists."
 msgid "Admin creato con il codice %(code)s."
 msgstr "Admin created with code %(code)s."
 
+#: .\accounts\management\commands\purge_old_data.py:13
+#, python-format
+msgid "Tentativi di login cancellati: %(count)d"
+msgstr "Login attempts deleted: %(count)d"
+
+#: .\accounts\management\commands\purge_old_data.py:14
+#, python-format
+msgid "Sessioni scadute cancellate: %(count)d"
+msgstr "Expired sessions deleted: %(count)d"
+
+#: .\accounts\management\commands\purge_old_data.py:15
+#, python-format
+msgid "Notifiche cancellate: %(count)d"
+msgstr "Notifications deleted: %(count)d"
+
+#: .\accounts\management\commands\purge_old_data.py:16
+#, python-format
+msgid "Prenotazioni cancellate: %(count)d"
+msgstr "Bookings deleted: %(count)d"
+
+#: .\accounts\management\commands\purge_old_data.py:17
+#, python-format
+msgid "Righe del registro azioni cancellate: %(count)d"
+msgstr "Action log rows deleted: %(count)d"
+
+#: .\accounts\management\commands\purge_old_data.py:18
+#, python-format
+msgid "Tesserati resi anonimi: %(count)d"
+msgstr "Members anonymized: %(count)d"
+
 #: .\accounts\models.py:15
 msgid ""
 "Il codice tessera può contenere solo lettere dalla A alla Z e numeri, fino a "
@@ -123,7 +153,7 @@ msgid "lingua"
 msgstr "language"
 
 #: .\accounts\models.py:65
-#: .\accounts\templates\accounts\staff\user_detail.html:42
+#: .\accounts\templates\accounts\staff\user_detail.html:45
 #: .\bookings\templates\bookings\staff\booking_detail.html:90
 msgid "attivo"
 msgstr "active"
@@ -144,23 +174,23 @@ msgstr "email"
 msgid "telefono"
 msgstr "phone"
 
-#: .\accounts\models.py:78
+#: .\accounts\models.py:80
 msgid "utente"
 msgstr "user"
 
-#: .\accounts\models.py:79
+#: .\accounts\models.py:81
 msgid "utenti"
 msgstr "users"
 
-#: .\accounts\models.py:90
+#: .\accounts\models.py:92
 msgid "Esiste già un admin."
 msgstr "An admin already exists."
 
-#: .\accounts\models.py:97
+#: .\accounts\models.py:99
 msgid "La scadenza della tessera è obbligatoria per i tesserati."
 msgstr "Card expiry is required for members."
 
-#: .\accounts\templates\accounts\account.html:5 .\templates\base.html:31
+#: .\accounts\templates\accounts\account.html:5 .\templates\base.html:20
 msgid "Il mio account"
 msgstr "My account"
 
@@ -170,7 +200,7 @@ msgid "Nome"
 msgstr "First name"
 
 #: .\accounts\templates\accounts\account.html:8
-#: .\accounts\templates\accounts\staff\user_detail.html:7
+#: .\accounts\templates\accounts\staff\user_detail.html:10
 #: .\accounts\templates\accounts\staff\user_list.html:12
 msgid "Codice tessera"
 msgstr "Card code"
@@ -190,7 +220,7 @@ msgid "Strike attivi: %(count)s"
 msgstr "Active strikes: %(count)s"
 
 #: .\accounts\templates\accounts\account.html:21
-#: .\accounts\templates\accounts\staff\user_detail.html:23
+#: .\accounts\templates\accounts\staff\user_detail.html:26
 msgid "Debito aperto"
 msgstr "Open debt"
 
@@ -199,20 +229,20 @@ msgid "Il debito si salda in contanti in sede."
 msgstr "The debt is paid in cash on site."
 
 #: .\accounts\templates\accounts\account.html:25
-#: .\accounts\templates\accounts\staff\user_detail.html:26
+#: .\accounts\templates\accounts\staff\user_detail.html:29
 #: .\bookings\templates\bookings\staff\money.html:12
 msgid "Nessun debito aperto."
 msgstr "No open debt."
 
 #: .\accounts\templates\accounts\account.html:32
-#: .\accounts\templates\accounts\staff\user_detail.html:65
+#: .\accounts\templates\accounts\staff\user_detail.html:68
 #: .\courts\templates\courts\staff\courts.html:25
 msgid "Salva"
 msgstr "Save"
 
 #: .\accounts\templates\accounts\account.html:34
 #: .\accounts\templates\accounts\password_change.html:5
-#: .\templates\base.html:32
+#: .\templates\base.html:21
 msgid "Cambia password"
 msgstr "Change password"
 
@@ -247,37 +277,51 @@ msgid "Crea account"
 msgstr "Create account"
 
 #: .\accounts\templates\accounts\staff\user_create.html:11
-#: .\accounts\templates\accounts\staff\user_detail.html:92
+#: .\accounts\templates\accounts\staff\user_detail.html:95
 msgid "Torna all'elenco"
 msgstr "Back to the list"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:8
-#: .\accounts\templates\accounts\staff\user_list.html:26
+#: .\accounts\templates\accounts\staff\user_detail.html:5
+#: .\accounts\templates\accounts\staff\user_list.html:22
+msgid "Account anonimo"
+msgstr "Anonymous account"
+
+#: .\accounts\templates\accounts\staff\user_detail.html:7
+#, python-format
+msgid ""
+"Dati personali rimossi il %(day)s, finito il tempo di conservazione "
+"(privacy)."
+msgstr ""
+"Personal data removed on %(day)s, at the end of the retention period "
+"(privacy)."
+
+#: .\accounts\templates\accounts\staff\user_detail.html:11
+#: .\accounts\templates\accounts\staff\user_list.html:30
 msgid "Attivo"
 msgstr "Active"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:8
-#: .\accounts\templates\accounts\staff\user_list.html:26
+#: .\accounts\templates\accounts\staff\user_detail.html:11
+#: .\accounts\templates\accounts\staff\user_list.html:30
 msgid "Disattivato"
 msgstr "Deactivated"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:9
-#: .\accounts\templates\accounts\staff\user_list.html:27
+#: .\accounts\templates\accounts\staff\user_detail.html:12
+#: .\accounts\templates\accounts\staff\user_list.html:31
 #: .\bookings\templates\bookings\_calendar.html:27
 #: .\bookings\templates\bookings\_calendar.html:52
 #: .\bookings\templates\bookings\staff\booking_detail.html:18
 msgid "Bloccato"
 msgstr "Blocked"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:10
+#: .\accounts\templates\accounts\staff\user_detail.html:13
 msgid "Deve cambiare la password"
 msgstr "Must change password"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:13
+#: .\accounts\templates\accounts\staff\user_detail.html:16
 msgid "Debito e strike"
 msgstr "Debt and strikes"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:18
+#: .\accounts\templates\accounts\staff\user_detail.html:21
 msgid ""
 "L'account è bloccato: non può prenotare. Lo sblocco azzera gli strike "
 "attivi; il debito resta."
@@ -285,28 +329,28 @@ msgstr ""
 "The account is blocked: it cannot book. Unblocking clears the active "
 "strikes; the debt stays."
 
-#: .\accounts\templates\accounts\staff\user_detail.html:19
+#: .\accounts\templates\accounts\staff\user_detail.html:22
 msgid "Sblocca account"
 msgstr "Unblock account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:29
+#: .\accounts\templates\accounts\staff\user_detail.html:32
 #: .\bookings\templates\bookings\staff\money.html:16
 msgid "Rimborsi da restituire"
 msgstr "Refunds to give back"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\accounts\templates\accounts\staff\user_detail.html:37
 #: .\bookings\templates\bookings\staff\booking_detail.html:87
 msgid "Strike"
 msgstr "Strikes"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\accounts\templates\accounts\staff\user_detail.html:37
 #: .\bookings\templates\bookings\staff\booking_detail.html:4
 #: .\bookings\templates\bookings\staff\booking_detail.html:7
 #: .\bookings\templates\bookings\staff\takings.html:22
 msgid "Prenotazione"
 msgstr "Booking"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\accounts\templates\accounts\staff\user_detail.html:37
 #: .\bookings\templates\bookings\_booking_table.html:6
 #: .\bookings\templates\bookings\_money_table.html:6
 #: .\bookings\templates\bookings\cancel.html:11
@@ -319,7 +363,7 @@ msgstr "Booking"
 msgid "Data"
 msgstr "Date"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:34
+#: .\accounts\templates\accounts\staff\user_detail.html:37
 #: .\accounts\templates\accounts\staff\user_list.html:14
 #: .\bookings\templates\bookings\_booking_table.html:9
 #: .\bookings\templates\bookings\_money_table.html:7
@@ -329,54 +373,54 @@ msgstr "Date"
 msgid "Stato"
 msgstr "Status"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:42
+#: .\accounts\templates\accounts\staff\user_detail.html:45
 #: .\bookings\templates\bookings\staff\booking_detail.html:90
 msgid "rimosso il"
 msgstr "removed on"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:49
+#: .\accounts\templates\accounts\staff\user_detail.html:52
 #: .\courts\templates\courts\staff\courts.html:50
 msgid "Rimuovi"
 msgstr "Remove"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:55
+#: .\accounts\templates\accounts\staff\user_detail.html:58
 msgid "Nessuno strike."
 msgstr "No strikes."
 
-#: .\accounts\templates\accounts\staff\user_detail.html:60
+#: .\accounts\templates\accounts\staff\user_detail.html:63
 msgid "Dati"
 msgstr "Details"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:68
+#: .\accounts\templates\accounts\staff\user_detail.html:71
 msgid "Nuova password temporanea"
 msgstr "New temporary password"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:73
+#: .\accounts\templates\accounts\staff\user_detail.html:76
 msgid "Assegna"
 msgstr "Assign"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:76
+#: .\accounts\templates\accounts\staff\user_detail.html:79
 msgid "Accesso"
 msgstr "Access"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:81
+#: .\accounts\templates\accounts\staff\user_detail.html:84
 msgid "Un account disattivato non può accedere. Storico e dati restano."
 msgstr "A deactivated account cannot log in. History and data are kept."
 
-#: .\accounts\templates\accounts\staff\user_detail.html:82
+#: .\accounts\templates\accounts\staff\user_detail.html:85
 msgid "Disattiva account"
 msgstr "Deactivate account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:85
+#: .\accounts\templates\accounts\staff\user_detail.html:88
 msgid "Riattiva account"
 msgstr "Reactivate account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:89
+#: .\accounts\templates\accounts\staff\user_detail.html:92
 msgid "Prenotazioni"
 msgstr "Bookings"
 
 #: .\accounts\templates\accounts\staff\user_list.html:5
-#: .\templates\base.html:23
+#: .\templates\base.html:37
 msgid "Utenti"
 msgstr "Users"
 
@@ -384,11 +428,11 @@ msgstr "Users"
 msgid "Cognome"
 msgstr "Last name"
 
-#: .\accounts\templates\accounts\staff\user_list.html:29
+#: .\accounts\templates\accounts\staff\user_list.html:33
 msgid "Apri"
 msgstr "Open"
 
-#: .\accounts\templates\accounts\staff\user_list.html:32
+#: .\accounts\templates\accounts\staff\user_list.html:36
 msgid "Nessun tesserato."
 msgstr "No members."
 
@@ -691,7 +735,7 @@ msgid "Importo"
 msgstr "Amount"
 
 #: .\bookings\templates\bookings\calendar.html:4
-#: .\bookings\templates\bookings\calendar.html:7 .\templates\base.html:18
+#: .\bookings\templates\bookings\calendar.html:7 .\templates\base.html:32
 msgid "Calendario"
 msgstr "Calendar"
 
@@ -746,7 +790,7 @@ msgid "Torna al calendario"
 msgstr "Back to the calendar"
 
 #: .\bookings\templates\bookings\my_bookings.html:4
-#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:26
+#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:40
 msgid "Le mie prenotazioni"
 msgstr "My bookings"
 
@@ -851,7 +895,7 @@ msgstr ""
 "The status will become “%(status)s” and the slot will be bookable again "
 "right away."
 
-#: .\bookings\templates\bookings\staff\money.html:5 .\templates\base.html:21
+#: .\bookings\templates\bookings\staff\money.html:5 .\templates\base.html:35
 msgid "Debiti e rimborsi"
 msgstr "Debts and refunds"
 
@@ -918,7 +962,7 @@ msgstr "Refunds: € %(amount)s"
 msgid "Totale in contanti: € %(amount)s"
 msgstr "Cash total: € %(amount)s"
 
-#: .\bookings\templates\bookings\staff\to_close.html:5 .\templates\base.html:20
+#: .\bookings\templates\bookings\staff\to_close.html:5 .\templates\base.html:34
 msgid "Da chiudere"
 msgstr "To close"
 
@@ -1088,7 +1132,7 @@ msgstr "Tennis 1"
 msgid "Tennis 2"
 msgstr "Tennis 2"
 
-#: .\courts\templates\courts\staff\courts.html:5 .\templates\base.html:24
+#: .\courts\templates\courts\staff\courts.html:5 .\templates\base.html:38
 msgid "Prezzi e blocchi"
 msgstr "Prices and blocks"
 
@@ -1154,7 +1198,7 @@ msgid "Promemoria della tessera creati: %(count)d"
 msgstr "Card reminders created: %(count)d"
 
 #: .\notifications\templates\notifications\notifications.html:5
-#: .\templates\base.html:30
+#: .\templates\base.html:19
 msgid "Notifiche"
 msgstr "Notifications"
 
@@ -1333,14 +1377,14 @@ msgstr ""
 "Something went wrong. Try again in a few minutes; if the problem goes on, "
 "tell the manager of the courts."
 
-#: .\templates\base.html:5 .\templates\base.html:12
+#: .\templates\base.html:5 .\templates\base.html:16
 msgid "Prenotazione campi"
 msgstr "Court booking"
 
-#: .\templates\base.html:22
-msgid "Incassi"
-msgstr "Takings"
-
-#: .\templates\base.html:35
+#: .\templates\base.html:24
 msgid "Esci"
 msgstr "Log out"
+
+#: .\templates\base.html:36
+msgid "Incassi"
+msgstr "Takings"

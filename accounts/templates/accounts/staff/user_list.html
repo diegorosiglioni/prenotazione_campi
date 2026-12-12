@@ -18,8 +18,12 @@
   <tbody>
     {% for member in members %}
     <tr{% if not member.is_active %} class="muted"{% endif %}>
+      {% if member.anonymized_at %}
+      <td colspan="2"><em>{% translate "Account anonimo" %}</em></td>
+      {% else %}
       <td>{{ member.last_name }}</td>
       <td>{{ member.first_name }}</td>
+      {% endif %}
       <td>{{ member.card_code }}</td>
       <td>{{ member.card_expiry }}</td>
       <td>

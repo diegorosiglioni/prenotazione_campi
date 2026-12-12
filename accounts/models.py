@@ -68,6 +68,8 @@ class User(AbstractBaseUser):
     must_change_password = models.BooleanField(_("deve cambiare la password"), default=False)
     email = models.EmailField(_("email"), blank=True)
     phone = models.CharField(_("telefono"), max_length=30, blank=True)
+    # Set when the member's personal data were removed after the retention period (RNF-06, RF-40).
+    anonymized_at = models.DateTimeField(null=True, blank=True)
 
     objects = UserManager()
 
