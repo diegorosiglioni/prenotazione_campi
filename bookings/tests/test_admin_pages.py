@@ -210,7 +210,7 @@ class TakingsPageTests(AdminPageTestCase):
                 self.assertEqual(response.context["day"], datetime.date.fromisoformat(date))
 
     def test_admin_panel_menu_links(self):
-        response = self.get(reverse("staff_takings"), self.admin)
+        response = self.get(reverse("notifications"), self.admin)
         self.assertContains(response, f'<a href="{reverse("staff_money")}">Debiti e rimborsi</a>', html=True)
         self.assertContains(response, f'<a href="{reverse("staff_takings")}">Incassi</a>', html=True)
         response = self.get(reverse("notifications"), self.mario)

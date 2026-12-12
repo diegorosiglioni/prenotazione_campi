@@ -10,7 +10,7 @@
 <form method="get" class="inline">
   <label for="takings-date">{% translate "Vai al giorno" %}</label>
   <input type="date" id="takings-date" name="date" value="{{ day|date:'Y-m-d' }}">
-  <button type="submit">{% translate "Mostra" %}</button>
+  <button type="submit" class="btn-secondary">{% translate "Mostra" %}</button>
 </form>
 <p>{% translate "Contanti registrati in questo giorno: pagamenti e saldi entrano, i rimborsi escono. Gli addebiti non sono contanti e non compaiono." %}</p>
 <table>

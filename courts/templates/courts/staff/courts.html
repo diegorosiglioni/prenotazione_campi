@@ -47,7 +47,7 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="remove">
           <input type="hidden" name="block" value="{{ block.pk }}">
-          <button type="submit">{% translate "Rimuovi" %}</button>
+          <button type="submit" class="btn-secondary">{% translate "Rimuovi" %}</button>
         </form>
       </td>
     </tr>
@@ -62,6 +62,6 @@
   {% csrf_token %}
   <input type="hidden" name="action" value="block">
   {{ block_form.as_div }}
-  <button type="submit">{% translate "Blocca il campo" %}</button>
+  <button type="submit" class="btn-danger">{% translate "Blocca il campo" %}</button>
 </form>
 {% endblock %}
