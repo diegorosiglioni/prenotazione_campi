@@ -62,6 +62,8 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 # Unread counter in the menu (RF-38).
                 "notifications.context_processors.unread_notifications",
+                # Bookings to close, always visible to the admin (Funzioni admin, punto 4).
+                "bookings.context_processors.to_close",
             ],
         },
     },
@@ -121,8 +123,44 @@ TIME_ZONE = "Europe/Rome"
 USE_TZ = True
 
 
-# Static files
+# Static files. In production collectstatic copies them to STATIC_ROOT, served by Caddy.
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Production behind Caddy (RNF-05). Only set there: with it on, the pages of the tests would
+# answer with a redirect to https, and the hashed static names would need collectstatic.
+HTTPS = env_bool("DJANGO_HTTPS")
+if HTTPS:
+    SECURE_SSL_REDIRECT = True
+    # Caddy talks plain HTTP to gunicorn and says in this header that the browser used HTTPS.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # One year; no subdomains and no preload list, so it is easy to undo.
+    SECURE_HSTS_SECONDS = 365 * 24 * 60 * 60
+    # File names carry a hash of their content: a new CSS gets a new name, never an old cached copy.
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+    }
+
+
+# Unexpected errors go to the container output (docker compose logs web), not by email:
+# the project sends no email. 403 and 404 are expected answers and are not logged.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "plain": {"format": "{asctime} {levelname} {name}: {message}", "style": "{"},
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+    },
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+    },
+}

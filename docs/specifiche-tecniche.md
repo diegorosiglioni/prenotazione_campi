@@ -32,10 +32,10 @@ In `bookings` i servizi sono divisi per argomento: `services/booking.py`, `servi
 config/            impostazioni e URL
 common/            now(), errori di dominio
 accounts/  courts/  bookings/  notifications/  audit/
-templates/         template condivisi (base, menu)
+templates/         template condivisi (base, menu, pagine d'errore 403, 404 e 500)
 static/            CSS e htmx.min.js
 locale/en/         traduzione inglese
-docker/            Dockerfile, Caddyfile
+docker/            Dockerfile, Caddyfile, script di avvio di web e ciclo dello scheduler
 compose.yaml       sviluppo: solo PostgreSQL
 compose.prod.yaml  produzione: db, web, caddy, scheduler
 .github/workflows/ test sulla CI
@@ -232,7 +232,7 @@ Ogni altro passaggio viene rifiutato con `invalid_transition`. Gli stati di canc
 | `no_debt_to_settle` | Saldo su una prenotazione senza debito aperto (anche un secondo invio) | RF-54 |
 | `no_refund_due` | Rimborso su una prenotazione che non ne ha uno da restituire | RF-48 |
 
-Gli errori non previsti mostrano un messaggio generico e finiscono nel log del server.
+Gli errori non previsti mostrano un messaggio generico (pagina 500 tradotta) e finiscono nel log del server: in produzione sull'uscita del contenitore `web`, che si legge con `docker compose logs web`. Nel progetto non ci sono email, quindi Django non li manda agli amministratori.
 
 ## 4. Pagine e traduzioni
 
@@ -255,11 +255,11 @@ Gli errori non previsti mostrano un messaggio generico e finiscono nel log del s
 | --- | --- | --- |
 | Calendario completo | Tutti i campi con nome e stato; da qui si prenota a nome di un tesserato | Funzioni admin 1, 2 |
 | Dettaglio prenotazione | Esito, correzione, movimenti e strike della prenotazione, saldo e rimborso, cancellazione con scelte su addebito e strike, debito del tesserato in evidenza | RF-17, RF-48, RF-49, RF-50, RF-53, RF-54 |
-| Da chiudere | Prenotazioni finite senza esito; contatore nel menu | Funzioni admin 4 |
+| Da chiudere (`/staff/to-close/`) | Prenotazioni `booked` già finite, dalla più vecchia, con il link al dettaglio dove si mette l'esito; contatore "Da chiudere (N)" sempre visibile nel menu, anche con 0 | Funzioni admin 4 |
 | Utenti | Elenco (con "Bloccato"), crea, modifica, disattiva, password temporanea; debito, rimborsi da restituire, strike con rimozione, sblocco; prenotazioni del tesserato con link al dettaglio | RF-20, RF-26, RF-29, RF-30, RF-40, RF-48, RF-52 |
-| Debiti e rimborsi | Debiti aperti, rimborsi da restituire, registrazione di saldi e rimborsi | RF-26, RF-48, RF-54 |
+| Debiti e rimborsi (`/staff/money/`) | Debiti aperti e rimborsi da restituire di tutti i tesserati (anche bloccati o disattivati), per cognome e data, con i totali; "Registra saldo" e "Registra rimborso" in ogni riga | Funzioni admin 8; RF-26, RF-48, RF-54 |
 | Prezzi e blocchi | Prezzo per tipo di campo; creazione e rimozione dei blocchi | RF-05, RF-14 |
-| Incassi del giorno | Pagamenti, saldi, rimborsi e totale di un giorno | RF-56 |
+| Incassi del giorno (`/staff/takings/`) | Movimenti validi in contanti registrati in un giorno italiano (oggi, o `?date=aaaa-mm-gg`): pagamenti, saldi, rimborsi e totale in contanti = pagamenti + saldi − rimborsi; gli addebiti non sono contanti | Funzioni admin 11; RF-56 |
 
 Il registro azioni non ha una pagina di consultazione: nessun requisito la chiede.
 
@@ -271,6 +271,7 @@ Ogni view dell'admin è protetta da un controllo di ruolo; ogni view del tessera
 - Dopo il login la lingua attiva è `User.language`; prima del login la sceglie il selettore della pagina di accesso.
 - Nomi dei campi, stati, motivi di sistema e notifiche sono codici: il testo si traduce al momento della visualizzazione (RNF-02).
 - Date `gg/mm/aaaa` e orari a 24 ore in entrambe le lingue: per l'inglese un modulo di formati personalizzato (`FORMAT_MODULE_PATH`), perché quello predefinito di Django è americano (RNF-10).
+- Pagine d'errore 403, 404 e 500 proprie e tradotte: quelle di Django sono solo in inglese (RNF-02).
 - `TIME_ZONE = "Europe/Rome"`, `USE_TZ = True`. Le date di calendario (14 giorni, scadenza della tessera, incassi del giorno) si calcolano sulla data italiana, non su quella UTC (RNF-03).
 
 ## 5. Sicurezza, job, ambienti e dipendenze
@@ -281,16 +282,16 @@ Ogni view dell'admin è protetta da un controllo di ruolo; ogni view del tessera
 - Un middleware rimanda al cambio password ogni utente con `must_change_password` vero (RF-32).
 - Login: se ci sono 5 `LoginAttempt` per quel codice negli ultimi 15 minuti, il login viene rifiutato. Il messaggio è sempre lo stesso, anche per codici inesistenti. Scritto nel progetto, senza librerie esterne.
 - Sessione: scade dopo 30 minuti di inattività (`SESSION_COOKIE_AGE = 1800`, `SESSION_SAVE_EVERY_REQUEST = True`).
-- Produzione: Caddy gestisce il certificato HTTPS; Django usa cookie sicuri, redirect a HTTPS e HSTS. Protezione CSRF attiva anche per le richieste HTMX.
+- Produzione: Caddy gestisce il certificato HTTPS e rimanda da HTTP a HTTPS. La variabile `DJANGO_HTTPS=true`, presente solo in produzione, accende in Django redirect a HTTPS, cookie di sessione e CSRF solo su HTTPS, HSTS per un anno (senza sottodomini e senza *preload*), la lettura dell'intestazione `X-Forwarded-Proto` di Caddy e i nomi dei file statici con l'impronta del contenuto. `check --deploy` segnala solo i due avvisi voluti su sottodomini e *preload* (W005, W021). Protezione CSRF attiva anche per le richieste HTMX.
 
 ### Job giornaliero
 
-Il comando `send_card_reminders` crea gli avvisi "Tessera in scadenza" (alla prima esecuzione in cui mancano da 10 a 1 giorni) e "La tessera scade oggi" (solo il giorno stesso) per i tesserati attivi (RF-36), usando `dedup_key` con la data di scadenza per non duplicarli. Nel deploy gira nel servizio `scheduler`, che lo esegue ogni ora: se un'esecuzione salta, la successiva recupera. Il servizio si scrive con il deploy (pezzo 7).
+Il comando `send_card_reminders` crea gli avvisi "Tessera in scadenza" (alla prima esecuzione in cui mancano da 10 a 1 giorni) e "La tessera scade oggi" (solo il giorno stesso) per i tesserati attivi (RF-36), usando `dedup_key` con la data di scadenza per non duplicarli. Nel deploy gira nel servizio `scheduler` (`docker/scheduler.sh`): un ciclo che lo esegue subito e poi ogni ora. Un errore non ferma il ciclo: se un'esecuzione salta, la successiva recupera.
 
 ### Ambienti
 
 - **Sviluppo:** `compose.yaml` avvia solo PostgreSQL; Django gira dal PC con `.\.venv\Scripts\python.exe` e legge `.env`.
-- **Produzione:** `compose.prod.yaml` su un VPS con quattro servizi: `db` (PostgreSQL), `web` (Django con gunicorn), `caddy` (HTTPS e file statici), `scheduler` (job).
+- **Produzione:** `compose.prod.yaml` su un VPS con quattro servizi: `db` (PostgreSQL, senza porte aperte), `web` (Django con gunicorn; a ogni avvio `migrate` e `collectstatic`), `caddy` (HTTPS e file statici), `scheduler` (job). Nome di progetto proprio (`prenotazioni_prod`), così la prova sul PC non tocca il database di sviluppo. I valori arrivano da `.env.prod` (modello `.env.prod.example`) con `--env-file`. Guida: `docs/deploy.md`.
 - **CI:** una GitHub Action esegue i test con un servizio PostgreSQL su ogni Pull Request.
 - Configurazione da variabili d'ambiente; `.env.example` elenca le variabili, senza segreti.
 

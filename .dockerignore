@@ -1,0 +1,12 @@
+# Kept out of the production image: secrets, local environments, Git data, course material.
+.git
+.github
+.venv
+.env
+.env.*
+**/__pycache__
+*.mo
+staticfiles
+logs
+docs
+LLM_Lez_*.pdf

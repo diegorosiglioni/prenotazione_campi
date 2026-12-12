@@ -1,0 +1,78 @@
+# Production: PostgreSQL, Django with gunicorn, Caddy for HTTPS and static files, hourly job.
+# Values come from the file passed with --env-file (model: .env.prod.example; guide: docs/deploy.md):
+#   docker compose -f compose.prod.yaml --env-file .env.prod up -d --build
+
+# Own project name: on the PC this stack never touches the development database or its volume.
+name: prenotazioni_prod
+
+x-django: &django
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: prenotazioni-web
+  restart: unless-stopped
+  environment:
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+    DJANGO_DEBUG: "false"
+    DJANGO_HTTPS: "true"
+    DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN:?set SITE_DOMAIN}
+    POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+    POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    POSTGRES_HOST: db
+    POSTGRES_PORT: "5432"
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:18.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    # No published ports: only the other services reach the database.
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    <<: *django
+    volumes:
+      - static:/app/staticfiles
+
+  scheduler:
+    <<: *django
+    command: ["sh", "docker/scheduler.sh"]
+    # A small init process passes "stop" to the loop, so the container stops at once.
+    init: true
+
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
+  static:
+  # Certificates: keeping them avoids asking Let's Encrypt for new ones at every restart.
+  caddy_data:
+  caddy_config:
