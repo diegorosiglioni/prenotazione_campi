@@ -8,29 +8,41 @@
 </head>
 {# HTMX requests carry the CSRF token too. #}
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {# Two rows: site name and account links on top, the work pages below. #}
+  {# The current page is marked for screen readers and highlighted by the CSS. #}
   <header class="site-header">
-    <span class="site-name">{% translate "Prenotazione campi" %}</span>
-    {% if user.is_authenticated %}
-    <nav>
-      <a href="{% url 'calendar' %}">{% translate "Calendario" %}</a>
-      {% if user.is_admin %}
-      <a href="{% url 'staff_to_close' %}">{% translate "Da chiudere" %} ({{ to_close_count }})</a>
-      <a href="{% url 'staff_money' %}">{% translate "Debiti e rimborsi" %}</a>
-      <a href="{% url 'staff_takings' %}">{% translate "Incassi" %}</a>
-      <a href="{% url 'staff_users' %}">{% translate "Utenti" %}</a>
-      <a href="{% url 'staff_courts' %}">{% translate "Prezzi e blocchi" %}</a>
-      {% else %}
-      <a href="{% url 'my_bookings' %}">{% translate "Le mie prenotazioni" %}</a>
+    {% with current=request.resolver_match.url_name %}
+    <div class="header-top">
+      <span class="site-name">{% translate "Prenotazione campi" %}</span>
+      {% if user.is_authenticated %}
+      <div class="nav-group nav-account">
+        <a href="{% url 'notifications' %}"{% if current == "notifications" %} aria-current="page"{% endif %}>{% translate "Notifiche" %}{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+        <a href="{% url 'account' %}"{% if current == "account" %} aria-current="page"{% endif %}>{% translate "Il mio account" %}</a>
+        <a href="{% url 'password_change' %}"{% if current == "password_change" %} aria-current="page"{% endif %}>{% translate "Cambia password" %}</a>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="logout">{% translate "Esci" %}</button>
+        </form>
+      </div>
       {% endif %}
-      <a href="{% url 'notifications' %}">{% translate "Notifiche" %}{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
-      <a href="{% url 'account' %}">{% translate "Il mio account" %}</a>
-      <a href="{% url 'password_change' %}">{% translate "Cambia password" %}</a>
-      <form method="post" action="{% url 'logout' %}" class="inline">
-        {% csrf_token %}
-        <button type="submit">{% translate "Esci" %}</button>
-      </form>
+    </div>
+    {% if user.is_authenticated %}
+    <nav class="site-nav">
+      <div class="nav-group nav-main">
+        <a href="{% url 'calendar' %}"{% if current == "calendar" %} aria-current="page"{% endif %}>{% translate "Calendario" %}</a>
+        {% if user.is_admin %}
+        <a href="{% url 'staff_to_close' %}"{% if current == "staff_to_close" %} aria-current="page"{% endif %}>{% translate "Da chiudere" %} ({{ to_close_count }})</a>
+        <a href="{% url 'staff_money' %}"{% if current == "staff_money" %} aria-current="page"{% endif %}>{% translate "Debiti e rimborsi" %}</a>
+        <a href="{% url 'staff_takings' %}"{% if current == "staff_takings" %} aria-current="page"{% endif %}>{% translate "Incassi" %}</a>
+        <a href="{% url 'staff_users' %}"{% if current == "staff_users" or current == "staff_user_create" or current == "staff_user_detail" %} aria-current="page"{% endif %}>{% translate "Utenti" %}</a>
+        <a href="{% url 'staff_courts' %}"{% if current == "staff_courts" %} aria-current="page"{% endif %}>{% translate "Prezzi e blocchi" %}</a>
+        {% else %}
+        <a href="{% url 'my_bookings' %}"{% if current == "my_bookings" %} aria-current="page"{% endif %}>{% translate "Le mie prenotazioni" %}</a>
+        {% endif %}
+      </div>
     </nav>
     {% endif %}
+    {% endwith %}
   </header>
   <main>
     {% if messages %}

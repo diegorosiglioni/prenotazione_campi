@@ -8,7 +8,7 @@
 {% if unread_notifications %}
 <form method="post" action="{% url 'notifications_read_all' %}">
   {% csrf_token %}
-  <button type="submit">{% translate "Segna tutte come lette" %}</button>
+  <button type="submit" class="btn-secondary">{% translate "Segna tutte come lette" %}</button>
 </form>
 {% endif %}
 <table>
@@ -29,7 +29,7 @@
         {% else %}
         <form method="post" action="{% url 'notification_read' item.pk %}" class="inline">
           {% csrf_token %}
-          <button type="submit">{% translate "Segna come letta" %}</button>
+          <button type="submit" class="btn-secondary">{% translate "Segna come letta" %}</button>
         </form>
         {% endif %}
       </td>

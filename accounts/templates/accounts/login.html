@@ -20,6 +20,6 @@
     <option value="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>
     {% endfor %}
   </select>
-  <button type="submit">{% translate "Cambia lingua" %}</button>
+  <button type="submit" class="btn-secondary">{% translate "Cambia lingua" %}</button>
 </form>
 {% endblock %}

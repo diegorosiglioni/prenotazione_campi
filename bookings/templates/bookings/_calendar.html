@@ -1,7 +1,7 @@
 {% load i18n %}{% url 'calendar' as calendar_url %}
 {# The part HTMX replaces when the day changes (RF-11). Without JavaScript the links work as usual. #}
 <div id="calendar">
-  <nav class="calendar-nav">
+  <nav class="day-nav">
     {% if previous_day != day %}
     <a href="{{ calendar_url }}?date={{ previous_day|date:'Y-m-d' }}"
        hx-get="{{ calendar_url }}?date={{ previous_day|date:'Y-m-d' }}" hx-target="#calendar" hx-swap="outerHTML" hx-push-url="true">&larr; {% translate "Giorno prima" %}</a>
@@ -15,9 +15,18 @@
           hx-get="{{ calendar_url }}" hx-target="#calendar" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change, submit">
       <label for="calendar-date" class="inline-label">{% translate "Vai al giorno" %}</label>
       <input type="date" id="calendar-date" name="date" value="{{ day|date:'Y-m-d' }}">
-      <button type="submit">{% translate "Vai" %}</button>
+      <button type="submit" class="btn-secondary">{% translate "Vai" %}</button>
     </form>
   </nav>
+
+  {# Colour legend; the member's own bookings have their own colour. #}
+  <ul class="calendar-legend">
+    <li><span class="legend-swatch cell-free"></span>{% translate "Libero" %}</li>
+    <li><span class="legend-swatch cell-booked"></span>{% translate "Occupato" %}</li>
+    {% if not user.is_admin %}<li><span class="legend-swatch cell-own"></span>{% translate "La tua prenotazione" %}</li>{% endif %}
+    <li><span class="legend-swatch cell-blocked"></span>{% translate "Bloccato" %}</li>
+    <li><span class="legend-swatch cell-past"></span>{% translate "Passato" %}</li>
+  </ul>
 
   <table class="calendar">
     <thead>

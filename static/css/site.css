@@ -1,150 +1,68 @@
-/* Desktop layout only (RNF-01). */
+/* Site style, desktop layout only (RNF-01). Hand-written, no libraries, system fonts. */
+
+/* ---- Colours and sizes ---------------------------------------------------- */
 
 :root {
   --text: #1f2933;
-  --muted: #616e7c;
-  --border: #cbd2d9;
+  --muted: #56636f;
+  --border: #d3d9df;
+  --border-strong: #b6c0c9;
+  --background: #f4f6f8;
+  --surface: #fff;
   --accent: #1d6f42;
-  --error: #b42318;
-  --background: #f5f7fa;
+  --accent-dark: #155733;
+  --accent-soft: #e5f2ea;
+  --danger: #b42318;
+  --danger-dark: #8f1c13;
+  --danger-soft: #fdecea;
+  --warning-soft: #fff6e0;
+  --radius: 6px;
 }
+
+/* ---- Base ----------------------------------------------------------------- */
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--text);
   background: var(--background);
 }
 
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 32px;
-  background: var(--accent);
-  color: #fff;
-}
-
-.site-name {
-  font-weight: 600;
-}
-
-.site-header nav {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.site-header a {
-  color: #fff;
-}
-
 main {
-  max-width: 960px;
-  margin: 32px auto;
+  max-width: 1040px;
+  margin: 32px auto 64px;
   padding: 0 32px;
 }
 
-form.inline {
-  display: inline;
+h1 {
+  margin: 0 0 20px;
+  font-size: 1.7em;
+  line-height: 1.25;
 }
 
-.card {
-  max-width: 480px;
-  padding: 20px;
-  margin-bottom: 20px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+h2 {
+  margin: 36px 0 12px;
+  font-size: 1.25em;
 }
 
-.card > div {
-  margin-bottom: 12px;
+h3 {
+  margin: 28px 0 10px;
+  font-size: 1.05em;
 }
 
-label {
-  display: block;
-  margin-bottom: 4px;
-  font-weight: 500;
+a {
+  color: var(--accent);
 }
 
-input[type="text"],
-input[type="password"],
-input[type="email"],
-select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font: inherit;
+a:hover {
+  color: var(--accent-dark);
 }
 
-button {
-  padding: 6px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.helptext {
-  display: block;
-  color: var(--muted);
-  font-size: 0.9em;
-}
-
-.errorlist {
-  margin: 0 0 8px;
-  padding-left: 18px;
-  color: var(--error);
-}
-
-.messages {
-  padding: 0;
-  list-style: none;
-}
-
-.messages li {
-  padding: 10px 14px;
-  margin-bottom: 8px;
-  background: #e3f4e8;
-  border: 1px solid #a3d9b1;
-  border-radius: 4px;
-}
-
-.notice {
-  padding: 10px 14px;
-  background: #fff6e0;
-  border: 1px solid #f0cf7a;
-  border-radius: 4px;
-}
-
-.language-selector label {
-  display: inline;
-}
-
-.language-selector select {
-  width: auto;
-}
-
-.details dt {
-  font-weight: 600;
-}
-
-.details dd {
-  margin: 0 0 8px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-}
-
-th,
-td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .muted {
@@ -152,7 +70,202 @@ td {
 }
 
 .danger {
-  color: var(--error);
+  color: var(--danger);
+}
+
+/* ---- Top bar: name and account links, then a strip with the work pages ---- */
+
+.site-header {
+  background: var(--accent);
+  color: #fff;
+}
+
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 10px 32px;
+}
+
+.site-name {
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.site-nav {
+  padding: 0 32px;
+  background: var(--accent-dark);
+}
+
+.nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-header a {
+  border-radius: var(--radius);
+  color: #fff;
+  text-decoration: none;
+}
+
+.nav-account a {
+  padding: 5px 10px;
+  font-size: 0.95em;
+}
+
+.nav-account a:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.nav-account a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.22);
+  font-weight: 600;
+}
+
+/* The work pages look like tabs; the current one has a light underline. */
+.nav-main a {
+  padding: 10px 14px 8px;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+
+.nav-main a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nav-main a[aria-current="page"] {
+  border-bottom-color: #fff;
+  font-weight: 600;
+}
+
+.site-header .logout {
+  margin-left: 6px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: transparent;
+  color: #fff;
+}
+
+.site-header .logout:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ---- Buttons -------------------------------------------------------------- */
+
+/* Default: the main action of the page. */
+button {
+  padding: 7px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+/* Secondary: navigation and minor actions. */
+button.btn-secondary {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+button.btn-secondary:hover {
+  border-color: var(--muted);
+  background: #eef1f4;
+}
+
+/* Danger: actions that cancel or deactivate something. */
+button.btn-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+button.btn-danger:hover {
+  border-color: var(--danger-dark);
+  background: var(--danger-dark);
+}
+
+button:disabled,
+button:disabled:hover {
+  border-color: var(--border);
+  background: #eef1f4;
+  color: #8a96a1;
+  cursor: not-allowed;
+}
+
+/* ---- Forms ---------------------------------------------------------------- */
+
+.card {
+  max-width: 480px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.card > div {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 0;
+}
+
+form.inline {
+  display: inline;
+}
+
+/* A link right after a button (e.g. "Settle" then "Details") keeps some space. */
+form.inline + a {
+  margin-left: 10px;
+}
+
+/* A form standing alone on the page (e.g. "Mark all as read") keeps its distance from what follows. */
+main > form {
+  margin-bottom: 12px;
 }
 
 .inline-label {
@@ -161,6 +274,7 @@ td {
 
 .inline-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -169,27 +283,201 @@ td {
   width: 8em;
 }
 
-.error-box {
+.inline-form select,
+.inline-form input[type="date"] {
+  width: auto;
+}
+
+.helptext {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.errorlist {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  color: var(--danger);
+}
+
+.language-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.language-selector label {
+  display: inline;
+  margin: 0;
+}
+
+.language-selector select {
+  width: auto;
+}
+
+/* Fields made of several inputs (date and time) are grouped by Django in a fieldset. */
+fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+/* Date and time side by side, each with its own label (RF-14). */
+.datetime-pair {
+  display: flex;
+  gap: 12px;
+}
+
+.datetime-pair > div {
+  flex: 1;
+}
+
+.datetime-pair label {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+/* ---- Messages and boxes --------------------------------------------------- */
+
+.messages {
+  padding: 0;
+  margin: 0 0 20px;
+  list-style: none;
+}
+
+.messages li {
   padding: 10px 14px;
-  color: var(--error);
-  background: #fdecea;
-  border: 1px solid #f3b4ad;
+  margin-bottom: 8px;
+  background: var(--accent-soft);
+  border: 1px solid #a3d9b1;
+  border-left: 4px solid var(--accent);
   border-radius: 4px;
 }
 
-/* Calendar (RF-11): one column per court, one row every 15 minutes. */
+.messages li.error {
+  background: var(--danger-soft);
+  border-color: #f3b4ad;
+  border-left-color: var(--danger);
+}
 
-.calendar-nav {
+.messages li.warning {
+  background: var(--warning-soft);
+  border-color: #f0cf7a;
+  border-left-color: #b7791f;
+}
+
+.notice {
+  padding: 10px 14px;
+  background: var(--warning-soft);
+  border: 1px solid #f0cf7a;
+  border-left: 4px solid #b7791f;
+  border-radius: 4px;
+}
+
+.error-box {
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid #f3b4ad;
+  border-left: 4px solid var(--danger);
+  border-radius: 4px;
+}
+
+/* ---- Details and tables --------------------------------------------------- */
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 24px;
+  max-width: 640px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.details dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  margin-bottom: 8px;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+th,
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th {
+  background: #eef1f4;
+  color: var(--muted);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+tbody tr:hover {
+  background: #fafbfc;
+}
+
+/* Unread notifications (RF-38). */
+tr.unread td {
+  font-weight: 600;
+}
+
+/* ---- Day navigation (calendar and takings) -------------------------------- */
+
+.day-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 12px 20px;
   margin-bottom: 16px;
 }
 
-.calendar-nav input[type="date"] {
-  padding: 4px 6px;
-  font: inherit;
+.day-nav strong {
+  min-width: 12em;
+  text-align: center;
 }
+
+.day-nav form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.day-nav label {
+  margin: 0;
+}
+
+.day-nav input[type="date"] {
+  width: auto;
+}
+
+/* ---- Calendar (RF-11): one column per court, one row every 15 minutes ---- */
 
 table.calendar {
   table-layout: fixed;
@@ -199,22 +487,45 @@ table.calendar th,
 table.calendar td {
   padding: 2px 8px;
   height: 22px;
-  font-size: 0.9em;
-  border: 1px solid var(--border);
+  font-size: 0.88em;
+  border: 1px solid #e3e7eb;
+  vertical-align: middle;
+}
+
+table.calendar thead th {
+  padding: 8px;
+  color: var(--text);
+  text-align: center;
+}
+
+table.calendar tbody tr:hover {
+  background: none;
+}
+
+/* With a fixed layout the first row sets the widths: the time column stays narrow. */
+table.calendar tr > :first-child {
+  width: 4.5em;
 }
 
 .calendar-time {
-  width: 4em;
   color: var(--muted);
   font-weight: normal;
 }
 
+.cell-free a {
+  text-decoration: none;
+}
+
+.cell-free a:hover {
+  text-decoration: underline;
+}
+
 .cell-booked {
-  background: #dbe7f6;
+  background: #dce8f7;
 }
 
 .cell-own {
-  background: #cdeccf;
+  background: #c9ebcf;
 }
 
 .cell-blocked {
@@ -223,10 +534,34 @@ table.calendar td {
 }
 
 .cell-past {
-  background: #f0f2f4;
+  background: #eef0f2;
 }
 
-/* Unread notifications (RF-38). */
-tr.unread td {
-  font-weight: 600;
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 0;
+  margin: 0 0 12px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.calendar-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+}
+
+.legend-swatch.cell-free {
+  background: var(--surface);
 }

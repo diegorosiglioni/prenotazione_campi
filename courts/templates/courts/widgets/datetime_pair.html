@@ -1,0 +1,9 @@
+{% load i18n %}{# Date and time side by side, each with its own label (RF-14). #}
+<div class="datetime-pair">
+  {% for widget in widget.subwidgets %}
+  <div>
+    <label for="{{ widget.attrs.id }}">{% if forloop.first %}{% translate "Data" %}{% else %}{% translate "Ora" %}{% endif %}</label>
+    {% include widget.template_name %}
+  </div>
+  {% endfor %}
+</div>
