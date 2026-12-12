@@ -187,6 +187,16 @@ class TakingsPageTests(AdminPageTestCase):
         self.assertContains(response, f'href="{url}?date=2026-10-19"')
         self.assertContains(response, f'href="{url}?date=2026-10-21"')
 
+    def test_rf56_takings_day_navigation_in_one_row(self):
+        """Observation of plan 7, section 11: day links and date field in one row, as in the calendar."""
+        url = reverse("staff_takings")
+        response = self.get(url, self.admin)
+        html = response.content.decode()
+        nav = html[html.index('<nav class="day-nav">'):html.index("</nav>", html.index('<nav class="day-nav">'))]
+        self.assertIn(f'href="{url}?date=2026-10-19"', nav)
+        self.assertIn(f'href="{url}?date=2026-10-21"', nav)
+        self.assertIn('<input type="date" id="takings-date" name="date" value="2026-10-20">', nav)
+
     def test_admin11_takings_page_other_day_and_bad_date(self):
         url = reverse("staff_takings")
         response = self.get(f"{url}?date=2026-10-19", self.admin)

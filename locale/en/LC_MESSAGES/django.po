@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 14:19+0100\n"
+"POT-Creation-Date: 2026-12-12 14:21+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -314,6 +314,7 @@ msgstr "Booking"
 #: .\bookings\templates\bookings\staff\_money_rows.html:7
 #: .\bookings\templates\bookings\staff\booking_detail.html:20
 #: .\bookings\templates\bookings\staff\to_close.html:12
+#: .\courts\templates\courts\widgets\datetime_pair.html:5
 #: .\notifications\templates\notifications\notifications.html:16
 msgid "Data"
 msgstr "Date"
@@ -577,7 +578,7 @@ msgstr "amount"
 #: .\bookings\templates\bookings\confirm.html:10
 #: .\bookings\templates\bookings\staff\_money_rows.html:6
 #: .\bookings\templates\bookings\staff\booking_detail.html:19
-#: .\bookings\templates\bookings\staff\to_close.html:11 .\courts\forms.py:22
+#: .\bookings\templates\bookings\staff\to_close.html:11 .\courts\forms.py:28
 #: .\courts\templates\courts\staff\courts.html:37
 msgid "Campo"
 msgstr "Court"
@@ -628,7 +629,7 @@ msgid "Giorno dopo"
 msgstr "Next day"
 
 #: .\bookings\templates\bookings\_calendar.html:16
-#: .\bookings\templates\bookings\staff\takings.html:11
+#: .\bookings\templates\bookings\staff\takings.html:10
 msgid "Vai al giorno"
 msgstr "Go to day"
 
@@ -656,6 +657,7 @@ msgstr "Past"
 
 #: .\bookings\templates\bookings\_calendar.html:34
 #: .\bookings\templates\bookings\staff\takings.html:19
+#: .\courts\templates\courts\widgets\datetime_pair.html:5
 msgid "Ora"
 msgstr "Time"
 
@@ -720,12 +722,12 @@ msgstr "Back to my bookings"
 msgid "Conferma prenotazione"
 msgstr "Confirm booking"
 
-#: .\bookings\templates\bookings\confirm.html:12 .\courts\forms.py:23
+#: .\bookings\templates\bookings\confirm.html:12 .\courts\forms.py:30
 #: .\courts\templates\courts\staff\courts.html:37
 msgid "Inizio"
 msgstr "Start"
 
-#: .\bookings\templates\bookings\confirm.html:13 .\courts\forms.py:24
+#: .\bookings\templates\bookings\confirm.html:13 .\courts\forms.py:33
 #: .\courts\templates\courts\staff\courts.html:37
 msgid "Fine"
 msgstr "End"
@@ -876,7 +878,7 @@ msgstr "Total refunds: € %(total)s"
 msgid "Incassi del %(day)s"
 msgstr "Takings of %(day)s"
 
-#: .\bookings\templates\bookings\staff\takings.html:13
+#: .\bookings\templates\bookings\staff\takings.html:12
 msgid "Mostra"
 msgstr "Show"
 
@@ -1050,11 +1052,11 @@ msgstr "This booking has no refund to give back."
 msgid "Prezzo (€)"
 msgstr "Price (€)"
 
-#: .\courts\forms.py:23 .\courts\forms.py:24
+#: .\courts\forms.py:30 .\courts\forms.py:33
 msgid "Data (gg/mm/aaaa) e ora (hh:mm)"
 msgstr "Date (dd/mm/yyyy) and time (hh:mm)"
 
-#: .\courts\forms.py:30
+#: .\courts\forms.py:40
 msgid "La fine deve essere dopo l'inizio."
 msgstr "The end must be after the start."
 
