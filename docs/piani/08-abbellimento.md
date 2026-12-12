@@ -96,4 +96,4 @@ Nessuna modifica, nessuna migrazione.
 12/12/2026, sul PC:
 - Suite completa: 376 test superati (364 all'inizio, 12 nuovi). `check` senza problemi, `makemigrations --check --dry-run` "No changes detected", `compilemessages` senza errori, nessuna traduzione vuota o "fuzzy".
 - Prova nel browser con Claude in Chrome (finestra di circa 1150×820), confrontando la versione di `develop` (porta 8001, da una copia temporanea del repository) con quella nuova (porta 8000), sul database di sviluppo: login; calendario del tesserato (giorno libero, con la legenda) e dell'admin (giorno con un blocco); le mie prenotazioni; notifiche; incassi; debiti e rimborsi; utenti; prezzi e blocchi con il modulo del blocco; dettaglio di una prenotazione. Difetti trovati e corretti nella sezione 10. Nessuna azione che cambia i dati, tranne nuove password di prova per `DIEGO` e `T001` (non salvate nel progetto).
-- Non fatte: prove con Firefox, Edge e Safari (all'utente, RNF-01); pagine in inglese guardate solo dai test.
+- Non fatte: prove con Firefox, Edge e Safari, che l'utente ha deciso non servono (`decisioni.md`, 12/12/2026); pagine in inglese guardate solo dai test.

@@ -47,7 +47,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 6. Notifiche e job giornaliero | Unito in `develop` (PR #13), CI verde, provato nel browser | `piani/06-notifiche.md` |
 | 7. Pannello admin e deploy | Unito in `develop` (PR #15), CI verde, provato sul PC e nel browser | `piani/07-pannello-admin.md` |
 | Rifiniture (lavoro notturno dell'11/12/2026) | Unito in `develop` (PR #16), CI verde | `../PROGRESS.md` |
-| 8. Abbellimento del sito | **Fatto** su `feature/abbellimento`, provato nel browser; **non pushato**, PR verso `develop` da aprire | `piani/08-abbellimento.md` |
+| 8. Abbellimento del sito | **Fatto** su `feature/abbellimento`, provato nel browser; pushato, PR verso `develop` aperta | `piani/08-abbellimento.md` |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -71,9 +71,10 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Chiudere l'abbellimento.** Quando l'utente lo chiede: push di `feature/abbellimento` e PR verso `develop`; controllare che la CI sia verde. Il merge lo fa l'utente. Da rivedere con l'utente la scelta della barra in alto su due righe (`decisioni.md`, 2026-12-12).
-2. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato, e provare Firefox, Edge e Safari prima della messa online (RNF-01). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
-3. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
+1. **Chiudere l'abbellimento.** `feature/abbellimento` è pushato con la PR verso `develop` aperta (12/12/2026): controllare che la CI sia verde. Il merge lo fa l'utente. Da rivedere con l'utente la scelta della barra in alto su due righe (`decisioni.md`, 2026-12-12).
+2. **Privacy (RNF-06)**: l'utente ha chiesto di farla il 12/12/2026; piano da proporre (informativa e conservazione dei dati).
+3. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato. Le prove con Firefox, Edge e Safari non servono (decisione dell'utente, 12/12/2026). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
+4. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
 
 **Da leggere per ripartire:** per la PR dell'abbellimento, `piani/08-abbellimento.md`, sezioni 10 e 11. Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
 

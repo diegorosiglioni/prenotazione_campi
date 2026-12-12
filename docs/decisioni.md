@@ -101,6 +101,7 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-11 | Messaggio del blocco del campo (RF-14) | Presa da Claude da solo, **approvata dall'utente il 2026-12-12**. "Campo bloccato. Prenotazioni annullate: N." anche con N = 0, così l'admin sa sempre se qualcuno è stato avvisato (osservazione 2 della prova del pezzo 3) |
 | 2026-12-12 | Abbellimento del sito (piano 8) | Proposte di Claude accettate dall'utente ("ok a tutto"): solo aspetto e solo desktop; nessuna libreria grafica né font scaricati, un solo CSS scritto a mano; verde come colore principale e tre tipi di pulsante (principale verde, secondario grigio, pericoloso rosso); pagina corrente evidenziata nel menu; legenda dei colori nel calendario; etichette separate per data e ora del blocco e navigazione dei giorni degli incassi in una riga. Sostituisce l'aspetto provvisorio del 2026-10-28 |
 | 2026-12-12 | Barra in alto su due righe | **Presa da Claude da solo** durante la prova nel browser, si può rivedere. In alto nome del sito e voci dell'account (notifiche, account, password, Esci), sotto una fascia con le pagine di lavoro; uguale per tesserato e admin, perché in una riga le voci dell'admin non stavano su uno schermo di circa 1150 punti |
+| 2026-12-12 | Prove con altri browser (RNF-01) | L'utente ha deciso che le prove a mano con Firefox, Edge e Safari non servono: il sito è provato con Chrome. Il CSS e l'HTML restano standard, senza trucchi legati a un solo browser |
 
 ## Ipotesi aperte
 
