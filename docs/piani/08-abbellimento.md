@@ -84,4 +84,16 @@ Nessuna modifica, nessuna migrazione.
 
 ## 10. Note dall'esecuzione
 
+- **Commit.** Stile e barra in alto sono finiti in un solo commit (`e84f3b6`) invece di due: separati, la barra nuova senza il suo stile avrebbe lasciato una versione intermedia rotta. Dopo la prova nel browser si è aggiunto un commit di correzioni (`196f85c`).
+- **Barra in alto su due righe** (scelta presa da Claude durante la prova, in `decisioni.md`). In una riga sola le 10 voci dell'admin non stavano in una finestra di circa 1150 punti di larghezza e andavano a capo in disordine. Ora in alto ci sono il nome del sito e le voci dell'account, sotto una fascia più scura con le pagine di lavoro, a schede; uguale per tesserato e admin. I contatori restano scritti "(N)" come prima.
+- **Prove ritoccate.** Le parole della legenda ("Occupato", "La tua prenotazione", "Bloccato") compaiono ora in ogni calendario: 4 prove del pezzo 3 cercavano solo la parola e sono state precisate sulla cella. `test_admin_panel_menu_links` legge il menu da una pagina diversa dagli incassi, dove il link ora ha `aria-current`.
+- **Prove del menu senza ID.** Nessun requisito parla del menu: le prove in `common/tests/test_layout.py` si chiamano `test_layout_...` e citano la scelta 4 del piano.
+- **Correzioni viste nel browser:** colonna dell'ora del calendario troppo larga; pulsanti "Segna come letta" che andavano a capo; pulsante "Segna tutte come lette" attaccato alla tabella; testo delle righe allineato in alto rispetto ai pulsanti; "Registra saldo" attaccato a "Dettaglio".
+- **Contrasti** calcolati sui colori del CSS: testo normale tra 4,7 e 13,6 a 1 (minimo: grigio sulle celle bloccate). Solo i pulsanti disattivati scendono a 2,7 a 1, ammesso dalle regole perché non si possono usare.
+
 ## 11. Verifiche eseguite
+
+12/12/2026, sul PC:
+- Suite completa: 376 test superati (364 all'inizio, 12 nuovi). `check` senza problemi, `makemigrations --check --dry-run` "No changes detected", `compilemessages` senza errori, nessuna traduzione vuota o "fuzzy".
+- Prova nel browser con Claude in Chrome (finestra di circa 1150×820), confrontando la versione di `develop` (porta 8001, da una copia temporanea del repository) con quella nuova (porta 8000), sul database di sviluppo: login; calendario del tesserato (giorno libero, con la legenda) e dell'admin (giorno con un blocco); le mie prenotazioni; notifiche; incassi; debiti e rimborsi; utenti; prezzi e blocchi con il modulo del blocco; dettaglio di una prenotazione. Difetti trovati e corretti nella sezione 10. Nessuna azione che cambia i dati, tranne nuove password di prova per `DIEGO` e `T001` (non salvate nel progetto).
+- Non fatte: prove con Firefox, Edge e Safari (all'utente, RNF-01); pagine in inglese guardate solo dai test.
