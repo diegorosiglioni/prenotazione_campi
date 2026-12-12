@@ -6,7 +6,7 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
 - Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Pezzo 7 (pannello admin e deploy) unito in `develop` con la PR #15. I piani dei pezzi sono in `docs/piani/`.
-- Rifiniture dell'11/12/2026 unite in `develop` (PR #16). Abbellimento del sito (piano 8) su `feature/abbellimento`, PR #17 aperta. Privacy (piano 9, RNF-06) su `feature/privacy`, creato da `feature/abbellimento`: da unire dopo la #17.
+- Rifiniture dell'11/12/2026 unite in `develop` (PR #16). Abbellimento del sito (piano 8) unito in `develop` (PR #17). Privacy (piano 9, RNF-06) su `feature/privacy`, PR verso `develop` aperta.
 - Aspetto in `static/css/site.css`, scritto a mano e senza librerie; pulsanti: normale (azione principale), `btn-secondary`, `btn-danger`.
 - Con `manage.py test` le password usano l'hash veloce MD5 (`TESTING` in `config/settings.py`); il sito tiene quello predefinito.
 - Produzione: `compose.prod.yaml` (db, web, caddy, scheduler) con i valori di `.env.prod`; guida in `docs/deploy.md`. Le impostazioni HTTPS si accendono solo con `DJANGO_HTTPS=true`, che c'è solo in produzione.
