@@ -47,7 +47,8 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 6. Notifiche e job giornaliero | Unito in `develop` (PR #13), CI verde, provato nel browser | `piani/06-notifiche.md` |
 | 7. Pannello admin e deploy | Unito in `develop` (PR #15), CI verde, provato sul PC e nel browser | `piani/07-pannello-admin.md` |
 | Rifiniture (lavoro notturno dell'11/12/2026) | Unito in `develop` (PR #16), CI verde | `../PROGRESS.md` |
-| 8. Abbellimento del sito | **Fatto** su `feature/abbellimento`, provato nel browser; pushato, PR verso `develop` aperta | `piani/08-abbellimento.md` |
+| 8. Abbellimento del sito | **Fatto** su `feature/abbellimento`, provato nel browser; PR #17 verso `develop` aperta, CI verde |
+| 9. Privacy (RNF-06) | **Fatto** su `feature/privacy`, creato da `feature/abbellimento`; **non pushato**. Da unire dopo la PR #17 | `piani/09-privacy.md` | `piani/08-abbellimento.md` |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -72,7 +73,7 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 ## Prossimi passi
 
 1. **Chiudere l'abbellimento.** `feature/abbellimento` è pushato con la PR verso `develop` aperta (12/12/2026): controllare che la CI sia verde. Il merge lo fa l'utente. Da rivedere con l'utente la scelta della barra in alto su due righe (`decisioni.md`, 2026-12-12).
-2. **Privacy (RNF-06)**: l'utente ha chiesto di farla il 12/12/2026; piano da proporre (informativa e conservazione dei dati).
+2. **Chiudere la privacy.** Dopo il merge della #17, quando l'utente lo chiede: push di `feature/privacy` e PR verso `develop`. Per provare sul PC lo stack di produzione bisogna prima aggiungere `PRIVACY_OWNER` e `PRIVACY_CONTACT` a `.env.prod`.
 3. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato. Le prove con Firefox, Edge e Safari non servono (decisione dell'utente, 12/12/2026). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
 4. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
 
@@ -81,7 +82,8 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 ## Cose da ricordare per i prossimi pezzi
 
 - **Notifiche.** Si creano solo con `notifications.services.notify(user, kind, **params)` dentro la transazione del servizio; un tipo nuovo va aggiunto a `Notification.Kind` e a `notifications/texts.py`, con traduzione. Dopo un nuovo strike si passa lo strike a `block_if_second_strike(actor, member_id, new_strike)`.
-- **Scheduler.** `docker/scheduler.sh` lancia `send_card_reminders` subito e poi ogni ora (il comando non crea doppioni).
+- **Scheduler.** `docker/scheduler.sh` lancia `send_card_reminders` e `purge_old_data` subito e poi ogni ora (nessuno dei due crea doppioni o toglie due volte).
+- **Privacy.** I tempi di conservazione stanno solo in `accounts/privacy.py`: la pulizia e l'informativa li leggono da lì. Un dato personale nuovo va aggiunto all'informativa (`templates/privacy.html`) e, se serve, alla pulizia.
 - **Pannello admin.** `bookings/services/payments.py`: `all_open_debts()`, `all_refunds_due()`, `daily_takings(day)`, tutti dai movimenti validi; `bookings/services/outcomes.py`: `bookings_to_close()`, `to_close_count()` (il contatore del menu viene da `bookings.context_processors.to_close`).
 - **Produzione.** Le impostazioni HTTPS dipendono da `DJANGO_HTTPS`, che c'è solo in `compose.prod.yaml`: i test e il PC girano senza. Con `DJANGO_HTTPS=true` i file statici hanno l'impronta nel nome e serve `collectstatic`. Le pagine d'errore sono `templates/403.html`, `404.html`, `500.html` (la 500 non usa `base.html`).
 - **Errori.** Nuovi codici in `common/errors.py` (`MESSAGES`), con traduzione.
@@ -94,7 +96,7 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 
-- **Prima della produzione:** per quanto tempo si conservano i dati (RNF-06).
+- **Prima della produzione:** titolare e contatto in `.env.prod`, server nell'UE e informativa riletta dal titolare (lista in `deploy.md`). Nessuna ipotesi aperta in `decisioni.md`.
 - **Grafica.** Rifatta con il piano 8 (`static/css/site.css`, diviso per sezioni). Le pagine nuove usano le classi che ci sono: pulsante normale per l'azione principale, `btn-secondary` per le azioni minori, `btn-danger` per quelle che annullano o disattivano. Un logo o i colori del circolo si potranno aggiungere più avanti.
 - **Lezioni del corso.** In cartella c'è solo `LLM_Lez_3.pdf`. Quando arriva la lezione 4 (Docker e Superpowers), leggerla e proporre gli aggiornamenti a `CLAUDE.md`.
 

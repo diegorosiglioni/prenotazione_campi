@@ -6,7 +6,7 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
 - Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Pezzo 7 (pannello admin e deploy) unito in `develop` con la PR #15. I piani dei pezzi sono in `docs/piani/`.
-- Rifiniture dell'11/12/2026 unite in `develop` (PR #16). Abbellimento del sito (piano 8) realizzato e provato nel browser su `feature/abbellimento`, da unire con una PR.
+- Rifiniture dell'11/12/2026 unite in `develop` (PR #16). Abbellimento del sito (piano 8) su `feature/abbellimento`, PR #17 aperta. Privacy (piano 9, RNF-06) su `feature/privacy`, creato da `feature/abbellimento`: da unire dopo la #17.
 - Aspetto in `static/css/site.css`, scritto a mano e senza librerie; pulsanti: normale (azione principale), `btn-secondary`, `btn-danger`.
 - Con `manage.py test` le password usano l'hash veloce MD5 (`TESTING` in `config/settings.py`); il sito tiene quello predefinito.
 - Produzione: `compose.prod.yaml` (db, web, caddy, scheduler) con i valori di `.env.prod`; guida in `docs/deploy.md`. Le impostazioni HTTPS si accendono solo con `DJANGO_HTTPS=true`, che c'è solo in produzione.
@@ -20,7 +20,7 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
   `new_strike` (lo strike appena creato, o `None`) serve all'avviso del primo strike.
 - Notifiche create solo con `notifications.services.notify()`, dentro la transazione del servizio che le causa;
   si salvano tipo e dati, il testo lo scrive `notifications/texts.py` nella lingua di chi legge.
-- Le righe del registro azioni non si modificano mai dopo averle scritte.
+- Le righe del registro azioni non si modificano mai dopo averle scritte; si cancellano solo a fine conservazione (`purge_old_data`, RNF-06).
 - I test di concorrenza usano `TransactionTestCase` con `serialized_rollback = True`, altrimenti spariscono i campi creati dalla migrazione di dati.
 - Stack concordato: Django + PostgreSQL, template lato server (HTMX solo per il calendario), Docker per sviluppo e deploy.
 - Le versioni delle librerie si fissano in `requirements.txt`, verificandole sulla documentazione ufficiale.
@@ -85,6 +85,7 @@ Si aggiungono qui solo dopo averli eseguiti davvero.
   (`--noinput` elimina senza chiedere un database di test rimasto da un'esecuzione interrotta; senza, Django chiede conferma).
 - Controlli: `.\.venv\Scripts\python.exe manage.py check` e `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`.
 - Promemoria della tessera: `.\.venv\Scripts\python.exe manage.py send_card_reminders` (stampa quanti ne ha creati; rieseguito non crea doppioni).
+- Pulizia dei dati vecchi (RNF-06): `.\.venv\Scripts\python.exe manage.py purge_old_data` (stampa quante righe ha tolto per tipo; rieseguito non toglie altro). Tempi in `accounts/privacy.py`.
 - Traduzioni: `.\.venv\Scripts\python.exe manage.py makemessages -l en --ignore=.venv`, tradurre `locale/en/LC_MESSAGES/django.po`,
   poi `.\.venv\Scripts\python.exe manage.py compilemessages --ignore=.venv`.
-- Stack di produzione sul PC (serve `.env.prod` con `SITE_DOMAIN=localhost`, escluso da Git): `docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`, poi `... ps`, `... logs web scheduler`, `... exec web python manage.py check --deploy` (attesi solo gli avvisi W005 e W021); `curl.exe -I http://localhost/login/` (308 verso https) e `curl.exe -k -I https://localhost/login/` (200 con HSTS). Si ferma con `docker compose -f compose.prod.yaml --env-file .env.prod down`, **mai** con `-v` (cancellerebbe i volumi). Usa le porte 80 e 443 del PC.
+- Stack di produzione sul PC (serve `.env.prod` con `SITE_DOMAIN=localhost`, `PRIVACY_OWNER` e `PRIVACY_CONTACT`, escluso da Git): `docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`, poi `... ps`, `... logs web scheduler`, `... exec web python manage.py check --deploy` (attesi solo gli avvisi W005 e W021); `curl.exe -I http://localhost/login/` (308 verso https) e `curl.exe -k -I https://localhost/login/` (200 con HSTS). Si ferma con `docker compose -f compose.prod.yaml --env-file .env.prod down`, **mai** con `-v` (cancellerebbe i volumi). Usa le porte 80 e 443 del PC.

@@ -81,4 +81,18 @@ Proposte da Claude, accettate dall'utente il 12/12/2026 ("si va bene quello che 
 
 ## 10. Note dall'esecuzione
 
+- **Plurali tolti.** Le frasi dei tempi nell'informativa non distinguono singolare e plurale: i tempi sono costanti e sempre più di uno, e così la traduzione resta semplice.
+- **Prova corretta.** Una prova della conservazione creava due prenotazioni sovrapposte dello stesso tesserato e il database le rifiutava (`booking_no_member_overlap`): era un errore della prova, corretta con un secondo tesserato.
+- **Controprova.** Togliendo dal codice i controlli su debito, rimborso e strike attivo falliscono esattamente le 6 prove che li riguardano; rimesso il codice, passano.
+- **Pagina e password temporanea.** La pagina dell'informativa è aperta anche a chi deve ancora cambiare la password temporanea (`PasswordChangeRequiredMiddleware`).
+- **Account anonimi.** Le pagine dell'admin mostrano "Account anonimo" e la data. Le azioni dell'admin su quell'account (riattivare, nuova password) restano possibili ma non hanno senso: se la persona torna, si crea un account nuovo.
+- **`.env.prod` sul PC.** Lo stack di produzione ora chiede `PRIVACY_OWNER` e `PRIVACY_CONTACT`: chi lo prova sul PC deve aggiungerli al proprio `.env.prod` (escluso da Git, non toccato da Claude).
+- **Commit:** `50a5d75` (piano), `89b30c8` (pulizia e account anonimi), `bc36ae4` (pagina), poi i documenti.
+
 ## 11. Verifiche eseguite
+
+12/12/2026, sul PC:
+- Suite completa: 403 test superati (376 all'inizio, 27 nuovi). `check` senza problemi, `makemigrations --check --dry-run` "No changes detected", `compilemessages` senza errori, nessuna traduzione vuota o "fuzzy".
+- Migrazione `accounts.0002_user_anonymized_at` applicata al database di sviluppo. `purge_old_data` lanciato due volte: la prima ha tolto 3 sessioni scadute e nient'altro (i dati di prova sono recenti), la seconda tutto 0.
+- Pagina `/privacy/` vista nel browser con Claude in Chrome, in italiano, con il link in fondo alla pagina; senza titolare e contatto mostra "da completare prima della messa online". La versione inglese è controllata dai test.
+- Non fatto: avvio dello stack di produzione sul PC con i due valori nuovi (serve aggiungerli a `.env.prod`).
