@@ -1,12 +1,22 @@
-"""Page layout shared by every page: the top bar (piano 8, scelta 4).
+"""Page layout shared by every page: the top bar (piano 8, scelta 4; piano 10, passo 2).
 
-No requirement covers the menu itself; these tests guard the choice of the plan.
+No requirement covers the menu itself; these tests guard the choices of the plans and
+name the point of the review (docs/piani/10-aspetto-revisione.md) they check.
 """
+
+import re
 
 from django.test import TestCase
 from django.urls import reverse
 
 from accounts.tests.helpers import make_admin, make_member
+from bookings.tests.helpers import insert_booking, rome
+from common.clock import fixed_now
+from notifications.models import Notification
+from notifications.services import notify
+
+MEMBER_PAGES = ("calendar", "my_bookings", "notifications", "account", "password_change", "privacy")
+ADMIN_PAGES = ("calendar", "staff_to_close", "staff_money", "staff_takings", "staff_users", "staff_courts")
 
 
 def current_links(response):
@@ -15,24 +25,34 @@ def current_links(response):
     return html.count('aria-current="page"')
 
 
+def header_html(response):
+    """Only the top bar of the page."""
+    html = response.content.decode()
+    return html[html.index("<header") : html.index("</header>")]
+
+
+def page_title(response):
+    return re.search(r"<title>(.*?)</title>", response.content.decode(), re.S).group(1)
+
+
 class TopBarTests(TestCase):
     def setUp(self):
         self.admin = make_admin()
         self.member = make_member(card_code="MARIO", must_change_password=False)
 
-    def get(self, name, user, *args):
+    def get(self, name, user, *args, query=""):
         self.client.force_login(user)
-        return self.client.get(reverse(name, args=args))
+        return self.client.get(reverse(name, args=args) + query)
 
     def test_layout_member_menu_marks_current_page(self):
-        for name in ("calendar", "my_bookings", "notifications", "account", "password_change"):
+        for name in ("calendar", "my_bookings", "notifications", "account"):
             with self.subTest(page=name):
                 response = self.get(name, self.member)
                 self.assertContains(response, f'href="{reverse(name)}" aria-current="page"')
                 self.assertEqual(current_links(response), 1)
 
     def test_layout_admin_menu_marks_current_page(self):
-        for name in ("calendar", "staff_to_close", "staff_money", "staff_takings", "staff_users", "staff_courts"):
+        for name in ADMIN_PAGES:
             with self.subTest(page=name):
                 response = self.get(name, self.admin)
                 self.assertContains(response, f'href="{reverse(name)}" aria-current="page"')
@@ -46,12 +66,116 @@ class TopBarTests(TestCase):
             self.assertContains(response, f'href="{reverse("staff_users")}" aria-current="page"')
             self.assertEqual(current_links(response), 1)
 
+    def test_layout_summary_and_cancellation_mark_their_tab(self):
+        # F16: the booking summary belongs to the calendar, the cancellation to "Le mie prenotazioni".
+        with fixed_now(rome(2026, 12, 12, 9, 0)):
+            booking = insert_booking(self.member, "tennis_1", rome(2026, 12, 20, 10, 0))
+            summary = self.get("book", self.member, query="?court=tennis_1&date=2026-12-20&time=11:00")
+            cancellation = self.get("cancel_booking", self.member, booking.pk)
+        self.assertContains(summary, f'href="{reverse("calendar")}" aria-current="page"')
+        self.assertEqual(current_links(summary), 1)
+        self.assertContains(cancellation, f'href="{reverse("my_bookings")}" aria-current="page"')
+        self.assertEqual(current_links(cancellation), 1)
+
+    def test_layout_password_change_marks_account(self):
+        # F34: "Cambia password" left the bar; its page belongs to "Il mio account".
+        response = self.get("password_change", self.member)
+        self.assertContains(response, f'href="{reverse("account")}" aria-current="page"')
+        self.assertEqual(current_links(response), 1)
+
+    def test_layout_password_change_only_in_account_page(self):
+        # F34: reachable from "Il mio account", not from the bar.
+        for user in (self.member, self.admin):
+            with self.subTest(user=user.card_code):
+                self.assertNotIn(reverse("password_change"), header_html(self.get("calendar", user)))
+                self.assertContains(self.get("account", user), f'href="{reverse("password_change")}"')
+
     def test_layout_menu_split_in_two_groups(self):
         response = self.get("calendar", self.member)
         self.assertContains(response, 'class="nav-group nav-main"')
         self.assertContains(response, 'class="nav-group nav-account"')
 
+    def test_layout_menus_have_a_name(self):
+        # U7: a screen reader tells the two menus apart.
+        for user in (self.member, self.admin):
+            with self.subTest(user=user.card_code):
+                response = self.get("calendar", user)
+                self.assertContains(response, '<nav class="nav-group nav-main" aria-label="Pagine">')
+                self.assertContains(response, '<nav class="nav-group nav-account" aria-label="Account">')
+
+    def test_layout_site_name_links_to_calendar(self):
+        # F33.
+        logged_in = self.get("my_bookings", self.member)
+        self.client.logout()
+        for response in (logged_in, self.client.get(reverse("login"))):
+            self.assertContains(response, f'<a class="site-name" href="{reverse("calendar")}">')
+
+    def test_layout_unread_count_in_a_badge(self):
+        # F36: the number stands out, and a screen reader hears what it counts.
+        notify(self.member, Notification.Kind.MEMBER_BLOCKED, member_id=self.member.pk, name="Mario Rossi", card_code="MARIO")
+        notify(self.member, Notification.Kind.MEMBER_BLOCKED, member_id=self.member.pk, name="Mario Rossi", card_code="MARIO")
+        response = self.get("account", self.member)
+        self.assertContains(
+            response,
+            '<span class="nav-count">2</span><span class="visually-hidden">non lette</span>',
+            html=True,
+        )
+
     def test_layout_login_page_has_no_menu(self):
         response = self.client.get(reverse("login"))
         self.assertNotContains(response, "nav-group")
         self.assertNotContains(response, 'aria-current="page"')
+
+
+class CommonPartsTests(TestCase):
+    def setUp(self):
+        self.admin = make_admin()
+        self.member = make_member(card_code="MARIO", must_change_password=False)
+
+    def pages(self):
+        """Every kind of page: logged out, member, admin."""
+        yield "login", self.client.get(reverse("login"))
+        self.client.force_login(self.member)
+        for name in MEMBER_PAGES:
+            yield name, self.client.get(reverse(name))
+        self.client.force_login(self.admin)
+        for name in ADMIN_PAGES + ("staff_user_create",):
+            yield name, self.client.get(reverse(name))
+        yield "staff_user_detail", self.client.get(reverse("staff_user_detail", args=[self.member.pk]))
+        yield "404", self.client.get("/pagina-che-non-esiste/")
+
+    def test_layout_skip_link_on_every_page(self):
+        # U4: the first link jumps over the bar to the content.
+        for name, response in self.pages():
+            with self.subTest(page=name):
+                html = response.content.decode()
+                self.assertIn('<main id="contenuto">', html)
+                first_link = re.search(r"<a [^>]*>.*?</a>", html, re.S).group(0)
+                self.assertEqual(first_link, '<a class="skip-link" href="#contenuto">Vai al contenuto</a>')
+
+    def test_layout_tab_title_names_page_and_site(self):
+        # U5: "Pagina · Prenotazione campi" on every page.
+        for name, response in self.pages():
+            with self.subTest(page=name):
+                title = page_title(response)
+                self.assertTrue(title.endswith(" · Prenotazione campi"), title)
+                self.assertFalse(title.startswith(" "), title)
+
+    def test_layout_tab_title_examples(self):
+        self.assertEqual(page_title(self.client.get(reverse("login"))), "Accedi · Prenotazione campi")
+        self.client.force_login(self.member)
+        # The calendar puts the day first (U3).
+        self.assertRegex(page_title(self.client.get(reverse("calendar"))), r"^\w+ \d\d/\d\d/\d{4} · Calendario · Prenotazione campi$")
+        self.assertEqual(page_title(self.client.get(reverse("account"))), "Il mio account · Prenotazione campi")
+
+    def test_rnf02_common_parts_in_english(self):
+        self.member.language = "en"
+        self.member.save()
+        notify(self.member, Notification.Kind.MEMBER_BLOCKED, member_id=self.member.pk, name="Mario Rossi", card_code="MARIO")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("calendar"))
+        self.assertContains(response, '<a class="skip-link" href="#contenuto">Skip to content</a>')
+        self.assertRegex(page_title(response), r"^\w+ \d\d/\d\d/\d{4} · Calendar · Court booking$")
+        self.assertContains(response, 'aria-label="Pages"')
+        self.assertContains(response, 'aria-label="Account"')
+        self.assertContains(response, '<span class="visually-hidden">unread</span>')

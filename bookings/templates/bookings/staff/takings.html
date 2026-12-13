@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% blocktranslate with day=day|date %}Incassi del {{ day }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <h1>{% blocktranslate with day=day|date %}Incassi del {{ day }}{% endblocktranslate %}</h1>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% if member.anonymized_at %}{% translate "Account anonimo" %}{% else %}{{ member.first_name }} {{ member.last_name }}{% endif %}{% endblock %}
 
 {% block content %}
 <h1>{% if member.anonymized_at %}{% translate "Account anonimo" %}{% else %}{{ member.first_name }} {{ member.last_name }}{% endif %}</h1>

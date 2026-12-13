@@ -13,7 +13,7 @@ from accounts.views import admin_required, member_required
 from bookings.calendar import day_grid, visible_day
 from bookings.forms import AdminBookingForm, AdminCancelForm
 from bookings.models import Booking
-from bookings.services.booking import create_booking, today
+from bookings.services.booking import create_booking, last_bookable_date, today
 from bookings.services.cancellation import (
     admin_can_cancel,
     cancel_booking,
@@ -58,15 +58,31 @@ def _parse_date(value: str | None) -> datetime.date | None:
 
 @login_required
 def calendar(request):
-    """Day calendar (RF-11). With HTMX only the grid is sent back."""
-    day = visible_day(_parse_date(request.GET.get("date")), request.user)
-    courts, rows = day_grid(day, request.user)
+    """Day calendar (RF-11). With HTMX only the grid is sent back.
+
+    A member asking for a day outside the window sees the nearest day it allows, with a notice
+    saying so (RF-08, F3).
+    """
+    user = request.user
+    asked = _parse_date(request.GET.get("date"))
+    day = visible_day(asked, user)
+    courts, rows, folded = day_grid(day, user)
+    first_day = today()
+    last_day = None if user.is_admin else last_bookable_date()
+    corrected = None
+    if asked is not None and asked != day:
+        corrected = "too_far" if asked > day else "past"
     context = {
         "day": day,
-        "previous_day": visible_day(day - datetime.timedelta(days=1), request.user),
-        "next_day": visible_day(day + datetime.timedelta(days=1), request.user),
+        "today": first_day,
+        "tomorrow": first_day + datetime.timedelta(days=1),
+        "last_day": last_day,
+        "corrected": corrected,
+        "previous_day": visible_day(day - datetime.timedelta(days=1), user),
+        "next_day": visible_day(day + datetime.timedelta(days=1), user),
         "courts": courts,
         "rows": rows,
+        "folded": folded,
     }
     template = "bookings/_calendar.html" if request.headers.get("HX-Request") else "bookings/calendar.html"
     return render(request, template, context)

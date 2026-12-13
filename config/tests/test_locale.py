@@ -60,10 +60,11 @@ class DateFormatTests(SimpleTestCase):
 
 class TranslationTests(SimpleTestCase):
     def test_rnf02_base_template_translated(self):
-        cases = {"it": "Prenotazione campi", "en": "Court booking"}
+        # The site name closes the tab title of every page (piano 10, U5).
+        cases = {"it": "Pagina non trovata · Prenotazione campi", "en": "Page not found · Court booking"}
         for language, title in cases.items():
             with self.subTest(language=language), translation.override(language):
-                html = render_to_string("base.html")
+                html = render_to_string("404.html")
                 self.assertIn(f"<title>{title}</title>", html)
                 self.assertIn(f'<html lang="{language}">', html)
 

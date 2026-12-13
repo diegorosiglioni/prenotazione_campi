@@ -1,5 +1,6 @@
 {% load i18n %}
-<table>
+{# The same columns and widths in every list of bookings (F26). #}
+<table class="booking-table{% if detail_links %} booking-table-links{% endif %}">
   <thead>
     <tr>
       <th>{% translate "Campo" %}</th>
@@ -7,7 +8,8 @@
       <th>{% translate "Orario" %}</th>
       <th>{% translate "Prezzo" %}</th>
       <th>{% translate "Stato" %}</th>
-      {% if actions or detail_links %}<th></th>{% endif %}
+      {# The column of the buttons has a name for screen readers only (U8). #}
+      {% if actions or detail_links %}<th><span class="visually-hidden">{% translate "Azioni" %}</span></th>{% endif %}
     </tr>
   </thead>
   <tbody>
@@ -16,17 +18,17 @@
       <td>{{ booking.court }}</td>
       <td>{{ booking.start|date }}</td>
       <td>{{ booking.start|time }}–{{ booking.end|time }}</td>
-      <td>€ {{ booking.price }}</td>
-      <td>
-        {{ booking.get_status_display }}
-        {% if booking.cancelled_at %}<br>{% include "bookings/_cancellation.html" %}{% endif %}
-      </td>
+      {# Cancelled for free or by the system: nothing to pay, the price stays faded (F24). #}
+      <td{% if booking.status == "cancelled" or booking.status == "system_cancelled" %} class="price-void"{% endif %}>€ {{ booking.price }}</td>
+      {# The status once, then when (and by whom, if the status does not say it) (F23). #}
+      <td><span class="booking-status">{{ booking.get_status_display }}</span>{% if booking.cancelled_at %} {% include "bookings/_cancellation.html" %}{% endif %}</td>
       {% if actions %}
       <td>
+        {# Same look whether it can be used or not (F25); the hidden words say which booking. #}
         {% if booking.can_cancel %}
-        <a href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}</a>
+        <a class="btn-secondary" href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></a>
         {% elif booking.too_late %}
-        <button type="button" class="btn-secondary" disabled>{% translate "Cancella" %}</button>
+        <button type="button" class="btn-secondary" disabled>{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></button>
         <span class="helptext">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
         {% endif %}
       </td>

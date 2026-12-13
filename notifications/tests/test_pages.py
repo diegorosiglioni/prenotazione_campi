@@ -128,12 +128,15 @@ class MarkReadTests(NotificationPageTestCase):
 class CounterTests(NotificationPageTestCase):
     def test_rf38_unread_counter_in_menu(self):
         notify(self.admin, K.MEMBER_BLOCKED, member_id=self.mario.pk, name="Mario Rossi", card_code="MARIO")
+        # The number is in a badge, with the hidden words for screen readers (piano 10, F36).
+        link = '<a href="{url}">Notifiche<span class="nav-count">{n}</span><span class="visually-hidden">{words}</span></a>'
+        url = reverse("notifications")
         response = self.get(reverse("account"), self.mario)
-        self.assertContains(response, "Notifiche (2)")
+        self.assertContains(response, link.format(url=url, n=2, words="non lette"), html=True)
         response = self.get(reverse("calendar"), self.admin)
-        self.assertContains(response, "Notifiche (1)")
+        self.assertContains(response, link.format(url=url, n=1, words="non letta"), html=True)
 
         self.post(reverse("notifications_read_all"), self.mario)
         response = self.get(reverse("account"), self.mario)
-        self.assertContains(response, f'<a href="{reverse("notifications")}">Notifiche</a>', html=True)
-        self.assertNotContains(response, "Notifiche (")
+        self.assertContains(response, f'<a href="{url}">Notifiche</a>', html=True)
+        self.assertNotContains(response, "nav-count")
