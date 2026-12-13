@@ -562,8 +562,11 @@ class MyBookingsTests(PageTestCase):
         self.assertContains(response, '<th><span class="visually-hidden">Azioni</span></th>', count=1, html=True)
         self.assertContains(response, '<table class="booking-table">', count=2)
         # The admin's list in the member's page has the same header for its "Dettaglio" links.
-        response = self.get(reverse("staff_user_detail", args=[self.mario.pk]), self.admin)
-        self.assertContains(response, '<th><span class="visually-hidden">Azioni</span></th>', count=1, html=True)
+        # (Since piano 10, passo 5, the strikes table above it has one too: only the list is counted.)
+        html = self.get(reverse("staff_user_detail", args=[self.mario.pk]), self.admin).content.decode()
+        listing = html[html.index('<table class="booking-table'):]
+        listing = listing[: listing.index("</table>")]
+        self.assertEqual(listing.count('<th><span class="visually-hidden">Azioni</span></th>'), 1)
 
     def test_rf15_cancel_link_looks_like_a_button(self):
         # F25: "Cancella" has the look of the button it becomes in the last 2 hours, and says which booking.

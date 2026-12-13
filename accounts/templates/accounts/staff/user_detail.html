@@ -7,13 +7,16 @@
 {% if member.anonymized_at %}
 <p class="notice">{% blocktranslate with day=member.anonymized_at|date %}Dati personali rimossi il {{ day }}, finito il tempo di conservazione (privacy).{% endblocktranslate %}</p>
 {% endif %}
-<p>
+<p class="page-facts">
   {% translate "Codice tessera" %}: {{ member.card_code }} ·
   {% if member.is_active %}{% translate "Attivo" %}{% else %}<span class="danger">{% translate "Disattivato" %}</span>{% endif %}
   {% if member.is_blocked %}· <span class="danger">{% translate "Bloccato" %}</span>{% endif %}
   {% if member.must_change_password %}· {% translate "Deve cambiare la password" %}{% endif %}
 </p>
 
+{# Two columns: debt and strikes on the left, the member's data and access on the right. #}
+<div class="page-split page-split-wide">
+<div class="page-main">
 <h2>{% translate "Debito e strike" %}</h2>
 {% if member.is_blocked %}
 <form method="post" class="card">
@@ -35,7 +38,7 @@
 {% endif %}
 <table>
   <thead>
-    <tr><th>{% translate "Strike" %}</th><th>{% translate "Prenotazione" %}</th><th>{% translate "Data" %}</th><th>{% translate "Stato" %}</th><th></th></tr>
+    <tr><th>{% translate "Strike" %}</th><th>{% translate "Prenotazione" %}</th><th>{% translate "Data" %}</th><th>{% translate "Stato" %}</th><th><span class="visually-hidden">{% translate "Azioni" %}</span></th></tr>
   </thead>
   <tbody>
     {% for strike in strikes %}
@@ -61,6 +64,8 @@
   </tbody>
 </table>
 
+</div>
+<div class="page-side">
 <h2>{% translate "Dati" %}</h2>
 <form method="post" class="card">
   {% csrf_token %}
@@ -89,6 +94,8 @@
   <button type="submit">{% translate "Riattiva account" %}</button>
   {% endif %}
 </form>
+</div>
+</div>
 
 <h2>{% translate "Prenotazioni" %}</h2>
 {% include "bookings/_booking_table.html" with detail_links=True %}

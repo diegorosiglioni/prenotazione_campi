@@ -192,10 +192,12 @@ class TakingsPageTests(AdminPageTestCase):
         url = reverse("staff_takings")
         response = self.get(url, self.admin)
         html = response.content.decode()
-        nav = html[html.index('<nav class="day-nav">'):html.index("</nav>", html.index('<nav class="day-nav">'))]
+        # Piano 10, passo 5: the same head as the calendar (links in a named nav, the date field beside it).
+        head = html[html.index('<div class="day-head">'):html.index("</form>", html.index('<div class="day-head">'))]
+        nav = head[head.index('<nav class="day-links" aria-label="Giorni">'):head.index("</nav>")]
         self.assertIn(f'href="{url}?date=2026-10-19"', nav)
         self.assertIn(f'href="{url}?date=2026-10-21"', nav)
-        self.assertIn('<input type="date" id="takings-date" name="date" value="2026-10-20">', nav)
+        self.assertIn('<input type="date" id="takings-date" name="date" value="2026-10-20">', head)
 
     def test_admin11_takings_page_other_day_and_bad_date(self):
         url = reverse("staff_takings")

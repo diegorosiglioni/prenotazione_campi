@@ -6,13 +6,16 @@
 {% block content %}
 <h1>{% translate "Cancella prenotazione" %}</h1>
 {% if error %}<p class="error-box">{{ error }}</p>{% endif %}
-<dl class="details">
-  <dt>{% translate "Campo" %}</dt><dd>{{ booking.court }}</dd>
-  <dt>{% translate "Data" %}</dt><dd>{{ booking.start|date:"l" }} {{ booking.start|date }}</dd>
-  <dt>{% translate "Orario" %}</dt><dd>{{ booking.start|time }}–{{ booking.end|time }}</dd>
-  <dt>{% translate "Prezzo" %}</dt><dd>€ {{ booking.price }}</dd>
-  <dt>{% translate "Stato" %}</dt><dd>{{ booking.get_status_display }}</dd>
-</dl>
+<div class="ticket">
+  <p class="ticket-sign court-{{ booking.court.code }}" aria-hidden="true"><span class="court-name">{{ booking.court }}</span></p>
+  <dl class="details">
+    <dt>{% translate "Campo" %}</dt><dd>{{ booking.court }}</dd>
+    <dt>{% translate "Data" %}</dt><dd>{{ booking.start|date:"l" }} {{ booking.start|date }}</dd>
+    <dt>{% translate "Orario" %}</dt><dd>{{ booking.start|time }}–{{ booking.end|time }}</dd>
+    <dt>{% translate "Prezzo" %}</dt><dd>€ {{ booking.price }}</dd>
+    <dt>{% translate "Stato" %}</dt><dd>{{ booking.get_status_display }}</dd>
+  </dl>
+</div>
 {% if can_cancel %}
 <form method="post" class="card">
   {% csrf_token %}

@@ -7,15 +7,15 @@
 
 <h2>{% translate "Prezzi per tipo di campo" %}</h2>
 <p class="muted">{% translate "Il nuovo prezzo vale per le prenotazioni create da adesso in poi." %}</p>
-<table>
+<table class="table-compact">
   <thead>
-    <tr><th>{% translate "Tipo di campo" %}</th><th>{% translate "Prezzo attuale" %}</th><th>{% translate "Nuovo prezzo" %}</th></tr>
+    <tr><th>{% translate "Tipo di campo" %}</th><th class="num">{% translate "Prezzo attuale" %}</th><th>{% translate "Nuovo prezzo" %}</th></tr>
   </thead>
   <tbody>
     {% for court_type, form in prices %}
     <tr>
-      <td>{{ court_type }}</td>
-      <td>€ {{ court_type.price }}</td>
+      <td><span class="court-mark court-{{ court_type.code }}"></span>{{ court_type }}</td>
+      <td class="num">€ {{ court_type.price }}</td>
       <td>
         <form method="post" class="inline-form">
           {% csrf_token %}
@@ -33,14 +33,14 @@
 
 <h2>{% translate "Blocchi dei campi" %}</h2>
 <p class="muted">{% translate "Le prenotazioni non ancora iniziate che si sovrappongono al blocco vengono annullate dal sistema." %}</p>
-<table>
+<table class="table-compact">
   <thead>
-    <tr><th>{% translate "Campo" %}</th><th>{% translate "Inizio" %}</th><th>{% translate "Fine" %}</th><th></th></tr>
+    <tr><th>{% translate "Campo" %}</th><th>{% translate "Inizio" %}</th><th>{% translate "Fine" %}</th><th><span class="visually-hidden">{% translate "Azioni" %}</span></th></tr>
   </thead>
   <tbody>
     {% for block in blocks %}
     <tr>
-      <td>{{ block.court }}</td>
+      <td><span class="court-mark court-{{ block.court.code }}"></span>{{ block.court }}</td>
       <td>{{ block.start }}</td>
       <td>{{ block.end }}</td>
       <td>

@@ -179,3 +179,71 @@ class CommonPartsTests(TestCase):
         self.assertContains(response, 'aria-label="Pages"')
         self.assertContains(response, 'aria-label="Account"')
         self.assertContains(response, '<span class="visually-hidden">unread</span>')
+
+
+class OtherPagesTests(TestCase):
+    """Piano 10, passo 5: the other pages speak the calendar's language (court signs and colours)."""
+
+    NOW = rome(2026, 12, 12, 9, 0)
+
+    def setUp(self):
+        self.admin = make_admin()
+        self.member = make_member(card_code="MARIO", must_change_password=False)
+        self.booking = insert_booking(self.member, "tennis_1", rome(2026, 12, 20, 10, 0))
+        # Finished and without an outcome: it is in the admin's "Da chiudere".
+        self.finished = insert_booking(self.member, "football", rome(2026, 12, 10, 18, 0))
+
+    def get(self, user, name, *args, query=""):
+        self.client.force_login(user)
+        with fixed_now(self.NOW):
+            return self.client.get(reverse(name, args=args) + query)
+
+    def test_layout_booking_pages_carry_the_court_sign(self):
+        # The summary, the cancellation and the admin's detail open with the court's sign, as in the calendar.
+        sign = '<p class="ticket-sign court-tennis_1" aria-hidden="true"><span class="court-name">Tennis 1</span></p>'
+        pages = {
+            "summary": self.get(self.member, "book", query="?court=tennis_1&date=2026-12-20&time=11:00"),
+            "cancellation": self.get(self.member, "cancel_booking", self.booking.pk),
+            "detail": self.get(self.admin, "staff_booking_detail", self.booking.pk),
+        }
+        for name, response in pages.items():
+            with self.subTest(page=name):
+                self.assertContains(response, sign, count=1, html=True)
+
+    def test_layout_court_mark_beside_court_names(self):
+        # A small square in the court's colour beside its name, in the lists.
+        mark = '<span class="court-mark court-football"></span>'
+        for name, response in (
+            ("my_bookings", self.get(self.member, "my_bookings")),
+            ("staff_to_close", self.get(self.admin, "staff_to_close")),
+            ("staff_courts", self.get(self.admin, "staff_courts")),
+            ("staff_user_detail", self.get(self.admin, "staff_user_detail", self.member.pk)),
+        ):
+            with self.subTest(page=name):
+                self.assertContains(response, mark)
+
+    def test_layout_amounts_aligned_right(self):
+        response = self.get(self.admin, "staff_to_close")
+        self.assertContains(response, '<td class="num">€ 60,00</td>', html=True)
+
+    def test_layout_takings_day_links_like_calendar(self):
+        url = reverse("staff_takings")
+        response = self.get(self.admin, "staff_takings", query="?date=2026-12-10")
+        self.assertContains(response, f'<a class="day-link" href="{url}?date=2026-12-09">Giorno prima</a>', html=True)
+        self.assertContains(response, f'<a class="day-link" href="{url}?date=2026-12-11">Giorno dopo</a>', html=True)
+        # No characters standing in for icons.
+        self.assertNotContains(response, "←")
+        self.assertNotContains(response, "→")
+
+    def test_layout_actions_beside_the_data(self):
+        # Detail pages in two columns: the data on the left, the forms on the right.
+        for name, response, form in (
+            ("staff_booking_detail", self.get(self.admin, "staff_booking_detail", self.finished.pk), 'value="outcome"'),
+            ("staff_user_detail", self.get(self.admin, "staff_user_detail", self.member.pk), 'value="update"'),
+            ("account", self.get(self.member, "account"), 'name="language"'),
+        ):
+            with self.subTest(page=name):
+                html = response.content.decode()
+                self.assertRegex(html, r'<div class="page-split( page-split-wide)?">')
+                self.assertLess(html.index('<div class="page-main">'), html.index('<div class="page-side">'))
+                self.assertLess(html.index('<div class="page-side">'), html.index(form))

@@ -6,13 +6,17 @@
 {% block content %}
 <h1>{% translate "Conferma prenotazione" %}</h1>
 {% if error %}<p class="error-box">{{ error }}</p>{% endif %}
-<dl class="details">
-  <dt>{% translate "Campo" %}</dt><dd>{{ court }}</dd>
-  <dt>{% translate "Data" %}</dt><dd>{{ start|date:"l" }} {{ start|date }}</dd>
-  <dt>{% translate "Inizio" %}</dt><dd>{{ start|time }}</dd>
-  <dt>{% translate "Fine" %}</dt><dd>{{ end|time }}</dd>
-  <dt>{% translate "Prezzo" %}</dt><dd>€ {{ price }} <span class="muted">{% translate "da pagare in contanti in sede" %}</span></dd>
-</dl>
+{# The court's sign heads the summary, as in the calendar; the details below say the same to screen readers. #}
+<div class="ticket">
+  <p class="ticket-sign court-{{ court.code }}" aria-hidden="true"><span class="court-name">{{ court }}</span></p>
+  <dl class="details">
+    <dt>{% translate "Campo" %}</dt><dd>{{ court }}</dd>
+    <dt>{% translate "Data" %}</dt><dd>{{ start|date:"l" }} {{ start|date }}</dd>
+    <dt>{% translate "Inizio" %}</dt><dd>{{ start|time }}</dd>
+    <dt>{% translate "Fine" %}</dt><dd>{{ end|time }}</dd>
+    <dt>{% translate "Prezzo" %}</dt><dd>€ {{ price }} <span class="muted">{% translate "da pagare in contanti in sede" %}</span></dd>
+  </dl>
+</div>
 <form method="post" class="card">
   {% csrf_token %}
   {% if form %}{{ form.as_div }}{% endif %}

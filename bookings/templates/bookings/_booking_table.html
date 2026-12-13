@@ -15,7 +15,8 @@
   <tbody>
     {% for booking in bookings %}
     <tr>
-      <td>{{ booking.court }}</td>
+      {# A square in the court's colour, as its sign in the calendar. #}
+      <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
       <td>{{ booking.start|date }}</td>
       <td>{{ booking.start|time }}–{{ booking.end|time }}</td>
       {# Cancelled for free or by the system: nothing to pay, the price stays faded (F24). #}

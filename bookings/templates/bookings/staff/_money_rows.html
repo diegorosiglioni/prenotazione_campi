@@ -6,18 +6,18 @@
       <th>{% translate "Campo" %}</th>
       <th>{% translate "Data" %}</th>
       <th>{% translate "Stato" %}</th>
-      <th>{% translate "Importo" %}</th>
-      <th></th>
+      <th class="num">{% translate "Importo" %}</th>
+      <th><span class="visually-hidden">{% translate "Azioni" %}</span></th>
     </tr>
   </thead>
   <tbody>
     {% for booking, amount in rows %}
     <tr>
       <td><a href="{% url 'staff_user_detail' booking.member_id %}">{{ booking.member.first_name }} {{ booking.member.last_name }}</a> ({{ booking.member.card_code }})</td>
-      <td>{{ booking.court }}</td>
+      <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
       <td>{{ booking.start|date }} {{ booking.start|time }}</td>
       <td>{{ booking.get_status_display }}</td>
-      <td>€ {{ amount }}</td>
+      <td class="num">€ {{ amount }}</td>
       <td>
         <form method="post" class="inline">
           {% csrf_token %}
