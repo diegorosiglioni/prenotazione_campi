@@ -1,6 +1,6 @@
 # Passaggio di consegne
 
-12/12/2026 · da aggiornare alla fine di ogni sessione
+13/12/2026 · da aggiornare alla fine di ogni sessione
 
 Punto di partenza per chi riprende il lavoro (una persona o una nuova sessione di Claude Code). Le regole di lavoro sono in `CLAUDE.md`; requisiti, specifiche e decisioni sono in `docs/`.
 
@@ -14,7 +14,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi su `develop` aggiornato (dopo il merge della PR dell'abbellimento) e creare da lì il branch del lavoro successivo:
+3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo (per il lavoro in corso basta `git switch feature/aspetto`):
    ```powershell
    git switch develop
    git pull
@@ -31,7 +31,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    .\.venv\Scripts\python.exe manage.py runserver
    ```
 
-**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate di nuovo per la prova nel browser del pezzo 7 (non salvate nel progetto). Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
+**Utenti nel database di sviluppo** (09/12/2026): admin `DIEGO` e tesserati di prova `T001` (Mario Prova) e `T002` (Luca Prova), con password di prova generate di nuovo per le prove nel browser (l'ultima per `T001` il 12/12/2026, per la revisione dell'aspetto; non salvate nel progetto). Una nuova password di prova si può impostare senza domande con `manage.py shell -c` e `set_password()`. Il 13/12/2026 Claude ha creato con i servizi del progetto dati di prova per il calendario: per il 14/12/2026 tennis 1 alle 19:00 di `T001`, calcio alle 18:15 di `T002`, la pallacanestro alle 18:00 di `T001` (poi cancellata dalla pagina per provare la cancellazione) e un blocco delle bocce dalle 18:00 alle 21:00; tennis 2 di `T002` il 13/12 alle 17:00. C'è anche un calcio di `T001` il 13/12 alle 17:15 non creato da Claude (forse dall'utente). `T001` ha quindi 3 prenotazioni attive fino al 14/12 (il massimo). Per le prove nel browser Claude crea sessioni di prova dal server (senza password) con uno script `manage.py shell` che usa `SessionStore`, e le mette nel cookie `sessionid` dalla pagina di login; per cambiare utente prima clicca "Esci". Per sceglierne una propria: `.\.venv\Scripts\python.exe manage.py changepassword DIEGO` (lo stesso per `T001` e `T002`).
 
 **Attenzione:** il 09/12/2026 Docker ha ricreato da zero il volume del database (`prenotazioni_campi_pgdata`) e i dati di prova di ottobre sono andati persi. Se succede di nuovo: `migrate`, poi ricreare l'admin con `create_admin` da un terminale dell'utente.
 
@@ -48,7 +48,8 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 7. Pannello admin e deploy | Unito in `develop` (PR #15), CI verde, provato sul PC e nel browser | `piani/07-pannello-admin.md` |
 | Rifiniture (lavoro notturno dell'11/12/2026) | Unito in `develop` (PR #16), CI verde | `../PROGRESS.md` |
 | 8. Abbellimento del sito | Unito in `develop` (PR #17), CI verde, provato nel browser | `piani/08-abbellimento.md` |
-| 9. Privacy (RNF-06) | **Fatto** su `feature/privacy`, provato nel browser; PR verso `develop` aperta | `piani/09-privacy.md` |
+| 9. Privacy (RNF-06) | Unito in `develop` (PR #18), provato nel browser | `piani/09-privacy.md` |
+| 10. Aspetto con Impeccable | **In corso** su `feature/aspetto` (da `develop` del 12/12/2026): fatti `PRODUCT.md`, revisione, decisioni D1–D8, piano approvato; passi 0–4 fatti (direzione "Cartelli dei campi"; fondamenta e barra; calendario; "Le mie prenotazioni"), provati nel browser e nei commit (13/12/2026, passi 2–4 in un solo commit); prossimo il passo 5 | `piani/10-aspetto-revisione.md` (criticità e decisioni), `piani/10-aspetto.md` (piano) |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -72,12 +73,19 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Chiudere la privacy.** `feature/privacy` è pushato con la PR verso `develop` aperta (12/12/2026): controllare che la CI sia verde. Il merge lo fa l'utente. Per provare sul PC lo stack di produzione bisogna prima aggiungere `PRIVACY_OWNER` e `PRIVACY_CONTACT` a `.env.prod`.
-2. **Barra in alto su due righe**: scelta presa da Claude da solo durante l'abbellimento, da rivedere con l'utente (`decisioni.md`, 2026-12-12).
+1. **Aspetto con Impeccable** (`feature/aspetto`). Fatti i passi 0–4 del piano `piani/10-aspetto.md` (dettagli e scelte nella sezione 10, verifiche nella sezione 11). I commit 1–3 della sezione 9 del piano sono fatti. Prossimo il **passo 5**: tutte le altre pagine nel nuovo stile (sezione 5 del piano), poi il passo 6 (revisione finale e `DESIGN.md`). Per provare sul PC lo stack di produzione bisogna prima aggiungere `PRIVACY_OWNER` e `PRIVACY_CONTACT` a `.env.prod`; il passo 6 lo prevede facoltativo, ma ora ci sono font e JavaScript nuovi che `collectstatic` deve raccogliere.
+2. **Barra in alto**: rifatta al passo 2 (una fascia scura; su due righe solo quando non c'è posto).
 3. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato. Le prove con Firefox, Edge e Safari non servono (decisione dell'utente, 12/12/2026). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
 4. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
 
-**Da leggere per ripartire:** per la PR della privacy, `piani/09-privacy.md`, sezioni 10 e 11. Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
+**Da leggere per ripartire:** `piani/10-aspetto.md` (sezione 5 per il passo 5, sezioni 10 e 11 per cosa è già fatto e provato), il contratto della direzione con `.claude\skills\impeccable\scripts\impeccable.cmd surface-brief read bookings/templates/bookings/_calendar.html` (o il file in `.impeccable/surfaces/`), la bozza `.impeccable/mocks/decision/assigned.html`, `PRODUCT.md`, la sezione 4 di `piani/10-aspetto-revisione.md` solo per i punti del passo in corso, poi `static/css/site.css` (variabili dei colori in cima; sezioni per barra, pulsanti, moduli, messaggi, tabelle, calendario) e i template che il passo tocca. Prima di modificare l'interfaccia, leggere `.claude/skills/impeccable/reference/craft-floor.md` (regola di Impeccable). Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
+
+**Stato del lavoro 10 (13/12/2026, fine sessione):** passi 0–4 fatti, provati e nei commit su `feature/aspetto`. Ultime verifiche: 434 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy", prova nel browser con Claude in Chrome (dettagli nella sezione 11 del piano).
+- *Passo 2 (fondamenta):* `static/css/site.css` riscritto da capo nella direzione (colori solo nelle variabili in cima, testo in `rem`, fuoco blu e bianco nella barra); caratteri Barlow e Barlow Condensed in `static/fonts/` con `OFL.txt` e `README.md` (scaricati con l'autorizzazione dell'utente da `github.com/jpt/barlow`); `templates/base.html` con "Vai al contenuto", barra su una fascia scura, menu con nome, numeri in un riquadro, blocco `scripts`; titolo della scheda in 11 pagine; `templates/500.html` nel nuovo aspetto.
+- *Passo 3 (calendario):* `bookings/calendar.py` (griglia a blocchi con `rowspan`, stato "non prenotabile", ore passate raccolte per il tesserato), `bookings/views.py` (limiti e avviso della data corretta), `accounts/views.py` (`/?date=` conservato), `bookings/templates/bookings/_calendar.html`, `_day_link.html` (nuovo), `calendar.html`, `static/js/calendar.js` (nuovo), filtro `weekday_date` in `common/templatetags/dates.py` (nuovo).
+- *Passo 4 (le mie prenotazioni):* `bookings/templates/bookings/_booking_table.html` e `_cancellation.html` (stato una volta, prezzo attenuato, "Cancella" con lo stesso aspetto, colonne fisse, intestazione "Azioni").
+- *Test toccati:* `common/tests/test_layout.py` (nuovo contenuto), `bookings/tests/test_pages.py`, `bookings/tests/test_admin_pages.py`, `notifications/tests/test_pages.py`, `config/tests/test_locale.py`; traduzioni in `locale/en/LC_MESSAGES/django.po`.
+- *Commit (sezione 9 del piano):* 1 `.gitignore`; 2 documenti (`PRODUCT.md`, revisione, piano, `decisioni.md`, `CLAUDE.md`, `handoff.md`); 3 passi 2–4 insieme, per scelta dell'utente del 13/12/2026, perché alcuni file contenevano modifiche di più passi.
 
 ## Cose da ricordare per i prossimi pezzi
 
@@ -98,6 +106,7 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 
 - **Prima della produzione:** titolare e contatto in `.env.prod`, server nell'UE e informativa riletta dal titolare (lista in `deploy.md`). Nessuna ipotesi aperta in `decisioni.md`.
 - **Grafica.** Rifatta con il piano 8 (`static/css/site.css`, diviso per sezioni). Le pagine nuove usano le classi che ci sono: pulsante normale per l'azione principale, `btn-secondary` per le azioni minori, `btn-danger` per quelle che annullano o disattivano. Un logo o i colori del circolo si potranno aggiungere più avanti.
+- **Strumenti di design** (installati dall'utente il 12/12/2026, `decisioni.md`). **Impeccable** solo in questo progetto, nella cartella `.claude/` (fuori da Git; `.claude/settings.local.json` non ci deve mai andare): si usa con `/impeccable <comando>` (per esempio `critique`, `audit`, `polish`); dopo ogni modifica a un file dell'interfaccia un controllo automatico di Impeccable segnala i difetti tipici. La scheda del prodotto che legge è `PRODUCT.md`, nella radice del progetto. Il plugin **frontend-design** è installato per l'utente. Nessuno dei due è una dipendenza del sito.
 - **Lezioni del corso.** In cartella c'è solo `LLM_Lez_3.pdf`. Quando arriva la lezione 4 (Docker e Superpowers), leggerla e proporre gli aggiornamenti a `CLAUDE.md`.
 
 ## Ambiente: cose che hanno fatto perdere tempo
@@ -106,6 +115,11 @@ Elenco completo e aggiornato: `decisioni.md`, sezione "Ipotesi aperte".
 - **Host del database:** `127.0.0.1`, non `localhost` (su Windows `localhost` prova prima IPv6 e resta appeso).
 - **Chiave segreta senza `$`:** Docker Compose legge anche `.env`.
 - **gettext e `gh`:** in un terminale aperto prima dell'installazione non sono nel PATH.
+- **Impeccable su Windows:** i comandi si lanciano con `.claude\skills\impeccable\scripts\impeccable.cmd <verbo>` dalla cartella del progetto. Il rilevatore (`detect`) sui template Django non legge il CSS (`{% static %}`): "0 segnalazioni" non vuol dire pagine a posto, servono le misure nel browser. La critique usa due sotto-agenti: farli lavorare uno dopo l'altro, perché condividono Chrome e il login. La pagina delle proposte (`serve-question --start`) si apre nel browser predefinito con `Start-Process <indirizzo>`; `serve-question --wait --key <chiave>` lanciato in background termina con codice 3 quando l'utente sta ancora leggendo: va rilanciato senza disturbare l'utente. Per non inviare le statistiche anonime della scelta: `$env:IMPECCABLE_NO_TELEMETRY='1'` prima del comando.
+- **Claude in Chrome, dimensione della finestra:** la richiesta di 1280×800 non viene applicata; le pagine si vedono a circa 1536×826 punti.
+- **Server di sviluppo e librerie dei template nuove:** dopo aver aggiunto un file in una cartella `templatetags/` il server già acceso dà `TemplateSyntaxError` ("is not a registered tag library") finché non si riavvia; i test passano lo stesso.
+- **Claude in Chrome e pagine in memoria:** tornando su una pagina già vista il browser può mostrare la copia vecchia anche se il server manda quella nuova; ricaricare (`location.reload()`) prima di giudicare una modifica.
+- **Righe dei file:** i file del progetto hanno gli a capo di Windows (CRLF); quelli scritti con lo strumento di scrittura di Claude escono con LF. Git li normalizza al commit (`core.autocrlf=true`), quindi non è un problema; quando si modifica un file con uno script Python conviene conservare gli a capo che ha.
 - **Account GitHub:** in Chrome (Claude in Chrome) GitHub è collegato a `diegogott`, che non può fare il merge; `gh` sul PC è collegato a `diegorosiglioni`, il proprietario. Le PR #10 e #11 le ha unite Claude con `gh pr merge --merge`, su richiesta dell'utente; la #13 l'ha unita l'utente.
 - **Push dei workflow:** `gh` ha il permesso `workflow`; senza, GitHub rifiuta il push di `.github/workflows/`.
 - **File con lettere accentate:** non modificarli con `Get-Content`/`Set-Content` di Windows PowerShell 5.1, che li legge come ANSI e rovina gli accenti.
