@@ -1,4 +1,4 @@
-# Prenotazione campi sportivi
+# Palle Girate · prenotazione campi sportivi
 
 [![Test](https://github.com/diegorosiglioni/prenotazione_campi/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/diegorosiglioni/prenotazione_campi/actions/workflows/tests.yml)
 
