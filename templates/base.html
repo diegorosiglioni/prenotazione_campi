@@ -6,8 +6,10 @@
   <title>{% block title %}{% endblock %} · {% translate "Prenotazione campi" %}</title>
   <link rel="preload" href="{% static 'fonts/Barlow-Medium.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/BarlowCondensed-Bold.woff2' %}" as="font" type="font/woff2" crossorigin>
+  {# The weight of the calendar cells and of the buttons (final review D16). #}
+  <link rel="preload" href="{% static 'fonts/Barlow-SemiBold.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
-  <script src="{% static 'htmx.min.js' %}" defer></script>
+  {# HTMX is loaded only by the page that uses it, the calendar (final review D16). #}
   {% block scripts %}{% endblock %}
 </head>
 {# HTMX requests carry the CSRF token too. #}
