@@ -16,7 +16,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo (per il lavoro in corso basta `git switch feature/adattamento-django`):
+3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo (per il lavoro in corso basta `git switch feature/adattamento-1-pulizia`):
    ```powershell
    git switch develop
    git pull
@@ -54,7 +54,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 10. Aspetto con Impeccable | **Chiuso senza unirlo** (D5 del lavoro 11): ultimo commit `b850d56` su `feature/aspetto` (passi 0–5 e prime correzioni del passo 6, 440 test superati il 14/12/2026). I nuovi requisiti fissano un altro aspetto (REQ-UI-16) | `piani/10-aspetto*.md` su `feature/aspetto` |
 | 11. Allineamento dei requisiti | Unito in `develop` (PR #19, 14/12/2026): requisiti riscritti con gli ID REQ, decisioni D1–D28 | `piani/11-allineamento-requisiti.md` |
 | 12. Riscrittura in FastAPI e Angular | **Abbandonata** il 14/12/2026 (D1 rivista): piano generale unito con la PR #19 e segnato come superato; pezzo 1 iniziato e scartato senza commit | `piani/12-riscrittura.md`, `piani/12-1-base.md` |
-| 13. Adattamento di Django ai requisiti REQ | **Piano generale approvato** il 14/12/2026 su `feature/adattamento-django` (19 pezzi, decisioni A1–A12 scelte da Claude su delega: "fai quello che è più corretto"); piano non ancora in un commit. Nessun pezzo iniziato | `piani/13-adattamento.md` |
+| 13. Adattamento di Django ai requisiti REQ | **Piano generale approvato** il 14/12/2026 su `feature/adattamento-django` (19 pezzi, decisioni A1–A12 scelte da Claude su delega: "fai quello che è più corretto"); piano in un commit (`f4e9228`), PR #20 verso `develop` aperta. **Pezzo 1 (pulizia): piano approvato** il 14/12/2026 con le decisioni P1–P7, codice non iniziato | `piani/13-adattamento.md`, `piani/13-1-pulizia.md` |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -79,8 +79,9 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 ## Prossimi passi
 
 1. **Pulizia fatta dall'utente il 14/12/2026:** cancellate le cartelle `backend/` e `frontend/` del lavoro scartato e `.github/workflows/tests.yml` (D21); badge e riferimenti alla CI tolti dal `README.md`. Facoltativo: togliere le immagini Docker `prenotazioni_campi-backend` e `prenotazioni_campi-web` (`docker image rm ...`).
-2. **Piano generale dell'adattamento fatto** (`piani/13-adattamento.md`, decisioni A1–A12 in `decisioni.md`). Da fare: commit del piano e PR da `feature/adattamento-django` verso `develop` (A2), su richiesta dell'utente; dopo il merge, piano del pezzo 1 (`piani/13-1-pulizia.md`) su `feature/adattamento-1-pulizia`, da approvare prima del codice. Ogni pezzo segue le regole comuni della sezione 2 del piano (test prima del codice con nomi `test_req_...`; partenza: 403 test verdi il 14/12/2026).
-3. **Dati da chiedere all'ASD** prima di aprire il sito ai soci: titolare (nome, indirizzo, email) per l'informativa, foto dei campi e logo (`decisioni.md`, "Ipotesi aperte").
+2. **Piano generale dell'adattamento** (`piani/13-adattamento.md`, decisioni A1–A12): in un commit, **PR #20 ancora aperta** il 14/12/2026 (il merge lo fa l'utente).
+3. **Pezzo 1 – Pulizia: da eseguire.** Piano approvato (`piani/13-1-pulizia.md`, decisioni P1–P7 in `decisioni.md`). Branch `feature/adattamento-1-pulizia`, spostato sopra `feature/adattamento-django` (commit `f4e9228`) perché la #20 era aperta, senza branch remoto collegato. **File lasciati senza commit:** `piani/13-1-pulizia.md` (nuovo), `decisioni.md`, `handoff.md`, `CLAUDE.md`; vanno nel primo commit del pezzo (sezione 9 del piano). Ordine: test della sezione 6.1 e quelli ★ prima del codice (devono fallire), poi i commit 2–8. Partenza 403 test, arrivo atteso 348. Ogni pezzo segue le regole comuni della sezione 2 del piano generale.
+4. **Dati da chiedere all'ASD** prima di aprire il sito ai soci: titolare (nome, indirizzo, email) per l'informativa, foto dei campi e logo (`decisioni.md`, "Ipotesi aperte").
 
 **Da leggere per ripartire:** `CLAUDE.md`, questo file, `requisiti-prenotazione-campi.md` (fonte di verità), `decisioni.md` (righe del 2026-12-14 e "Decisioni superate"), `piani/11-allineamento-requisiti.md` (sezione 2: cosa cambia nel codice per argomento), poi `specifiche-tecniche.md` e il codice.
 

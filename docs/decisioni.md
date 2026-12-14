@@ -158,6 +158,14 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-14 | Nomi nel codice (A10) | Il pezzo che riscrive una parte usa i nomi nuovi anche nel codice (`Strike` → `Penalty`, bloccato → revocato, tesserato → socio nei testi), rinominando le tabelle con una migrazione |
 | 2026-12-14 | Foto e logo (A11) | File statici nel progetto, segnati come provvisori; nessuna pagina di caricamento e nessuna libreria per le immagini |
 | 2026-12-14 | Test esistenti (A12) | I test delle funzioni tolte si tolgono con il codice, elencati nel piano del pezzo; quelli delle regole cambiate si riscrivono prima del codice come `test_req_...`; a fine pezzo si riporta il numero dei test prima e dopo, con il motivo |
+| 2026-12-14 | Pezzo 1 dell'adattamento: piano (`piani/13-1-pulizia.md`) | Approvato dall'utente con le opzioni consigliate P1–P7 |
+| 2026-12-14 | Tabella del registro azioni (P1) | L'app `audit` si toglie nel pezzo 1; una migrazione di `accounts` cancella la tabella `audit_actionlog` se c'è (e le righe di `audit` in `django_migrations`), così ogni database si pulisce con `migrate`. All'indietro non fa niente |
+| 2026-12-14 | `User.is_active` (P2) | Resta solo come segno dell'account reso anonimo; restano i controlli che lo usano (accesso, elenco soci della prenotazione dell'admin, errore `account_inactive` con il testo «L'account non è più attivo.», promemoria). Si ripensa nel pezzo 17 |
+| 2026-12-14 | Stato "Annullata dal sistema" (P3) | Nessuno lo crea più dal pezzo 1, ma stato, `system_reason`, `SystemReason`, vincolo e testo della notifica restano fino al pezzo 7, che converte tutti gli stati vecchi |
+| 2026-12-14 | Informativa e registro (P4) | Nel pezzo 1 si tolgono le due frasi sul registro delle azioni e si aggiorna `PRIVACY_NOTICE_DATE`; il resto si rifà nel pezzo 17 |
+| 2026-12-14 | Nomi dei test, chiarimento di A12 (P5) | Un test `test_rfNN_...` si rinomina `test_req_...` quando un pezzo tocca la **regola** che prova, non solo il suo file. Nel pezzo 1 cambiano nome solo i test di REQ-BOOK-06 e REQ-PEN-04 |
+| 2026-12-14 | Test dell'assenza (P6) | Nessun test apposta per le funzioni tolte (non c'è un REQ da citare): l'assenza si controlla con una ricerca nel codice e con la prova nel browser |
+| 2026-12-14 | Notifiche del blocco già salvate (P7) | Mostrano il testo nuovo, senza la frase sulle prenotazioni annullate: accettato, le notifiche interne spariscono nel pezzo 2 |
 
 ## Decisioni superate dal 2026-12-14
 
