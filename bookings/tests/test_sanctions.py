@@ -2,7 +2,7 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from bookings.models import Booking, Strike, SystemReason
+from bookings.models import Booking, Strike
 from bookings.services.booking import create_booking
 from bookings.services.outcomes import set_outcome
 from bookings.services.payments import member_debt, refund_amount
@@ -40,7 +40,7 @@ class SecondStrikeTests(SanctionsTestCase):
         with fixed_now(NOW):
             create_booking(self.mario, self.mario, court("bocce"), rome(2026, 10, 25, 18, 0))
 
-    def test_rf28_second_strike_blocks_and_cancels_future_bookings(self):
+    def test_req_pen_04_second_strike_blocks_without_cancelling(self):
         first, second = self.past(18), self.past(19)
         in_progress = insert_booking(self.mario, "bocce", rome(2026, 10, 20, 9, 30))
         future = insert_booking(self.mario, "tennis_1", rome(2026, 10, 25, 18, 0))
@@ -54,12 +54,11 @@ class SecondStrikeTests(SanctionsTestCase):
         self.no_show(second)
         self.reload(self.mario, in_progress, future, paid_future)
         self.assertTrue(self.mario.is_blocked)
-        for booking in (future, paid_future):
-            self.assertEqual(booking.status, Booking.Status.SYSTEM_CANCELLED)
-            self.assertEqual(booking.system_reason, SystemReason.ACCOUNT_BLOCKED)
+        # The block cancels nothing: every booking keeps its state (REQ-PEN-04).
         self.assertEqual(in_progress.status, Booking.Status.BOOKED)
-        # The paid booking cancelled by the system must be refunded (RF-48).
-        self.assertEqual(refund_amount(paid_future), paid_future.price)
+        self.assertEqual(future.status, Booking.Status.BOOKED)
+        self.assertEqual(paid_future.status, Booking.Status.PAID)
+        self.assertIsNone(refund_amount(paid_future))
         with fixed_now(NOW), self.assertRaisesMessage(Exception, "account_blocked"):
             create_booking(self.mario, self.mario, court("bocce"), rome(2026, 10, 27, 18, 0))
 
@@ -100,8 +99,8 @@ class RemovalAndUnblockTests(SanctionsTestCase):
             set(Strike.objects.values_list("removal_cause", flat=True)), {Strike.RemovalCause.UNBLOCK}
         )
         self.assertEqual(member_debt(self.mario), first.price + second.price)
-        # Cancelled bookings do not come back (RF-29).
-        self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)
+        # The block did not cancel the future booking (REQ-PEN-04).
+        self.assertEqual(future.status, Booking.Status.BOOKED)
         with fixed_now(NOW):
             create_booking(self.mario, self.mario, court("bocce"), rome(2026, 10, 27, 18, 0))
 

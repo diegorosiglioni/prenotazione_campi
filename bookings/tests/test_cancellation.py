@@ -228,7 +228,7 @@ class LateCancellationChoicesTests(CancellationTestCase):
         booking.refresh_from_db()
         self.assertEqual(booking.status, Booking.Status.BOOKED)
 
-    def test_rf28_late_cancellation_strike_can_block(self):
+    def test_req_pen_04_late_cancellation_strike_can_block(self):
         earlier = insert_booking(self.mario, "tennis_1", rome(2026, 10, 19, 18, 0))
         with fixed_now(NOW):
             set_outcome(self.admin, earlier, Booking.Status.NO_SHOW)
@@ -237,7 +237,8 @@ class LateCancellationChoicesTests(CancellationTestCase):
         self.mario.refresh_from_db()
         future.refresh_from_db()
         self.assertTrue(self.mario.is_blocked)
-        self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)
+        # Blocked, but the future booking stays (REQ-PEN-04).
+        self.assertEqual(future.status, Booking.Status.BOOKED)
 
     def paid(self):
         booking = insert_booking(self.mario, "tennis_1", START)

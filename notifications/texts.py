@@ -66,8 +66,7 @@ def _first_strike(p):
 
 def _account_blocked(p):
     return gettext(
-        "Il tuo account è stato bloccato al secondo strike: puoi accedere ma non prenotare. "
-        "Le prenotazioni non ancora iniziate sono state annullate. Contatta l'admin."
+        "Il tuo account è stato bloccato al secondo strike: puoi accedere ma non prenotare. Contatta l'admin."
     )
 
 

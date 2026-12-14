@@ -15,6 +15,7 @@ from common.clock import fixed_now
 from common.errors import DomainError
 from courts.models import CourtBlock
 from courts.services import block_court
+from notifications.models import Notification
 
 NOW = rome(2026, 10, 20, 10, 0)
 
@@ -142,7 +143,7 @@ class SimultaneousOutcomeTests(ConcurrencyTestCase):
         self.assertEqual(Movement.objects.count(), 1)
         self.assertEqual(Strike.objects.count(), int(winner.status == Booking.Status.NO_SHOW))
 
-    def test_rnf04_two_strikes_together_block_once(self):
+    def test_req_pen_04_two_strikes_together_block_once(self):
         admin = make_admin()
         mario = make_member(card_code="MARIO")
         first = insert_booking(mario, "tennis_1", rome(2026, 10, 19, 18, 0))
@@ -158,4 +159,6 @@ class SimultaneousOutcomeTests(ConcurrencyTestCase):
         # The lock on the member puts the two strikes in line: the second one blocks, exactly once (RF-28).
         self.assertEqual(Strike.objects.filter(member=mario, removed_at__isnull=True).count(), 2)
         self.assertTrue(mario.is_blocked)
-        self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)
+        self.assertEqual(Notification.objects.filter(user=mario, kind=Notification.Kind.ACCOUNT_BLOCKED).count(), 1)
+        # The block cancels nothing (REQ-PEN-04).
+        self.assertEqual(future.status, Booking.Status.BOOKED)

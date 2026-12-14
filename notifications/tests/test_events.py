@@ -4,6 +4,7 @@ import datetime
 
 from django.db import transaction
 from django.test import TestCase
+from django.utils import translation
 
 from accounts.services import deactivate_member
 from accounts.tests.helpers import make_admin, make_member
@@ -17,6 +18,7 @@ from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from courts.services import block_court
 from notifications.models import Notification
+from notifications.texts import render
 
 K = Notification.Kind
 S = Booking.Status
@@ -186,11 +188,16 @@ class StrikeEventTests(EventTestCase):
         self.assertEqual(notices(self.mario, K.ACCOUNT_BLOCKED), [])
         self.outcome(self.past(self.mario, 18), S.NO_SHOW)
 
-        self.assertEqual(len(notices(self.mario, K.ACCOUNT_BLOCKED)), 1)
-        cancelled = notices(self.mario, K.BOOKING_SYSTEM_CANCELLED)
-        self.assertEqual(len(cancelled), 1)
-        self.assertEqual(cancelled[0].params["reason"], SystemReason.ACCOUNT_BLOCKED)
-        self.assertEqual(start_of(cancelled[0]), future.start)
+        blocked = notices(self.mario, K.ACCOUNT_BLOCKED)
+        self.assertEqual(len(blocked), 1)
+        # Nothing is cancelled by the block, and the notice does not say so (REQ-PEN-04).
+        self.assertEqual(notices(self.mario, K.BOOKING_SYSTEM_CANCELLED), [])
+        future.refresh_from_db()
+        self.assertEqual(future.status, S.BOOKED)
+        with translation.override("it"):
+            self.assertNotIn("annullat", render(blocked[0]))
+        with translation.override("en"):
+            self.assertNotIn("cancel", render(blocked[0]).lower())
         to_admin = notices(self.admin, K.MEMBER_BLOCKED)
         self.assertEqual(len(to_admin), 1)
         self.assertEqual(

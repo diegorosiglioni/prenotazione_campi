@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 19:45+0100\n"
+"POT-Creation-Date: 2026-12-14 19:53+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1266,13 +1266,12 @@ msgstr ""
 #: .\notifications\texts.py:69
 msgid ""
 "Il tuo account è stato bloccato al secondo strike: puoi accedere ma non "
-"prenotare. Le prenotazioni non ancora iniziate sono state annullate. "
-"Contatta l'admin."
+"prenotare. Contatta l'admin."
 msgstr ""
 "Your account has been blocked at the second strike: you can log in but not "
-"book. Your bookings not started yet have been cancelled. Contact the admin."
+"book. Contact the admin."
 
-#: .\notifications\texts.py:75
+#: .\notifications\texts.py:74
 #, python-format
 msgid ""
 "L'account di %(name)s (%(card_code)s) è stato bloccato al secondo strike."
@@ -1280,7 +1279,7 @@ msgstr ""
 "The account of %(name)s (%(card_code)s) has been blocked at the second "
 "strike."
 
-#: .\notifications\texts.py:79
+#: .\notifications\texts.py:78
 msgid ""
 "Il tuo account è stato sbloccato: puoi di nuovo prenotare. Gli strike sono "
 "azzerati, il debito resta."
@@ -1288,7 +1287,7 @@ msgstr ""
 "Your account has been unblocked: you can book again. Your strikes are "
 "cleared; the debt stays."
 
-#: .\notifications\texts.py:84
+#: .\notifications\texts.py:83
 #, python-format
 msgid ""
 "Hai un debito di € %(amount)s per %(court)s del %(date)s alle %(time)s. Si "
@@ -1297,7 +1296,7 @@ msgstr ""
 "You owe € %(amount)s for %(court)s on %(date)s at %(time)s. Pay it in cash "
 "at the club."
 
-#: .\notifications\texts.py:91
+#: .\notifications\texts.py:90
 #, python-format
 msgid ""
 "Hai saldato il debito di %(court)s del %(date)s alle %(time)s: lo strike "
@@ -1308,7 +1307,7 @@ msgstr ""
 "strike has been removed. The account stays blocked until the admin unblocks "
 "it."
 
-#: .\notifications\texts.py:95
+#: .\notifications\texts.py:94
 #, python-format
 msgid ""
 "Hai saldato il debito di %(court)s del %(date)s alle %(time)s: lo strike "
@@ -1317,19 +1316,19 @@ msgstr ""
 "You have settled the debt of %(court)s on %(date)s at %(time)s: the linked "
 "strike has been removed."
 
-#: .\notifications\texts.py:100
+#: .\notifications\texts.py:99
 #, python-format
 msgid ""
 "La tua tessera scade il %(date)s. Rinnovala in sede per continuare a "
 "prenotare."
 msgstr "Your card expires on %(date)s. Renew it at the club to keep booking."
 
-#: .\notifications\texts.py:106
+#: .\notifications\texts.py:105
 msgid ""
 "La tua tessera scade oggi. Rinnovala in sede per continuare a prenotare."
 msgstr "Your card expires today. Renew it at the club to keep booking."
 
-#: .\notifications\texts.py:128
+#: .\notifications\texts.py:127
 msgid "Notifica non disponibile."
 msgstr "Notification not available."
 

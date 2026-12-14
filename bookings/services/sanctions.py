@@ -4,8 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
 from accounts.models import User
-from bookings.models import Booking, Strike, SystemReason
-from bookings.services.booking import cancel_by_system
+from bookings.models import Strike
 from common.clock import now
 from notifications.models import Notification
 from notifications.services import booking_params, notify
@@ -48,7 +47,7 @@ def block_if_second_strike(actor, member_id, new_strike=None):
 
 
 def _block(actor, member):
-    """The member can no longer book; bookings not started yet are cancelled by the system (RF-28)."""
+    """The member can no longer book (RF-28); the bookings already made stay as they are (REQ-PEN-04)."""
     member.is_blocked = True
     member.save()
     notify(member, Notification.Kind.ACCOUNT_BLOCKED)
@@ -61,7 +60,6 @@ def _block(actor, member):
             name=f"{member.first_name} {member.last_name}",
             card_code=member.card_code,
         )
-    cancel_by_system(Booking.objects.filter(member=member), SystemReason.ACCOUNT_BLOCKED)
 
 
 def withdraw_strike(strike, cause):
