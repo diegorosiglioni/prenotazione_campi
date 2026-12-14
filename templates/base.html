@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   {# Every page sets only its own name; the site name follows (U5). #}
-  <title>{% block title %}{% endblock %} · {% translate "Prenotazione campi" %}</title>
+  <title>{% block title %}{% endblock %} · {% translate "Palle Girate" %}</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   <link rel="preload" href="{% static 'fonts/Barlow-Medium.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'fonts/BarlowCondensed-Bold.woff2' %}" as="font" type="font/woff2" crossorigin>
   {# The weight of the calendar cells and of the buttons (final review D16). #}
@@ -20,7 +21,8 @@
   {# Pages reached from a tab (summary, cancellation, password) keep that tab marked (F16, F34). #}
   <header class="site-header{% if user.is_admin %} site-header-admin{% endif %}">
     {% with current=request.resolver_match.url_name %}
-    <a class="site-name" href="{% url 'calendar' %}">{% translate "Prenotazione campi" %}</a>
+    {# The logo is decoration: the name next to it already says where the link goes. #}
+    <a class="site-name" href="{% url 'calendar' %}"><img class="site-logo" src="{% static 'img/logo.png' %}" alt="" width="52" height="52">{% translate "Palle Girate" %}</a>
     {% if user.is_authenticated %}
     <nav class="nav-group nav-main" aria-label="{% translate 'Pagine' %}">
       <a href="{% url 'calendar' %}"{% if current == "calendar" or current == "book" %} aria-current="page"{% endif %}>{% translate "Calendario" %}</a>

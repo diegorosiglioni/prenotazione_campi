@@ -39,11 +39,11 @@ Non è un portale commerciale di prenotazione: è l'agenda interna di un circolo
 
 ## Brand Commitments
 
-Nessun nome di circolo, logo o colore ufficiale (risposta dell'utente, 12/12/2026). Il nome mostrato è "Prenotazione campi". Il verde del piano 8 e la barra in alto su due righe non sono vincoli. Nei testi si continua a dire "l'admin" (decisione D3). Tono già in uso: si dà del "tu" al tesserato, frasi brevi e concrete.
+Il circolo e il sito si chiamano **"Palle Girate"**, uguale in italiano e in inglese. Il logo è l'emblema verde e crema delle tre palline (calcio, tennis, pallacanestro), in `static/img/logo.png`; sulla barra scura sta in un cerchio chiaro (decisioni, 14/12/2026). Nessun colore ufficiale (risposta dell'utente, 12/12/2026). Il verde del piano 8 e la barra in alto su due righe non sono vincoli. Nei testi si continua a dire "l'admin" (decisione D3). Tono già in uso: si dà del "tu" al tesserato, frasi brevi e concrete.
 
 ## Evidence on Hand
 
-Nessun logo, foto dei campi, testimonianza o dato reale del circolo. È un progetto del corso ITS trattato come se fosse vero (risposta dell'utente, 12/12/2026): non inventare nomi, foto, recensioni o numeri.
+Oltre a nome e logo (dati dall'utente il 14/12/2026), nessuna foto dei campi, testimonianza o dato reale del circolo. È un progetto del corso ITS trattato come se fosse vero (risposta dell'utente, 12/12/2026): non inventare nomi, foto, recensioni o numeri.
 
 ## Product Principles
 

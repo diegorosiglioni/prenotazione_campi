@@ -61,7 +61,7 @@ class DateFormatTests(SimpleTestCase):
 class TranslationTests(SimpleTestCase):
     def test_rnf02_base_template_translated(self):
         # The site name closes the tab title of every page (piano 10, U5).
-        cases = {"it": "Pagina non trovata · Prenotazione campi", "en": "Page not found · Court booking"}
+        cases = {"it": "Pagina non trovata · Palle Girate", "en": "Page not found · Palle Girate"}
         for language, title in cases.items():
             with self.subTest(language=language), translation.override(language):
                 html = render_to_string("404.html")
