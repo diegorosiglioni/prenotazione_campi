@@ -142,6 +142,10 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-14 | Sviluppo sul PC (R8) | Sistema completo con `docker compose up --build`; per lavorare, backend da `.venv` e frontend con `npx ng serve` sul PC, contro il database in Docker |
 | 2026-12-14 | Prove del frontend (R9) | Test dei componenti con lo strumento predefinito di Angular e prova nel browser con Claude in Chrome a fine pezzo; nessun framework di prove automatiche nel browser per ora |
 | 2026-12-14 | Partenza del pezzo 1 (R10) | Prima si unisce `feature/requisiti-asd` a `develop` (PR, merge dell'utente); il pezzo 1 parte da `develop` |
+| 2026-12-14 | Stack, rivista (D1 → b) | L'utente chiarisce: "mantenere il mio progetto ma aggiungere i nuovi requisiti". **Si tiene Django** (template lato server, HTMX, migrazioni di Django, PostgreSQL 18.6) e lo si adatta ai requisiti REQ un pezzo alla volta, partendo dal codice e dai test esistenti. È uno **scostamento** dai vincoli tecnici di `ASD-Richieste.md` (FastAPI, Angular, Alembic), scritto nei requisiti; va segnalato a chi ha scritto il file. Sostituisce la riga "Stack (D1)" sopra |
+| 2026-12-14 | Riscrittura abbandonata | `piani/12-riscrittura.md` e le decisioni R1–R10 sono superati. Il pezzo 1 della riscrittura (`piani/12-1-base.md`, approvato con B1–B7) era iniziato ed è stato scartato senza commit; i file modificati sono tornati com'erano, i contenitori creati sono stati tolti e il database è tornato all'immagine 18.6 (403 test Django superati dopo). Le cartelle `backend/` e `frontend/` le ha cancellate l'utente, perché il controllo di sicurezza di Claude Code non permette a Claude di farlo |
+| 2026-12-14 | Decisioni D2–D28 con Django | Restano valide: non dipendevano dallo stack, e le stime del lavoro 11 erano già fatte tenendo Django. D20 (solo funzionamento locale) e D21 (nessuna CI remota) confermate dall'utente; `.github/workflows/tests.yml` cancellato dall'utente con `git rm`; badge e riferimenti alla CI tolti dal `README.md` |
+| 2026-12-14 | Tempo reale (REQ-TIME-07), da verificare nel codice Django | Scoperta del pezzo 1 scartato: in Python la differenza tra due orari con lo stesso fuso conta l'orologio a muro (la notte del cambio dell'ora 01:30 → 03:30 vale 2 ore invece di 1). Django legge gli orari dal database in UTC, quindi probabilmente non è toccato: da verificare con un test quando si adattano cancellazioni (2 ore) e penalità (24 ore) |
 
 ## Decisioni superate dal 2026-12-14
 
@@ -149,7 +153,7 @@ Smentite o rese inutili dai nuovi requisiti (decisione D3). Le righe originali s
 
 | Data originale | Tema | Stato | Cosa la sostituisce |
 | --- | --- | --- | --- |
-| 2026-10-20 | Stack; Dipendenze; Versioni (pezzo 1); HTMX; Architettura; Admin di Django; Tentativi di login | Superate | D1: FastAPI, Angular, Alembic |
+| 2026-10-20 | Stack; Dipendenze; Versioni (pezzo 1); HTMX; Architettura; Admin di Django; Tentativi di login | Restano | D1 rivista: si tiene Django |
 | 2026-10-20 | Riepilogo incassi (RF-56) | Superata | REQ-DASH-02 |
 | 2026-10-20, 2026-10-28 | Codice tessera (RF-31) | In parte | Non serve più per l'accesso (REQ-ACC-04); il formato resta (D14) |
 | 2026-10-20 | Sblocco (RF-29) | Superata | REQ-PEN-06, REQ-PEN-08, D9 |
@@ -187,7 +191,7 @@ Smentite o rese inutili dai nuovi requisiti (decisione D3). Le righe originali s
 | 2026-12-09 | Motivo dell'admin (max 200) | Superata | 255 caratteri (REQ-ADM-02) |
 | 2026-12-09 | Correzione dopo un saldo; Pagata e cancellata dall'admin con addebito; Correzione dell'esito | Superate | REQ-PAY-05, REQ-GATE-06 |
 | 2026-12-09 | Configurazione di produzione | Superata | D20 |
-| 2026-12-09, 2026-12-11 | Log degli errori; gunicorn; Hash delle password nei test; Date al limite nell'indirizzo | Valgono solo per il codice Django | D1 |
+| 2026-12-09, 2026-12-11 | Log degli errori; gunicorn; Hash delle password nei test; Date al limite nell'indirizzo | Restano | D1 rivista: si tiene Django |
 | 2026-12-12 | Privacy (RNF-06, piano 9) | Superata | REQ-PRIV-01…08, D19 |
 | 2026-10-28, 2026-12-12 | Aspetto delle pagine; Abbellimento del sito (piano 8); Barra in alto su due righe; e, su `feature/aspetto`, le decisioni del lavoro 10 (strumenti di design, `PRODUCT.md`, D1–D8 dell'aspetto, direzione "Cartelli dei campi", guida dello stile) | Superate | REQ-UI-16, D5 |
 

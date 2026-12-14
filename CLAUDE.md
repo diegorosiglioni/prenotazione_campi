@@ -6,8 +6,8 @@ I requisiti sono in `docs/requisiti-prenotazione-campi.md` e sono la fonte di ve
 Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
-- **Requisiti riscritti il 14/12/2026** da `ASD-Richieste.md` (lavoro 11, su `feature/requisiti-asd`): confronto e decisioni D1–D28 in `docs/piani/11-allineamento-requisiti.md`, risposte in `docs/decisioni.md`. ID ufficiali REQ-…; RF/RNF ritirati, con tabella di corrispondenza in fondo ai requisiti.
-- **Il codice si riscriverà** con FastAPI, PostgreSQL 18 + Alembic, Angular, tutto in Docker (D1), in un lavoro successivo con un piano per pezzo. Fino ad allora il codice Django descritto sotto è solo il riferimento: segue i requisiti vecchi (RF/RNF), non quelli nuovi. Le righe seguenti di questa sezione e `docs/specifiche-tecniche.md` descrivono il codice Django.
+- **Requisiti riscritti il 14/12/2026** da `ASD-Richieste.md` (lavoro 11, unito in `develop` con la PR #19): confronto e decisioni D1–D28 in `docs/piani/11-allineamento-requisiti.md`, risposte in `docs/decisioni.md`. ID ufficiali REQ-…; RF/RNF ritirati, con tabella di corrispondenza in fondo ai requisiti.
+- **Si tiene Django** (D1 rivista il 14/12/2026, scostamento dai vincoli tecnici di `ASD-Richieste.md`): il codice esistente si adatta ai requisiti REQ un pezzo alla volta, ognuno con il suo piano approvato. La riscrittura in FastAPI e Angular (`docs/piani/12-riscrittura.md`, `12-1-base.md`) è abbandonata. **Prossimo passo:** il piano generale dell'adattamento, su `feature/adattamento-django`. Il codice descritto nelle righe seguenti segue ancora i requisiti vecchi (RF/RNF) finché non viene adattato; `docs/specifiche-tecniche.md` si aggiorna insieme al codice.
 - Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Pezzo 7 (pannello admin e deploy) unito in `develop` con la PR #15. I piani dei pezzi sono in `docs/piani/`.
 - Rifiniture dell'11/12/2026 unite in `develop` (PR #16). Abbellimento del sito (piano 8) unito in `develop` (PR #17). Privacy (piano 9) unita in `develop` (PR #18).
 - Aspetto con Impeccable (lavoro 10) **chiuso senza unirlo** (D5: i nuovi requisiti fissano un altro aspetto, REQ-UI-16): ultimo commit `b850d56` su `feature/aspetto`.
@@ -26,7 +26,7 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
   si salvano tipo e dati, il testo lo scrive `notifications/texts.py` nella lingua di chi legge.
 - Le righe del registro azioni non si modificano mai dopo averle scritte; si cancellano solo a fine conservazione (`purge_old_data`, RNF-06).
 - I test di concorrenza usano `TransactionTestCase` con `serialized_rollback = True`, altrimenti spariscono i campi creati dalla migrazione di dati.
-- Stack del codice Django: Django + PostgreSQL, template lato server (HTMX solo per il calendario), Docker per sviluppo e deploy. Stack concordato per la riscrittura: vedi la prima riga di questa sezione (D1).
+- Stack concordato: Django + PostgreSQL, template lato server (HTMX solo per il calendario), Docker per sviluppo e deploy (D1 rivista). Nessuna CI remota (D21).
 - Le versioni delle librerie si fissano in `requirements.txt`, verificandole sulla documentazione ufficiale.
 
 ## Lingua
@@ -51,9 +51,9 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
   doppia penalità (REQ-PEN-02), garantiti lato server e nel database anche con richieste simultanee (REQ-NFR-01):
   vincolo di esclusione PostgreSQL e transazioni, non solo controlli nell'interfaccia.
 - Orari timezone-aware in Europe/Rome, con gestione corretta dell'ora legale (REQ-TIME-07).
-  L'ora corrente si legge da un solo punto del codice, che i test possono fissare (nel codice Django: `common.now()` e `common.clock.fixed_now()`).
-- Nessun registro delle azioni dell'admin: è escluso dai requisiti (D8). Il codice Django lo ha ancora (`audit`).
-- I test citano l'ID del requisito che verificano (es. `test_req_book_05_...`; nel codice Django `test_rf07_...`).
+  L'ora corrente si legge solo da `common.now()`; nei test si fissa con `common.clock.fixed_now()`. Le durate (2 ore, 24 ore, 72 ore) si calcolano sul tempo reale, non sull'orologio a muro (vedi `decisioni.md`, "Tempo reale").
+- Nessun registro delle azioni dell'admin: è escluso dai requisiti (D8); l'app `audit` e le chiamate a `log_action()` si tolgono quando si adatta il codice.
+- I test citano l'ID del requisito che verificano (es. `test_req_book_05_...`); i test esistenti `test_rfNN_...` si rinominano quando si adatta il loro codice.
   Gli ID non si riassegnano: RF/RNF sono ritirati, i REQ-… vengono da `ASD-Richieste.md`.
 
 ## Ambiente (Windows)

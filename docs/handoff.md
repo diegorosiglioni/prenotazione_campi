@@ -2,7 +2,7 @@
 
 14/12/2026 · da aggiornare alla fine di ogni sessione
 
-**Novità del 14/12/2026.** I requisiti sono cambiati: `ASD-Richieste.md` (radice del progetto) è la versione definitiva e `requisiti-prenotazione-campi.md` è stato riscritto da lì (lavoro 11, `piani/11-allineamento-requisiti.md`). Il codice si riscriverà con FastAPI, Angular e Alembic (decisione D1): il codice Django descritto in questo file resta solo come riferimento e segue i requisiti vecchi.
+**Novità del 14/12/2026.** I requisiti sono cambiati: `ASD-Richieste.md` (radice del progetto) è la versione definitiva e `requisiti-prenotazione-campi.md` è stato riscritto da lì (lavoro 11, PR #19 unita). **Si tiene Django** (D1 rivista): il codice esistente si adatta ai nuovi requisiti un pezzo alla volta. La riscrittura in FastAPI e Angular è stata iniziata e abbandonata lo stesso giorno, senza commit (`decisioni.md`, "Riscrittura abbandonata").
 
 Punto di partenza per chi riprende il lavoro (una persona o una nuova sessione di Claude Code). Le regole di lavoro sono in `CLAUDE.md`; requisiti, specifiche e decisioni sono in `docs/`.
 
@@ -16,7 +16,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo (per il lavoro in corso basta `git switch feature/requisiti-asd`):
+3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo (per il lavoro in corso basta `git switch feature/adattamento-django`):
    ```powershell
    git switch develop
    git pull
@@ -52,7 +52,9 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 8. Abbellimento del sito | Unito in `develop` (PR #17), CI verde, provato nel browser | `piani/08-abbellimento.md` |
 | 9. Privacy (RNF-06) | Unito in `develop` (PR #18), provato nel browser | `piani/09-privacy.md` |
 | 10. Aspetto con Impeccable | **Chiuso senza unirlo** (D5 del lavoro 11): ultimo commit `b850d56` su `feature/aspetto` (passi 0–5 e prime correzioni del passo 6, 440 test superati il 14/12/2026). I nuovi requisiti fissano un altro aspetto (REQ-UI-16) | `piani/10-aspetto*.md` su `feature/aspetto` |
-| 11. Allineamento dei requisiti | **In corso** su `feature/requisiti-asd` (da `develop` del 14/12/2026): confronto, decisioni D1–D28 (tutte come consigliato), requisiti riscritti, decisioni registrate, piano generale della riscrittura approvato (`piani/12-riscrittura.md`, R1–R10); nei commit del 14/12/2026, PR verso `develop` aperta | `piani/11-allineamento-requisiti.md` |
+| 11. Allineamento dei requisiti | Unito in `develop` (PR #19, 14/12/2026): requisiti riscritti con gli ID REQ, decisioni D1–D28 | `piani/11-allineamento-requisiti.md` |
+| 12. Riscrittura in FastAPI e Angular | **Abbandonata** il 14/12/2026 (D1 rivista): piano generale unito con la PR #19 e segnato come superato; pezzo 1 iniziato e scartato senza commit | `piani/12-riscrittura.md`, `piani/12-1-base.md` |
+| 13. Adattamento di Django ai requisiti REQ | **Da pianificare** su `feature/adattamento-django` (da `develop` del 14/12/2026; per ora contiene solo i documenti aggiornati, non salvati in un commit) | da scrivere: `piani/13-adattamento.md` |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -76,15 +78,15 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Chiudere il lavoro 11**: PR di `feature/requisiti-asd` verso `develop` aperta il 14/12/2026; il merge lo fa l'utente. La regola di `.gitignore` che esclude `.claude/` e `.impeccable/` è anche su questo branch.
-2. **Pezzo 1 della riscrittura** (lavoro 12): piano generale approvato in `piani/12-riscrittura.md` (9 pezzi, decisioni R1–R10 in `decisioni.md`). Dopo il merge: `git switch develop`, `git pull`, branch `feature/base-fastapi`, poi il piano `piani/12-1-base.md` con le versioni delle librerie verificate sulla documentazione ufficiale, da approvare prima di scrivere codice. `specifiche-tecniche.md` va riscritto per il nuovo codice.
+1. **Pulizia fatta dall'utente il 14/12/2026:** cancellate le cartelle `backend/` e `frontend/` del lavoro scartato e `.github/workflows/tests.yml` (D21); badge e riferimenti alla CI tolti dal `README.md`. Facoltativo: togliere le immagini Docker `prenotazioni_campi-backend` e `prenotazioni_campi-web` (`docker image rm ...`).
+2. **Piano generale dell'adattamento** (`piani/13-adattamento.md`): partire da `piani/11-allineamento-requisiti.md` sezione 2 (per ogni argomento: requisito vecchio, nuovo, stima sul codice Django) e dal codice; dividere il lavoro in pezzi piccoli, nell'ordine che rompe meno (per esempio prima ciò che si toglie: registro azioni, blocchi dei campi, offerta, notifiche interne; poi stati e pagamenti, penalità, ruoli e accesso con email, controllo ingresso, bacheca pubblica, cruscotto, privacy, lingue francese e tedesco, aspetto di REQ-UI-16 e responsive). Decisioni numerate con un'opzione consigliata; approvazione dell'utente prima del codice. Ogni pezzo: test prima del codice (nomi `test_req_...`), 403 test esistenti da tenere verdi o da adattare in modo motivato.
 3. **Dati da chiedere all'ASD** prima di aprire il sito ai soci: titolare (nome, indirizzo, email) per l'informativa, foto dei campi e logo (`decisioni.md`, "Ipotesi aperte").
 
-**Da leggere per ripartire:** `CLAUDE.md`, questo file, `requisiti-prenotazione-campi.md`, `decisioni.md` (righe del 2026-12-14 e "Decisioni superate"), `piani/11-allineamento-requisiti.md` (sezione 2: stime per argomento).
+**Da leggere per ripartire:** `CLAUDE.md`, questo file, `requisiti-prenotazione-campi.md` (fonte di verità), `decisioni.md` (righe del 2026-12-14 e "Decisioni superate"), `piani/11-allineamento-requisiti.md` (sezione 2: cosa cambia nel codice per argomento), poi `specifiche-tecniche.md` e il codice.
 
 ## Cose da ricordare per i prossimi pezzi
 
-Valgono per il codice Django, ora solo come riferimento.
+Valgono per il codice Django attuale; alcune cambieranno con l'adattamento (registro azioni, notifiche interne, strike e sblocco).
 
 - **Notifiche.** Si creano solo con `notifications.services.notify(user, kind, **params)` dentro la transazione del servizio; un tipo nuovo va aggiunto a `Notification.Kind` e a `notifications/texts.py`, con traduzione. Dopo un nuovo strike si passa lo strike a `block_if_second_strike(actor, member_id, new_strike)`.
 - **Scheduler.** `docker/scheduler.sh` lancia `send_card_reminders` e `purge_old_data` subito e poi ogni ora (nessuno dei due crea doppioni o toglie due volte).

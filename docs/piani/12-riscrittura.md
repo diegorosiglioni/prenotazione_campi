@@ -1,5 +1,7 @@
 # 12 – Riscrittura con FastAPI e Angular: piano generale
 
+> **Superato il 14/12/2026.** L'utente ha chiarito che vuole tenere il progetto Django e adattarlo ai nuovi requisiti (D1 rivista, `decisioni.md`). Questo piano e le decisioni R1–R10 non valgono più; restano come storia.
+
 14/12/2026 · branch `feature/requisiti-asd` · piano **approvato**: decisioni R1–R10 prese ("tutte come consigliato"), registrate in `decisioni.md`
 
 La decisione D1 del lavoro 11 dice di riscrivere il progetto con lo stack chiesto da `ASD-Richieste.md`. Questo file è il piano **generale**: come è fatto il nuovo progetto, in quali pezzi si divide e in che ordine. Ogni pezzo avrà poi il suo piano (`piani/12-1-….md`, `12-2-….md`, …) da approvare prima di scrivere codice, come per i pezzi Django. **Nessun codice viene scritto prima dell'approvazione di questo piano e del piano del pezzo 1.**

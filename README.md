@@ -1,7 +1,5 @@
 # Prenotazione campi sportivi
 
-[![Test](https://github.com/diegorosiglioni/prenotazione_campi/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/diegorosiglioni/prenotazione_campi/actions/workflows/tests.yml)
-
 > 🚧 **Progetto in lavorazione.** Tutti i pezzi sono realizzati; l'ultimo è in revisione. Lo stato aggiornato è nella sezione [Stato del progetto](#stato-del-progetto).
 
 Web app per gestire le prenotazioni di **5 campi sportivi** (calcio, 2 campi da tennis, pallacanestro, bocce).
@@ -35,12 +33,12 @@ Progetto scolastico realizzato con **Django** e **PostgreSQL**, partendo da requ
 - **Registro azioni:** ogni azione dell'admin viene salvata nella stessa transazione dell'operazione.
 - **Interfaccia bilingue:** tutti i testi passano da gettext (italiano predefinito, inglese), anche le pagine d'errore.
 - **Pronto per la produzione:** Docker Compose con PostgreSQL, Django con gunicorn, Caddy per HTTPS automatico e file statici, e un servizio che invia i promemoria ogni ora. Guida in [`docs/deploy.md`](docs/deploy.md).
-- **Test automatici e CI:** oltre 350 test; GitHub Actions esegue controlli, migrazioni e test su PostgreSQL a ogni push e Pull Request.
+- **Test automatici:** oltre 400 test su PostgreSQL vero, eseguiti sul PC prima di ogni Pull Request (nessuna CI remota, come chiedono i requisiti).
 - **Documentazione:** requisiti, specifiche tecniche, decisioni e piano di ogni pezzo sono nella cartella [`docs/`](docs/).
 
 ## Tecnologie
 
-Python 3.13 · Django 5.2 · PostgreSQL 18 · Docker Compose · gunicorn · Caddy · HTMX · GitHub Actions
+Python 3.13 · Django 5.2 · PostgreSQL 18 · Docker Compose · gunicorn · Caddy · HTMX
 
 ## Stato del progetto
 

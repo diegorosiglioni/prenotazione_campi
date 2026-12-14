@@ -295,6 +295,8 @@ Proposta: le righe di `docs/decisioni.md` **non si cancellano e non si riscrivon
 Per ogni punto c'è un'opzione consigliata. Basta rispondere con il numero e la lettera (per esempio "D1 a, D2 a, il resto come consigliato").
 
 **D1 – Stack.** Il nuovo file chiede FastAPI + Angular + Alembic; il progetto è in Django con template e HTMX.
+
+> **Rivista il 14/12/2026:** l'utente aveva risposto "tutte come consigliato" (quindi a), poi ha chiarito che vuole tenere il progetto e aggiungere i nuovi requisiti: vale **b)**, tenere Django e scrivere lo scostamento (`decisioni.md`).
 - **a) Riscrivere in FastAPI + Angular (consigliata)**, in un lavoro a parte dopo questo allineamento, tenendo il codice Django come riferimento finché il nuovo non lo copre. Motivo: il nuovo file è "definitivo" e lo stack è scritto come **vincolo**, non come preferenza; inoltre più di metà del codice di dominio e quasi tutti i template cambiano comunque (sezione 1), quindi il risparmio nel tenere Django è minore di quanto sembra. Restano utili requisiti, decisioni, regole dei servizi e soprattutto i test come elenco dei casi da riprovare.
 - b) Tenere Django e scrivere nei requisiti lo scostamento con il motivo. Conviene solo se chi ha scritto `ASD-Richieste.md` (committente o docente) accetta lo scostamento: costa meno, ma va chiesto prima.
 - c) Ibrido: Django come API (Django REST framework) e Angular davanti. Sconsigliata: rispetta solo metà del vincolo e aggiunge una libreria.

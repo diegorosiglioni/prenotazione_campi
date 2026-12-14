@@ -522,11 +522,13 @@ Vincoli tecnici di `ASD-Richieste.md`:
 - Nessuna CI/CD remota.
 - Codice in inglese, documentazione in italiano.
 
-Il codice scritto fino al 14/12/2026 è in Django, con template lato server e HTMX. Si riscrive con questo stack (D1, `decisioni.md`); il codice Django resta come riferimento finché quello nuovo non lo copre. `specifiche-tecniche.md` descrive il codice Django e va riscritto con il piano del nuovo codice.
+**Scostamento deciso (D1, `decisioni.md`).** Il progetto resta in **Django** con PostgreSQL 18, template lato server, HTMX solo dove serve un aggiornamento parziale della pagina, migrazioni di Django e Docker. Non si usano FastAPI, Angular e Alembic: il codice già scritto (9 pezzi, più di 400 test) si adatta ai requisiti di questo documento un pezzo alla volta, invece di riscriverlo. Gli altri vincoli valgono: tutto in container Docker, test su PostgreSQL vero, nessuna CI/CD remota, codice in inglese e documentazione in italiano. Lo scostamento va segnalato a chi ha scritto `ASD-Richieste.md`.
+
+`specifiche-tecniche.md` descrive il codice Django com'era prima di questi requisiti: si aggiorna pezzo per pezzo, insieme al codice.
 
 **Prossimi passi**
 
-1. Piano della riscrittura (FastAPI, Angular, Alembic), un pezzo alla volta, con un piano per ogni pezzo.
+1. Piano dell'adattamento del codice Django ai requisiti REQ, diviso in pezzi, con un piano per ogni pezzo e i test che citano gli ID REQ.
 2. Prima di aprire il sito ai soci: titolare, indirizzo ed email dell'ASD per l'informativa (REQ-PRIV-01), foto dei campi e logo veri (REQ-UI-07, D6).
 
 ## Corrispondenza con gli ID ritirati
