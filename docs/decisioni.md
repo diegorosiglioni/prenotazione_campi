@@ -104,9 +104,97 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-12 | Privacy (RNF-06, piano 9) | Proposte di Claude accettate dall'utente, che ha delegato la scelta ("fallo", "si va bene quello che hai scelto"). Tempi: tentativi di login 24 ore; sessioni scadute cancellate; notifiche 12 mesi; prenotazioni con pagamenti e strike, e registro azioni, 24 mesi dalla fine dello slot (o dalla scrittura), mai con debito aperto, strike attivo o rimborso da restituire. 24 mesi dopo la scadenza della tessera, senza niente di aperto, il tesserato diventa anonimo: la riga resta (RF-40), nome, cognome, email, telefono e codice tessera no. Pulizia ogni ora con `purge_old_data`. Informativa pubblica su `/privacy/`, con titolare e contatto obbligatori in produzione; server nell'UE. Il testo non è una consulenza legale: il titolare lo fa rileggere prima dell'apertura |
 | 2026-12-12 | Registro azioni e conservazione | Le righe del registro non si modificano mai; si cancellano solo quando scade il tempo di conservazione (eccezione voluta di RNF-07 per RNF-06) |
 | 2026-12-12 | Prove con altri browser (RNF-01) | L'utente ha deciso che le prove a mano con Firefox, Edge e Safari non servono: il sito è provato con Chrome. Il CSS e l'HTML restano standard, senza trucchi legati a un solo browser |
+| 2026-12-14 | Requisiti definitivi (lavoro 11) | `ASD-Richieste.md` (radice del progetto) è la versione corretta e definitiva dei requisiti. `requisiti-prenotazione-campi.md` è riscritto da lì; confronto, stime e decisioni D1–D28 in `piani/11-allineamento-requisiti.md`. Risposta dell'utente: "tutte come consigliato" |
+| 2026-12-14 | Stack (D1) | Si **riscrive** con lo stack chiesto: FastAPI, PostgreSQL 18 con Alembic, Angular, tutto in Docker con un solo comando, test su PostgreSQL vero. In un lavoro successivo, con un piano per pezzo; il codice Django resta come riferimento finché quello nuovo non lo copre. Sostituisce la decisione "Stack" del 2026-10-20 |
+| 2026-12-14 | ID dei requisiti (D2) | Gli ID ufficiali sono i REQ-… di `ASD-Richieste.md`. RF e RNF sono ritirati, mai riassegnati, con la tabella di corrispondenza in fondo ai requisiti. I test citano l'ID REQ (es. `test_req_book_05_...`) |
+| 2026-12-14 | Decisioni superate (D3) | Le righe sopra restano come storia; quelle smentite dai nuovi requisiti sono elencate nella sezione "Decisioni superate dal 2026-12-14" |
+| 2026-12-14 | Branch (D4) | Il lavoro dell'aspetto è salvato nel commit `b850d56` su `feature/aspetto`, non unito a `develop`; l'allineamento dei documenti si fa su `feature/requisiti-asd`, creato da `develop` |
+| 2026-12-14 | Aspetto (D5) | Vale REQ-UI-16 (tema chiaro, verde, giallo, grigio, schede arrotondate, carattere di sistema). Il lavoro 10 ("Cartelli dei campi", su `feature/aspetto`) si chiude senza unirlo: non servono più le sue decisioni D1–D26 della revisione finale né `DESIGN.md` |
+| 2026-12-14 | Foto dei campi e logo (D6) | Immagini provvisorie dichiarate come tali, da sostituire con foto e logo veri mandati dall'ASD. Supera la regola "niente foto inventate" della scheda `PRODUCT.md` (su `feature/aspetto`) |
+| 2026-12-14 | Nome dell'ASD (D7) | «ASD Palle Girate» ovunque; «Pallegirate» di REQ-UI-16 è trattato come refuso |
+| 2026-12-14 | Registro azioni (D8) | Tolto dai requisiti (escluso da `ASD-Richieste.md`, REQ-ROLE-01). Restano sulle prenotazioni autore e motivo di cancellazioni e condoni |
+| 2026-12-14 | Revoca (D9) | "Revocato" è uno stato salvato: si accende quando una **nuova** penalità porta le penalità non annullate a 2 o più; si spegne con la riabilitazione oppure da solo quando un annullamento le porta sotto 2. L'avviso della 1ª penalità parte quando una nuova penalità lascia esattamente 1 penalità non annullata. Nessuna email per la revoca |
+| 2026-12-14 | No-show già pagato (D10) | Dà comunque la penalità, senza debito; l'admin la può annullare subito, perché il pagamento c'è già |
+| 2026-12-14 | Debito e penalità a tempo (D11) | Una prenotazione confermata diventa debito aperto all'inizio della sessione; la penalità parte se 24 ore dopo la fine non è pagata né condonata. Per una cancellazione tardiva vale la fine della sessione cancellata |
+| 2026-12-14 | Accesso (D12) | Blocco di 15 minuti dopo il 5º errore in 15 minuti, contato per email anche sconosciuta; sessione di 12 ore dall'accesso; password: solo la lunghezza minima di 10 caratteri |
+| 2026-12-14 | Password (D13) | Nessuna pagina per cambiare la password e nessun recupero autonomo: per una nuova password l'admin manda un nuovo codice di primo accesso |
+| 2026-12-14 | Numero di tessera (D14) | Resta il formato attuale: lettere A–Z e cifre, da 1 a 20, salvato in maiuscolo, scritto dall'admin |
+| 2026-12-14 | Inizio della tessera (D15) | Alla creazione l'admin indica la data di emissione, oggi come proposta o futura; il rinnovo parte sempre dal giorno del rinnovo |
+| 2026-12-14 | Prezzi (D16) | Nessuna pagina dei prezzi per l'admin; le tariffe si cambiano solo con un intervento tecnico; il prezzo resta copiato sulla prenotazione |
+| 2026-12-14 | Blocchi, disattivazione, campo attivo (D17) | Tolti tutti e tre: per la manutenzione l'admin riserva il campo a nome dell'ASD; al posto della disattivazione ci sono revoca e cancellazione dei dati; admin e controllo ingresso si gestiscono con il comando |
+| 2026-12-14 | Regole non citate (D18) | RF-45 (nessuna modifica) e "un debito non impedisce di prenotare" non sono più requisiti a parte: seguono già dai nuovi (nessuna funzione di modifica; i debiti non sono tra le verifiche di REQ-BOOK-03) |
+| 2026-12-14 | Ultima attività (D19) | La data più recente tra ultimo accesso, fine dell'ultima prenotazione (anche come beneficiario), ultimo rinnovo della tessera, ultimo pagamento, rimborso o condono |
+| 2026-12-14 | Funzionamento locale (D20) | I requisiti descrivono solo la fase locale: tutto su `127.0.0.1`, HTTPS con certificato locale, email verso un server di posta locale (quale, da concordare con il codice). La messa online su un server è fuori da questa fase; `deploy.md` descrive il codice Django e resta come riferimento |
+| 2026-12-14 | CI (D21) | Nessuna CI remota: nel lavoro sul codice si toglie GitHub Actions (`.github/workflows/tests.yml` e il badge del `README.md`); i test girano sul PC prima di ogni PR. GitHub resta per codice e PR |
+| 2026-12-14 | Nomi (D22) | Nei documenti: socio, penalità, revoca, riabilitazione, amministratore, controllo ingresso, sessione. Nell'interfaccia l'admin risulta «admin» (REQ-ROLE-01) |
+| 2026-12-14 | Incassato netto (D23) | Pagamenti delle prenotazioni più quote della tessera, meno rimborsi |
+| 2026-12-14 | Dati di prova (D24) | Un secondo database nello stesso PostgreSQL, scelto dalla configurazione; il comando non parte sul database dei dati veri |
+| 2026-12-14 | Pagina dopo l'accesso (D25) | Socio sulla Bacheca, admin sul Cruscotto, controllo ingresso sull'elenco del giorno |
+| 2026-12-14 | Beneficiario (D26) | Si assegna una sola volta e solo prima dell'inizio; per cambiarlo si cancella e si riserva di nuovo. Una prenotazione fatta dall'admin per conto di un socio è del socio, che la cancella con le regole normali |
+| 2026-12-14 | Penalità scadute (D27) | Si applicano quando servono (prima di prenotare, nelle consultazioni) e con un'operazione periodica, come chiede REQ-PEN-11 |
+| 2026-12-14 | Ritardo e presenza (D28) | Il sistema non decide chi è in ritardo: lo decide chi sta all'ingresso. "Presente" si segna per tutto il giorno, anche dopo l'inizio, finché la prenotazione non è "non presente" |
+| 2026-12-14 | Riscrittura: piano generale (lavoro 12) | Piano in `piani/12-riscrittura.md`, 9 pezzi in ordine, ognuno con il suo piano da approvare. Risposta dell'utente alle decisioni R1–R10: "tutte come consigliato" |
+| 2026-12-14 | Riscrittura: cartelle e Django (R1, R2) | Nuovo codice nello stesso repository, in `backend/` e `frontend/`; il codice Django resta in radice come riferimento e si toglie nel pezzo 9 |
+| 2026-12-14 | Lingue in Angular (R3) | Strumento ufficiale di Angular (`@angular/localize`), una versione del sito per lingua; il cambio di lingua ricarica la pagina e la scelta resta nel browser |
+| 2026-12-14 | Accesso (R4, R5) | Cookie di sessione `HttpOnly`, `Secure`, `SameSite=Strict`, con il token salvato nel database solo come impronta; password con Argon2, con la libreria indicata dalla documentazione di FastAPI (verificata nel pezzo 1) |
+| 2026-12-14 | Database (R6) | SQLAlchemy 2 con Alembic |
+| 2026-12-14 | Operazioni periodiche (R7) | Worker Python scritto nel progetto, senza librerie: registro dell'ultima esecuzione nel database e recupero delle esecuzioni saltate |
+| 2026-12-14 | Sviluppo sul PC (R8) | Sistema completo con `docker compose up --build`; per lavorare, backend da `.venv` e frontend con `npx ng serve` sul PC, contro il database in Docker |
+| 2026-12-14 | Prove del frontend (R9) | Test dei componenti con lo strumento predefinito di Angular e prova nel browser con Claude in Chrome a fine pezzo; nessun framework di prove automatiche nel browser per ora |
+| 2026-12-14 | Partenza del pezzo 1 (R10) | Prima si unisce `feature/requisiti-asd` a `develop` (PR, merge dell'utente); il pezzo 1 parte da `develop` |
+
+## Decisioni superate dal 2026-12-14
+
+Smentite o rese inutili dai nuovi requisiti (decisione D3). Le righe originali sopra non si modificano. Dettagli in `piani/11-allineamento-requisiti.md`, sezione 4.
+
+| Data originale | Tema | Stato | Cosa la sostituisce |
+| --- | --- | --- | --- |
+| 2026-10-20 | Stack; Dipendenze; Versioni (pezzo 1); HTMX; Architettura; Admin di Django; Tentativi di login | Superate | D1: FastAPI, Angular, Alembic |
+| 2026-10-20 | Riepilogo incassi (RF-56) | Superata | REQ-DASH-02 |
+| 2026-10-20, 2026-10-28 | Codice tessera (RF-31) | In parte | Non serve più per l'accesso (REQ-ACC-04); il formato resta (D14) |
+| 2026-10-20 | Sblocco (RF-29) | Superata | REQ-PEN-06, REQ-PEN-08, D9 |
+| 2026-10-20 | Admin e RF-44 | Superata | REQ-BOOK-06 |
+| 2026-10-20 | Prenotazione attiva (RF-09) | Superata | REQ-BOOK-05 (attiva fino all'inizio) |
+| 2026-10-20 | Cancellazione dell'admin (RF-17, RF-19) | Superata | REQ-ADM-01, REQ-BOOK-12 |
+| 2026-10-20 | Motivo (RF-18) | Superata | REQ-CAN-05, REQ-ADM-02, REQ-PEN-10 |
+| 2026-10-20 | Rimborsi (RF-48) | In parte | Resta il rimborso (REQ-REF-01); spariscono addebito dell'admin e annullamenti del sistema |
+| 2026-10-20, 2026-10-28 | Disattivazione (RF-40); Riattivazione | Superate | D17 |
+| 2026-10-20 | Strike su account bloccato (RF-28, RF-50) | In parte | Resta "nessun nuovo avviso" (REQ-PEN-09); un annullamento può ridare il diritto (REQ-PEN-08) |
+| 2026-10-20, 2026-10-28, 2026-12-11 | Blocco campo; Blocchi dei campi; Messaggio del blocco del campo | Superate | D17 |
+| 2026-10-20, 2026-10-28 | Sicurezza (RNF-05); Regole della password | Superate | REQ-ACC-05, REQ-ACC-06, D12 |
+| 2026-10-20 | Formati (RNF-10), entrambe le righe | In parte | Stessi formati, anche in francese e tedesco (REQ-UI-11, REQ-UI-12) |
+| 2026-10-20 | Prenotazioni da chiudere | Superata | Nessuna lista "da chiudere": le prenotazioni passate sono partite giocate |
+| 2026-10-20, 2026-10-28, 2026-12-09 | Notifiche (RNF-02); Pezzo 3, 4 e 5: notifiche; Notifiche (tabella dei requisiti); Debito aperto e strike rimosso; Promemoria della tessera (RF-36); Pagina delle notifiche (RF-38) | Superate | Notifiche solo via email (REQ-NOT-01…11) |
+| 2026-12-09 | Primo strike (RF-27) | In parte | La regola su quando parte l'avviso resta (D9) |
+| 2026-10-20 | Movimenti | Da rivedere con il nuovo codice | Restano pagamento, rimborso, condono e quota; non più addebito dell'admin e saldo separato |
+| 2026-10-20, 2026-12-12 | Responsive (RNF-01); Prove con altri browser | Superate | REQ-UI-09 (smartphone Android e iOS), REQ-UI-10 |
+| 2026-10-20, 2026-12-09 | Job giornaliero (due righe) | Superate | Nessun invio automatico dei promemoria; operazioni periodiche di REQ-NFR-06 |
+| 2026-10-20 | Backup del database | Superata | REQ-NFR-05 |
+| 2026-10-20 | Traduzioni | In parte | Anche francese e tedesco |
+| 2026-10-20 | CI | Superata | D21; la parte su GitHub e PR della riga "GitHub" resta |
+| 2026-10-28, 2026-12-09, 2026-12-12 | Pezzo 2: perimetro (registro azioni); Registro degli annullamenti; Registro delle cancellazioni; Registro azioni e conservazione | Superate | D8 |
+| 2026-10-28 | Creazione dell'admin (RF-01) | Superata | REQ-ACC-07, REQ-ROLE-02 |
+| 2026-10-28 | Password temporanea (RF-32, RF-33) | Superata | REQ-ACC-02, REQ-ACC-03, D13 |
+| 2026-10-28 | Lingua (RNF-02, RF-55) | Superata | REQ-UI-11 (lingua ricordata dal browser) |
+| 2026-10-28, 2026-12-09 | Pagine del pezzo 2; Le mie prenotazioni (RF-12); Pagine delle cancellazioni; Pagine del pezzo 5; Prenotazione a nome di un tesserato | Superate | REQ-UI-14, REQ-UI-15, REQ-BOOK-08 |
+| 2026-10-28 | Prezzi (RF-05) | Superata | D16 |
+| 2026-10-28, 2026-12-09 | Prenotazione offerta (RF-23); Offerta cancellata dall'admin nelle ultime 2 ore | Superate | Riserva dell'ASD (REQ-BOOK-09) e condono (REQ-PAY-07) |
+| 2026-10-28 | Calendario (RF-11) | In parte | Righe da 15 minuti restano; bacheca pubblica (REQ-UI-01…05), giornata dell'admin (REQ-DAY-01) |
+| 2026-10-28 | Campo attivo | Superata | D17 |
+| 2026-10-28 | Admin intestatario (`not_a_member`) | Superata | REQ-BOOK-09 |
+| 2026-12-09 | Confine delle 2 ore (RF-15, RF-17) | In parte | Resta per il socio (REQ-CAN-02); per l'admin non serve più |
+| 2026-12-09 | Errori delle cancellazioni; Coerenza dello storico (RF-20) | Da rivedere con il nuovo codice | Cambiano gli stati (REQ-BOOK-15) |
+| 2026-12-09 | Motivo dell'admin (max 200) | Superata | 255 caratteri (REQ-ADM-02) |
+| 2026-12-09 | Correzione dopo un saldo; Pagata e cancellata dall'admin con addebito; Correzione dell'esito | Superate | REQ-PAY-05, REQ-GATE-06 |
+| 2026-12-09 | Configurazione di produzione | Superata | D20 |
+| 2026-12-09, 2026-12-11 | Log degli errori; gunicorn; Hash delle password nei test; Date al limite nell'indirizzo | Valgono solo per il codice Django | D1 |
+| 2026-12-12 | Privacy (RNF-06, piano 9) | Superata | REQ-PRIV-01…08, D19 |
+| 2026-10-28, 2026-12-12 | Aspetto delle pagine; Abbellimento del sito (piano 8); Barra in alto su due righe; e, su `feature/aspetto`, le decisioni del lavoro 10 (strumenti di design, `PRODUCT.md`, D1–D8 dell'aspetto, direzione "Cartelli dei campi", guida dello stile) | Superate | REQ-UI-16, D5 |
+
+Restano valide, tra le altre: Lingue, Branch, Integrazione, Commit, Saldo parziale (RF-54, ora REQ-PAY-02), Finestra (RF-08, ora REQ-BOOK-04), Prezzi per tipo di campo, Strike che non si cancellano (ora penalità annullate), Ora corrente, Nomi dei test (con D2), Specifiche tecniche (un file e un piano per pezzo), Database di sviluppo, Messaggi del login (con l'email al posto del codice). I piani 1–9 restano come storia del lavoro fatto.
 
 ## Ipotesi aperte
 
 Da confermare prima di implementare le parti collegate.
 
-Nessuna. L'ultima, la conservazione dei dati (RNF-06), è chiusa il 2026-12-12 (vedi sopra e `piani/09-privacy.md`).
+Nessuna ipotesi sulle regole. Dati da avere dall'ASD prima di aprire il sito ai soci: nome, indirizzo ed email del titolare per l'informativa (REQ-PRIV-01), foto dei campi e logo (REQ-UI-07, REQ-UI-08, D6).
