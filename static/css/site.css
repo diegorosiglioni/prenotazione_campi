@@ -62,6 +62,7 @@
   --muted: #565c63;
   --on-band: #e6e8e4;
   --on-band-strong: #fff;
+  --on-colour: #fff; /* text on blue, red and the court colours */
 
   /* Lines: decorative hairlines, and control edges at least 3:1 against white (U2). */
   --line: #c9ccc6;
@@ -130,6 +131,13 @@ body {
 /* The page scrollbar in the site's greys, not the browser's (the calendar is a long page). */
 html {
   scrollbar-color: var(--edge) var(--sheet);
+  /* Room for the scrollbar always kept: the top bar does not move between pages (F16). */
+  scrollbar-gutter: stable;
+}
+
+/* In the calendar the court signs stay in view: a cell reached with Tab stops below them (B1). */
+html:has(table.calendar) {
+  scroll-padding-top: 6.5rem;
 }
 
 ::selection {
@@ -418,7 +426,7 @@ button {
   border: var(--outline) solid var(--yours);
   border-radius: var(--radius);
   background: var(--yours);
-  color: #fff;
+  color: var(--on-colour);
   font: inherit;
   font-weight: 600;
   line-height: 1.2;
@@ -465,7 +473,7 @@ a.btn-secondary:hover {
 button.btn-danger {
   border-color: var(--danger);
   background: var(--danger);
-  color: #fff;
+  color: var(--on-colour);
 }
 
 button.btn-danger:hover {
@@ -917,7 +925,7 @@ p.total {
 .ticket-sign {
   margin: 0;
   padding: 0.75rem 1.25rem 0.6875rem;
-  color: #fff;
+  color: var(--on-colour);
 }
 
 .ticket .details {
@@ -1087,6 +1095,17 @@ span.day-link {
   border: 1px solid var(--hour-line);
 }
 
+/* While another day is loading the grid fades (F17). */
+#calendar:has(.htmx-request) table.calendar {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  table.calendar {
+    transition: opacity 0.15s;
+  }
+}
+
 /* The grid: separate borders, so that the header can stay in view (F10). */
 table.calendar {
   /* As wide as the date bar and the legend above it: one right edge. */
@@ -1098,6 +1117,12 @@ table.calendar {
 
 table.calendar tbody tr:hover {
   background: none;
+}
+
+/* The time of the row under the pointer stands out, to follow it to the last column (F7). */
+table.calendar tbody tr:hover > .calendar-time {
+  background: var(--selection);
+  color: var(--ink);
 }
 
 table.calendar th,
@@ -1122,7 +1147,7 @@ table.calendar thead th {
   border-top: 0;
   border-bottom: var(--outline) solid var(--ink);
   border-left: 4px solid var(--sheet);
-  color: #fff;
+  color: var(--on-colour);
   vertical-align: top;
 }
 
@@ -1143,6 +1168,12 @@ table.calendar thead th.calendar-corner {
   line-height: 1;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+
+/* In the grid the five columns share the width: "PALLACANESTRO" is about 6.2 times its size wide,
+   so the name shrinks when the text is enlarged or the window narrow (B3). */
+table.calendar .court-name {
+  font-size: min(1.875rem, (100vw - 14rem) / 40);
 }
 
 .court-terms {
@@ -1279,7 +1310,7 @@ table.calendar td.cell-free {
 /* Yours: the only blue cells. */
 .cell-booked.cell-own {
   background: var(--yours);
-  color: #fff;
+  color: var(--on-colour);
 }
 
 /* Blocked: barrier stripes, the words on a white plate. */
@@ -1302,7 +1333,7 @@ td.cell-blocked[rowspan] > .cell-label {
 
 /* Free, but no slot fits before a booking, a block or 23:00 (F9). */
 .cell-unavailable {
-  background: var(--sheet);
+  background: radial-gradient(circle, var(--line) 1.25px, transparent 1.5px) 0 0 / 7px 7px, var(--sheet);
   color: var(--muted);
 }
 
