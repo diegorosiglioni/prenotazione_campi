@@ -127,6 +127,11 @@ body {
   background: var(--sheet);
 }
 
+/* The page scrollbar in the site's greys, not the browser's (the calendar is a long page). */
+html {
+  scrollbar-color: var(--edge) var(--sheet);
+}
+
 ::selection {
   background: var(--selection);
   color: var(--ink);
@@ -495,6 +500,31 @@ button:disabled:hover {
   margin-bottom: 1rem;
 }
 
+/* A checkbox and its label on one line, the help below the label. Django writes the label
+   before the box (as_div) or after it (the admin's cancellation): the grid puts both in place. */
+.card > div:has(> input[type="checkbox"]) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: center;
+}
+
+.card > div:has(> input[type="checkbox"]) > input[type="checkbox"] {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+
+.card > div:has(> input[type="checkbox"]) > label {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+
+.card > div:has(> input[type="checkbox"]) > .helptext {
+  grid-column: 2;
+}
+
 label {
   display: block;
   margin-bottom: 0.3rem;
@@ -674,6 +704,11 @@ legend {
   margin-bottom: 1rem;
 }
 
+/* Above a ticket (summary, cancellation) the error is as wide as the ticket. */
+.error-box:has(+ .ticket) {
+  max-width: var(--panel);
+}
+
 /* ---- Details and tables --------------------------------------------------- */
 
 .details {
@@ -785,6 +820,11 @@ table.booking-table {
 
 .booking-table th:nth-child(6) {
   width: 15rem;
+}
+
+/* The admin's member page: as wide as the two columns above it. */
+table.booking-table-links {
+  max-width: 84rem;
 }
 
 /* The admin's lists end with a short "Dettaglio" link instead of a button. */
@@ -1049,6 +1089,8 @@ span.day-link {
 
 /* The grid: separate borders, so that the header can stay in view (F10). */
 table.calendar {
+  /* As wide as the date bar and the legend above it: one right edge. */
+  max-width: none;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
@@ -1153,6 +1195,21 @@ table.calendar tr.calendar-folded > * {
   background: var(--surface-sunken);
   color: var(--muted);
   font-weight: 600;
+}
+
+/* A booking or block reduced to one row (past hours folded): room for its two lines. */
+table.calendar td.cell-booked:not([rowspan]),
+table.calendar td.cell-blocked:not([rowspan]) {
+  padding-block: 0.25rem;
+}
+
+table.calendar td.cell-booked:not([rowspan]) > .cell-label,
+table.calendar td.cell-blocked:not([rowspan]) > .cell-label {
+  display: block;
+}
+
+table.calendar .cell-time {
+  white-space: nowrap;
 }
 
 /* Blocks taller than one row: name first, times on the next line (F12). */

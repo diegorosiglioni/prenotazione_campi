@@ -210,6 +210,15 @@ class OtherPagesTests(TestCase):
             with self.subTest(page=name):
                 self.assertContains(response, sign, count=1, html=True)
 
+    def test_layout_summary_button_without_empty_box(self):
+        # Finish review (passo 6): a lone "Conferma" sits under the ticket, not in an empty box;
+        # the admin's summary has fields (member, offered) and keeps its box.
+        query = "?court=tennis_1&date=2026-12-20&time=11:00"
+        member_page = self.get(self.member, "book", query=query).content.decode()
+        self.assertRegex(member_page, r'<form method="post">\s*<input type="hidden" name="csrfmiddlewaretoken"')
+        self.assertNotIn('<form method="post" class="card">', member_page)
+        self.assertContains(self.get(self.admin, "book", query=query), '<form method="post" class="card">')
+
     def test_layout_court_mark_beside_court_names(self):
         # A small square in the court's colour beside its name, in the lists.
         mark = '<span class="court-mark court-football"></span>'

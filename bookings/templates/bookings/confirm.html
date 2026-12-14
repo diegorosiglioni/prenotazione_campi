@@ -17,7 +17,8 @@
     <dt>{% translate "Prezzo" %}</dt><dd>€ {{ price }} <span class="muted">{% translate "da pagare in contanti in sede" %}</span></dd>
   </dl>
 </div>
-<form method="post" class="card">
+{# A box only around fields (the admin's member and "offered"); a lone button sits under the ticket. #}
+<form method="post"{% if form %} class="card"{% endif %}>
   {% csrf_token %}
   {% if form %}{{ form.as_div }}{% endif %}
   <button type="submit">{% translate "Conferma" %}</button>
