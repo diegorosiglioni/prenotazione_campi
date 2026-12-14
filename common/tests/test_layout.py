@@ -32,7 +32,7 @@ class TopBarTests(TestCase):
                 self.assertEqual(current_links(response), 1)
 
     def test_layout_admin_menu_marks_current_page(self):
-        for name in ("calendar", "staff_to_close", "staff_money", "staff_takings", "staff_users"):
+        for name in ("calendar", "staff_to_close", "staff_money", "staff_users"):
             with self.subTest(page=name):
                 response = self.get(name, self.admin)
                 self.assertContains(response, f'href="{reverse(name)}" aria-current="page"')

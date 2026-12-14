@@ -443,7 +443,7 @@ tr.unread td {
   font-weight: 600;
 }
 
-/* ---- Day navigation (calendar and takings) -------------------------------- */
+/* ---- Day navigation (calendar) -------------------------------------------- */
 
 .day-nav {
   display: flex;

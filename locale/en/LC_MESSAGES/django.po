@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 20:02+0100\n"
+"POT-Creation-Date: 2026-12-14 20:04+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -110,7 +110,6 @@ msgstr ""
 #: .\accounts\models.py:47 .\bookings\forms.py:17
 #: .\bookings\templates\bookings\staff\_money_rows.html:5
 #: .\bookings\templates\bookings\staff\booking_detail.html:17
-#: .\bookings\templates\bookings\staff\takings.html:21
 #: .\bookings\templates\bookings\staff\to_close.html:10
 msgid "Tesserato"
 msgstr "Member"
@@ -328,7 +327,6 @@ msgstr "Strikes"
 #: .\accounts\templates\accounts\staff\user_detail.html:36
 #: .\bookings\templates\bookings\staff\booking_detail.html:4
 #: .\bookings\templates\bookings\staff\booking_detail.html:7
-#: .\bookings\templates\bookings\staff\takings.html:22
 msgid "Prenotazione"
 msgstr "Booking"
 
@@ -384,7 +382,7 @@ msgid "Prenotazioni"
 msgstr "Bookings"
 
 #: .\accounts\templates\accounts\staff\user_list.html:5
-#: .\templates\base.html:37
+#: .\templates\base.html:36
 msgid "Utenti"
 msgstr "Users"
 
@@ -618,17 +616,14 @@ msgid "Nessuna prenotazione."
 msgstr "No bookings."
 
 #: .\bookings\templates\bookings\_calendar.html:7
-#: .\bookings\templates\bookings\staff\takings.html:7
 msgid "Giorno prima"
 msgstr "Previous day"
 
 #: .\bookings\templates\bookings\_calendar.html:12
-#: .\bookings\templates\bookings\staff\takings.html:8
 msgid "Giorno dopo"
 msgstr "Next day"
 
 #: .\bookings\templates\bookings\_calendar.html:16
-#: .\bookings\templates\bookings\staff\takings.html:10
 msgid "Vai al giorno"
 msgstr "Go to day"
 
@@ -655,7 +650,6 @@ msgid "Passato"
 msgstr "Past"
 
 #: .\bookings\templates\bookings\_calendar.html:33
-#: .\bookings\templates\bookings\staff\takings.html:19
 msgid "Ora"
 msgstr "Time"
 
@@ -684,7 +678,6 @@ msgstr "by the admin"
 #: .\bookings\templates\bookings\_money_table.html:8
 #: .\bookings\templates\bookings\staff\_money_rows.html:9
 #: .\bookings\templates\bookings\staff\booking_detail.html:72
-#: .\bookings\templates\bookings\staff\takings.html:23
 msgid "Importo"
 msgstr "Amount"
 
@@ -742,7 +735,7 @@ msgid "Torna al calendario"
 msgstr "Back to the calendar"
 
 #: .\bookings\templates\bookings\my_bookings.html:4
-#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:39
+#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:38
 msgid "Le mie prenotazioni"
 msgstr "My bookings"
 
@@ -869,51 +862,6 @@ msgstr "No refunds to give back."
 msgid "Totale rimborsi: € %(total)s"
 msgstr "Total refunds: € %(total)s"
 
-#: .\bookings\templates\bookings\staff\takings.html:5
-#, python-format
-msgid "Incassi del %(day)s"
-msgstr "Takings of %(day)s"
-
-#: .\bookings\templates\bookings\staff\takings.html:12
-msgid "Mostra"
-msgstr "Show"
-
-#: .\bookings\templates\bookings\staff\takings.html:15
-msgid ""
-"Contanti registrati in questo giorno: pagamenti e saldi entrano, i rimborsi "
-"escono. Gli addebiti non sono contanti e non compaiono."
-msgstr ""
-"Cash recorded on this day: payments and settlements come in, refunds go out. "
-"Charges are not cash and are not listed."
-
-#: .\bookings\templates\bookings\staff\takings.html:20
-msgid "Tipo"
-msgstr "Type"
-
-#: .\bookings\templates\bookings\staff\takings.html:36
-msgid "Nessun movimento in questo giorno."
-msgstr "No movements on this day."
-
-#: .\bookings\templates\bookings\staff\takings.html:41
-#, python-format
-msgid "Pagamenti: € %(amount)s"
-msgstr "Payments: € %(amount)s"
-
-#: .\bookings\templates\bookings\staff\takings.html:42
-#, python-format
-msgid "Saldi: € %(amount)s"
-msgstr "Settlements: € %(amount)s"
-
-#: .\bookings\templates\bookings\staff\takings.html:43
-#, python-format
-msgid "Rimborsi: € %(amount)s"
-msgstr "Refunds: € %(amount)s"
-
-#: .\bookings\templates\bookings\staff\takings.html:45
-#, python-format
-msgid "Totale in contanti: € %(amount)s"
-msgstr "Cash total: € %(amount)s"
-
 #: .\bookings\templates\bookings\staff\to_close.html:5 .\templates\base.html:34
 msgid "Da chiudere"
 msgstr "To close"
@@ -929,31 +877,31 @@ msgstr ""
 msgid "Nessuna prenotazione da chiudere."
 msgstr "No bookings to close."
 
-#: .\bookings\views.py:104
+#: .\bookings\views.py:103
 msgid "Prenotazione confermata."
 msgstr "Booking confirmed."
 
-#: .\bookings\views.py:148 .\bookings\views.py:198
+#: .\bookings\views.py:147 .\bookings\views.py:197
 msgid "Prenotazione cancellata."
 msgstr "Booking cancelled."
 
-#: .\bookings\views.py:151
+#: .\bookings\views.py:150
 msgid "Questa prenotazione non si può cancellare dal sito."
 msgstr "This booking cannot be cancelled on the website."
 
-#: .\bookings\views.py:202
+#: .\bookings\views.py:201
 msgid "Esito registrato."
 msgstr "Outcome recorded."
 
-#: .\bookings\views.py:206
+#: .\bookings\views.py:205
 msgid "Esito corretto."
 msgstr "Outcome corrected."
 
-#: .\bookings\views.py:210 .\bookings\views.py:257
+#: .\bookings\views.py:209 .\bookings\views.py:256
 msgid "Saldo registrato."
 msgstr "Settlement recorded."
 
-#: .\bookings\views.py:214 .\bookings\views.py:258
+#: .\bookings\views.py:213 .\bookings\views.py:257
 msgid "Rimborso registrato."
 msgstr "Refund recorded."
 
@@ -1253,11 +1201,7 @@ msgstr "Court booking"
 msgid "Esci"
 msgstr "Log out"
 
-#: .\templates\base.html:36
-msgid "Incassi"
-msgstr "Takings"
-
-#: .\templates\base.html:55 .\templates\privacy.html:4
+#: .\templates\base.html:54 .\templates\privacy.html:4
 #: .\templates\privacy.html:9
 msgid "Informativa privacy"
 msgstr "Privacy notice"

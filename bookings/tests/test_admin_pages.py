@@ -1,6 +1,4 @@
-"""Pages of the admin panel: to close, debts and refunds, daily takings."""
-
-import datetime
+"""Pages of the admin panel: to close, debts and refunds."""
 
 from django.test import TestCase
 from django.urls import reverse
@@ -14,7 +12,7 @@ from common.clock import fixed_now
 
 NOW = rome(2026, 10, 20, 10, 0)
 
-ADMIN_PAGES = ["staff_to_close", "staff_money", "staff_takings"]
+ADMIN_PAGES = ["staff_to_close", "staff_money"]
 
 
 class AdminPageTestCase(TestCase):
@@ -158,75 +156,8 @@ class MoneyPageTests(AdminPageTestCase):
         self.assertContains(response, "Record refund")
         self.assertContains(response, "Total debts: € 18.00")
 
-
-class TakingsPageTests(AdminPageTestCase):
-    """Funzioni admin, punto 11: daily takings (RF-56)."""
-
-    def setUp(self):
-        super().setUp()
-        paid = insert_booking(self.mario, "football", rome(2026, 10, 21, 18, 0))
-        self.outcome(paid, Booking.Status.PAID)
-        refunded = insert_booking(self.lucia, "bocce", rome(2026, 10, 25, 18, 0))
-        self.outcome(refunded, Booking.Status.PAID)
-        with fixed_now(NOW):
-            cancel_booking(self.admin, refunded)
-        self.post(reverse("staff_money"), self.admin, {"action": "refund", "booking": refunded.pk})
-
-    def test_admin11_takings_page_today(self):
-        url = reverse("staff_takings")
-        response = self.get(url, self.admin)
-        self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
-        self.assertContains(response, "Mario Rossi")
-        self.assertContains(response, "Pagamenti: € 70,00")
-        self.assertContains(response, "Saldi: € 0,00")
-        self.assertContains(response, "Rimborsi: € 10,00")
-        self.assertContains(response, "Totale in contanti: € 60,00")
-        self.assertContains(response, "− € 10,00")
-        self.assertContains(response, f'href="{url}?date=2026-10-19"')
-        self.assertContains(response, f'href="{url}?date=2026-10-21"')
-
-    def test_rf56_takings_day_navigation_in_one_row(self):
-        """Observation of plan 7, section 11: day links and date field in one row, as in the calendar."""
-        url = reverse("staff_takings")
-        response = self.get(url, self.admin)
-        html = response.content.decode()
-        nav = html[html.index('<nav class="day-nav">'):html.index("</nav>", html.index('<nav class="day-nav">'))]
-        self.assertIn(f'href="{url}?date=2026-10-19"', nav)
-        self.assertIn(f'href="{url}?date=2026-10-21"', nav)
-        self.assertIn('<input type="date" id="takings-date" name="date" value="2026-10-20">', nav)
-
-    def test_admin11_takings_page_other_day_and_bad_date(self):
-        url = reverse("staff_takings")
-        response = self.get(f"{url}?date=2026-10-19", self.admin)
-        self.assertContains(response, "<h1>Incassi del 19/10/2026</h1>", html=True)
-        self.assertContains(response, "Nessun movimento in questo giorno.")
-        self.assertContains(response, "Totale in contanti: € 0,00")
-        response = self.get(f"{url}?date=not-a-date", self.admin)
-        self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
-
-    def test_admin11_takings_page_first_and_last_date_fall_back_to_today(self):
-        """Without a day before or after them, these dates are treated as invalid, not as a server error."""
-        url = reverse("staff_takings")
-        for date in ("0001-01-01", "9999-12-31"):
-            with self.subTest(date=date):
-                response = self.get(f"{url}?date={date}", self.admin)
-                self.assertContains(response, "<h1>Incassi del 20/10/2026</h1>", html=True)
-        # The days next to them still work.
-        for date in ("0001-01-02", "9999-12-30"):
-            with self.subTest(date=date):
-                response = self.get(f"{url}?date={date}", self.admin)
-                self.assertEqual(response.context["day"], datetime.date.fromisoformat(date))
-
     def test_admin_panel_menu_links(self):
         response = self.get(reverse("notifications"), self.admin)
         self.assertContains(response, f'<a href="{reverse("staff_money")}">Debiti e rimborsi</a>', html=True)
-        self.assertContains(response, f'<a href="{reverse("staff_takings")}">Incassi</a>', html=True)
         response = self.get(reverse("notifications"), self.mario)
         self.assertNotContains(response, reverse("staff_money"))
-        self.assertNotContains(response, reverse("staff_takings"))
-
-    def test_rnf02_takings_page_in_english(self):
-        self.use_english(self.admin)
-        response = self.get(reverse("staff_takings"), self.admin)
-        self.assertContains(response, "<h1>Takings of 20/10/2026</h1>", html=True)
-        self.assertContains(response, "Cash total: € 60.00")
