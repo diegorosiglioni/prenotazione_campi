@@ -96,15 +96,16 @@ class SimultaneousBookingTests(ConcurrencyTestCase):
         if not isinstance(results[0], Booking):
             self.assertEqual(results[0].code, "court_blocked")
 
-    def test_rnf04_same_member_two_courts_same_time(self):
+    def test_req_book_06_same_member_two_courts_together(self):
         mario = make_member(card_code="MARIO")
         start = rome(2026, 10, 21, 18, 0)
         results = run_together(
             self.booking_task(mario, "tennis_1", start),
             self.booking_task(mario, "tennis_2", start),
         )
-        self.assertEqual(sum(isinstance(r, Booking) for r in results), 1)
-        self.assert_only_domain_errors(results, "member_overlap")
+        for result in results:
+            self.assertIsInstance(result, Booking)
+        self.assertEqual(Booking.objects.filter(member=mario).count(), 2)
 
 
 class SimultaneousCancellationTests(ConcurrencyTestCase):

@@ -50,9 +50,10 @@ class BookingConstraintTests(TestCase):
         insert_booking(self.lucia, "tennis_2", START)
         self.assertEqual(Booking.objects.count(), 2)
 
-    def test_rf44_same_member_other_court_rejected_in_db(self):
+    def test_req_book_06_same_member_both_tennis_courts_in_db(self):
         insert_booking(self.mario, "tennis_1", START)
-        self.assert_rejected(self.mario, "football", START - datetime.timedelta(minutes=45))
+        insert_booking(self.mario, "tennis_2", START)
+        self.assertEqual(Booking.objects.filter(member=self.mario).count(), 2)
 
     def test_end_after_start_in_db(self):
         with self.assertRaises(IntegrityError), transaction.atomic():

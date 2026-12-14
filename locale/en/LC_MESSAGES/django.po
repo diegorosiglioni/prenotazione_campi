@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 18:06+0100\n"
+"POT-Creation-Date: 2026-12-14 19:45+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -559,55 +559,55 @@ msgstr "status"
 msgid "motivo"
 msgstr "reason"
 
-#: .\bookings\models.py:142
+#: .\bookings\models.py:134
 msgid "no-show"
 msgstr "no-show"
 
-#: .\bookings\models.py:143
+#: .\bookings\models.py:135
 msgid "non pagata"
 msgstr "unpaid"
 
-#: .\bookings\models.py:144
+#: .\bookings\models.py:136
 msgid "cancellazione nelle ultime 2 ore"
 msgstr "cancellation in the last 2 hours"
 
-#: .\bookings\models.py:147
+#: .\bookings\models.py:139
 msgid "saldo del debito"
 msgstr "debt settled"
 
-#: .\bookings\models.py:148
+#: .\bookings\models.py:140
 msgid "rimosso dall'admin"
 msgstr "removed by the admin"
 
-#: .\bookings\models.py:149
+#: .\bookings\models.py:141
 msgid "correzione dell'esito"
 msgstr "outcome corrected"
 
-#: .\bookings\models.py:150
+#: .\bookings\models.py:142
 msgid "sblocco dell'account"
 msgstr "account unblocked"
 
-#: .\bookings\models.py:154 .\bookings\models.py:189
+#: .\bookings\models.py:146 .\bookings\models.py:181
 msgid "tipo"
 msgstr "type"
 
-#: .\bookings\models.py:182
+#: .\bookings\models.py:174
 msgid "pagamento"
 msgstr "payment"
 
-#: .\bookings\models.py:183
+#: .\bookings\models.py:175
 msgid "addebito"
 msgstr "charge"
 
-#: .\bookings\models.py:184
+#: .\bookings\models.py:176
 msgid "saldo"
 msgstr "settlement"
 
-#: .\bookings\models.py:185
+#: .\bookings\models.py:177
 msgid "rimborso"
 msgstr "refund"
 
-#: .\bookings\models.py:190
+#: .\bookings\models.py:182
 msgid "importo"
 msgstr "amount"
 
@@ -1020,41 +1020,34 @@ msgid "Il campo è già occupato in questo orario."
 msgstr "The court is already taken at this time."
 
 #: .\common\errors.py:10
-msgid ""
-"Il tesserato ha già una prenotazione in questo orario, anche su un altro "
-"campo."
-msgstr ""
-"The member already has a booking at this time, possibly on another court."
-
-#: .\common\errors.py:11
 msgid "Il campo non è disponibile in questo orario."
 msgstr "The court is not available at this time."
 
-#: .\common\errors.py:12
+#: .\common\errors.py:11
 msgid "Hai già 3 prenotazioni attive: è il massimo consentito."
 msgstr "You already have 3 active bookings: that is the maximum allowed."
 
-#: .\common\errors.py:13
+#: .\common\errors.py:12
 msgid "La tessera è scaduta: dopo il rinnovo potrai prenotare."
 msgstr "Your card has expired: you can book again after renewing it."
 
-#: .\common\errors.py:14
+#: .\common\errors.py:13
 msgid "La tessera scade prima della data di questo slot."
 msgstr "The card expires before the date of this slot."
 
-#: .\common\errors.py:15
+#: .\common\errors.py:14
 msgid "L'account è bloccato: rivolgiti all'admin."
 msgstr "The account is blocked: please contact the admin."
 
-#: .\common\errors.py:16
+#: .\common\errors.py:15
 msgid "L'account è disattivato."
 msgstr "The account is deactivated."
 
-#: .\common\errors.py:17
+#: .\common\errors.py:16
 msgid "La prenotazione deve essere intestata a un tesserato."
 msgstr "The booking must be in the name of a member."
 
-#: .\common\errors.py:19
+#: .\common\errors.py:18
 msgid ""
 "Mancano meno di 2 ore all'inizio: non puoi più cancellare dal sito. Contatta "
 "l'admin."
@@ -1062,16 +1055,16 @@ msgstr ""
 "Less than 2 hours to the start: you can no longer cancel on the website. "
 "Contact the admin."
 
-#: .\common\errors.py:21
+#: .\common\errors.py:20
 msgid ""
 "Questa operazione non è possibile nello stato attuale della prenotazione."
 msgstr "This operation is not possible in the current status of the booking."
 
-#: .\common\errors.py:22
+#: .\common\errors.py:21
 msgid "No-show e Non pagata si possono segnare solo dopo l'inizio dello slot."
 msgstr "No-show and Unpaid can be set only after the slot has started."
 
-#: .\common\errors.py:24
+#: .\common\errors.py:23
 msgid ""
 "Il debito di questa prenotazione è già stato saldato: l'esito si può "
 "correggere solo tra No-show e Non pagata."
@@ -1079,11 +1072,11 @@ msgstr ""
 "The debt of this booking has already been settled: the outcome can only be "
 "corrected between No-show and Unpaid."
 
-#: .\common\errors.py:26
+#: .\common\errors.py:25
 msgid "Questa prenotazione non ha un debito da saldare."
 msgstr "This booking has no debt to settle."
 
-#: .\common\errors.py:27
+#: .\common\errors.py:26
 msgid "Questa prenotazione non ha un rimborso da restituire."
 msgstr "This booking has no refund to give back."
 
@@ -1545,9 +1538,9 @@ msgid ""
 "prenotazione con un debito ancora aperto, uno strike attivo o un rimborso da "
 "restituire resta finché la questione non è chiusa."
 msgstr ""
-"Bookings, with their payments and strikes: %(months)s months. A booking "
-"with a debt still open, an active strike or a refund to give back stays "
-"until the matter is closed."
+"Bookings, with their payments and strikes: %(months)s months. A booking with "
+"a debt still open, an active strike or a refund to give back stays until the "
+"matter is closed."
 
 #: .\templates\privacy.html:80
 #, python-format

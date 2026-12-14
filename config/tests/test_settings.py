@@ -19,7 +19,7 @@ class SettingsTests(SimpleTestCase):
 
 class DatabaseTests(TestCase):
     def test_rnf04_tests_run_on_postgresql(self):
-        # Exclusion constraints (RF-07, RF-44) exist only on PostgreSQL.
+        # Exclusion constraints (RF-07) exist only on PostgreSQL.
         self.assertEqual(connection.vendor, "postgresql")
         with connection.cursor() as cursor:
             cursor.execute("SHOW server_version")

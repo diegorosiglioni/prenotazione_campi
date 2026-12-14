@@ -7,7 +7,7 @@ from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
 from bookings.models import Booking
-from bookings.services.booking import create_booking
+from bookings.services.booking import count_active_bookings, create_booking
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from common.errors import DomainError
@@ -209,8 +209,10 @@ class AvailabilityTests(CreateBookingTestCase):
             with self.subTest(actor=actor.card_code), self.assert_refused("slot_taken"):
                 self.book(actor, self.mario, "tennis_1", rome(2026, 10, 21, 18, 30))
 
-    def test_rf44_service_reports_member_overlap(self):
-        self.book(self.mario, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
-        for actor in (self.mario, self.admin):
-            with self.subTest(actor=actor.card_code), self.assert_refused("member_overlap"):
-                self.book(actor, self.mario, "football", rome(2026, 10, 21, 17, 30))
+    def test_req_book_06_member_books_both_tennis_courts_same_time(self):
+        start = rome(2026, 10, 21, 18, 0)
+        self.book(self.mario, self.mario, "tennis_1", start)
+        self.book(self.mario, self.mario, "tennis_2", start)
+        # Each court is its own booking and counts towards the limit of 3.
+        with fixed_now(NOW):
+            self.assertEqual(count_active_bookings(self.mario), 2)

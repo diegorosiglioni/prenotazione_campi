@@ -30,7 +30,7 @@ class BookingStatus(models.TextChoices):
     UNPAID = "unpaid", _("Non pagata")
 
 
-# States that keep the court and the member busy (RF-07, RF-44).
+# States that keep the court busy (RF-07).
 OCCUPYING_STATUSES = [
     BookingStatus.BOOKED,
     BookingStatus.PAID,
@@ -99,14 +99,6 @@ class Booking(models.Model):
                 expressions=[
                     (TsTzRange("start", "end", RangeBoundary()), RangeOperators.OVERLAPS),
                     ("court", RangeOperators.EQUAL),
-                ],
-                condition=Q(status__in=OCCUPYING_STATUSES),
-            ),
-            ExclusionConstraint(
-                name="booking_no_member_overlap",
-                expressions=[
-                    (TsTzRange("start", "end", RangeBoundary()), RangeOperators.OVERLAPS),
-                    ("member", RangeOperators.EQUAL),
                 ],
                 condition=Q(status__in=OCCUPYING_STATUSES),
             ),

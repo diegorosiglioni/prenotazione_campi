@@ -21,9 +21,9 @@ WINDOW_DAYS = 14
 MAX_ACTIVE_BOOKINGS = 3
 
 # Exclusion constraints of Booking and the error each one means.
+# One member may book several courts at the same time (REQ-BOOK-06).
 CONSTRAINT_ERRORS = {
     "booking_no_court_overlap": "slot_taken",
-    "booking_no_member_overlap": "member_overlap",
 }
 
 
