@@ -167,7 +167,7 @@ class CalendarTests(PageTestCase):
         self.assertContains(response, escaped(book_url("tennis_1", NOW.date(), "10:15")))
 
     def test_rf11_past_hours_of_today_in_one_row(self):
-        # F1: at 10:00 the member sees the rows from 08:00 to 10:00 as one line.
+        # F1: at 10:00 the member sees the finished quarters, 08:00 to 10:00, as one line.
         response = self.get(calendar_url(NOW.date()), self.mario)
         self.assertContains(
             response,
@@ -175,19 +175,37 @@ class CalendarTests(PageTestCase):
             '<td class="cell-past" colspan="5">08:00–10:00 · ore passate</td></tr>',
             html=True,
         )
-        for time in ("08:15", "09:45", "10:00"):
+        for time in ("08:15", "09:45"):
             with self.subTest(time=time):
                 self.assertNotContains(response, f'<th scope="row" class="calendar-time">{time}</th>', html=True)
+        # Final review D5: the quarter under way is not folded; its cells are "Passato" (it cannot be booked).
+        self.assertContains(response, '<th scope="row" class="calendar-time">10:00</th>', html=True)
+        self.assertContains(response, '<td class="cell-past"><span class="cell-label">Passato</span></td>', count=5, html=True)
         self.assertContains(response, '<th scope="row" class="calendar-time">10:15</th>', html=True)
         # Other days are shown whole.
         self.assertNotContains(self.get(calendar_url(DAY), self.mario), "calendar-folded")
 
+    def test_rf11_booking_ending_in_this_quarter_stays_visible(self):
+        # Final review D5: at 10:05 a booking until 10:15 is still under way, also for its owner.
+        insert_booking(self.mario, "tennis_1", rome(2026, 10, 20, 9, 15))
+        self.client.force_login(self.mario)
+        with fixed_now(rome(2026, 10, 20, 10, 5)):
+            response = self.client.get(calendar_url(NOW.date()))
+        self.assertContains(
+            response,
+            '<td class="cell-booked cell-own"><span class="cell-label">La tua prenotazione</span>'
+            ' <span class="cell-time">09:15–10:15</span></td>',
+            html=True,
+        )
+        self.assertContains(response, '<td class="cell-past" colspan="5">08:00–10:00 · ore passate</td>', html=True)
+
     def test_rf11_booking_under_way_shows_after_the_folded_row(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 20, 9, 30))
         response = self.get(calendar_url(NOW.date()), self.mario)
+        # From the 10:00 row, the quarter under way (final review D5): two rows.
         self.assertContains(
             response,
-            '<td class="cell-booked"><span class="cell-label">Occupato</span>'
+            '<td class="cell-booked" rowspan="2"><span class="cell-label">Occupato</span>'
             ' <span class="cell-time">09:30–10:30</span></td>',
             html=True,
         )
@@ -358,11 +376,10 @@ class CalendarTests(PageTestCase):
     def test_rf11_member_calendar_legend(self):
         response = self.get(calendar_url(DAY), self.mario)
         self.assertContains(response, 'class="calendar-legend"')
-        for label in ("Libero", "Occupato", "La tua prenotazione", "Bloccato", "Non prenotabile"):
+        # Final review D5: "Passato" is back, for the cells of the quarter under way.
+        for label in ("Libero", "Occupato", "La tua prenotazione", "Bloccato", "Non prenotabile", "Passato"):
             with self.subTest(label=label):
                 self.assertContains(response, f"</span>{label}</li>")
-        # The member never sees past cells: they are folded into one row with its own text.
-        self.assertNotContains(response, "</span>Passato</li>")
 
     def test_rf11_admin_calendar_legend_without_own_bookings(self):
         response = self.get(calendar_url(DAY), self.admin)

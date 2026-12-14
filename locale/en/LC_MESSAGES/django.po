@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 16:47+0100\n"
+"POT-Creation-Date: 2026-12-14 23:15+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -311,8 +311,8 @@ msgstr "Deactivated"
 
 #: .\accounts\templates\accounts\staff\user_detail.html:13
 #: .\accounts\templates\accounts\staff\user_list.html:32
-#: .\bookings\templates\bookings\_calendar.html:37
-#: .\bookings\templates\bookings\_calendar.html:75
+#: .\bookings\templates\bookings\_calendar.html:38
+#: .\bookings\templates\bookings\_calendar.html:76
 #: .\bookings\templates\bookings\staff\booking_detail.html:23
 msgid "Bloccato"
 msgstr "Blocked"
@@ -357,8 +357,8 @@ msgstr "Booking"
 #: .\accounts\templates\accounts\staff\user_detail.html:41
 #: .\bookings\templates\bookings\_booking_table.html:7
 #: .\bookings\templates\bookings\_money_table.html:6
-#: .\bookings\templates\bookings\cancel.html:13
-#: .\bookings\templates\bookings\confirm.html:14
+#: .\bookings\templates\bookings\cancel.html:14
+#: .\bookings\templates\bookings\confirm.html:15
 #: .\bookings\templates\bookings\staff\_money_rows.html:7
 #: .\bookings\templates\bookings\staff\booking_detail.html:25
 #: .\bookings\templates\bookings\staff\to_close.html:13
@@ -371,7 +371,7 @@ msgstr "Date"
 #: .\accounts\templates\accounts\staff\user_list.html:15
 #: .\bookings\templates\bookings\_booking_table.html:10
 #: .\bookings\templates\bookings\_money_table.html:7
-#: .\bookings\templates\bookings\cancel.html:16
+#: .\bookings\templates\bookings\cancel.html:17
 #: .\bookings\templates\bookings\staff\_money_rows.html:8
 #: .\bookings\templates\bookings\staff\booking_detail.html:28
 msgid "Stato"
@@ -634,8 +634,8 @@ msgstr "amount"
 
 #: .\bookings\templates\bookings\_booking_table.html:6
 #: .\bookings\templates\bookings\_money_table.html:5
-#: .\bookings\templates\bookings\cancel.html:12
-#: .\bookings\templates\bookings\confirm.html:13
+#: .\bookings\templates\bookings\cancel.html:13
+#: .\bookings\templates\bookings\confirm.html:14
 #: .\bookings\templates\bookings\staff\_money_rows.html:6
 #: .\bookings\templates\bookings\staff\booking_detail.html:24
 #: .\bookings\templates\bookings\staff\to_close.html:12 .\courts\forms.py:28
@@ -644,37 +644,37 @@ msgid "Campo"
 msgstr "Court"
 
 #: .\bookings\templates\bookings\_booking_table.html:8
-#: .\bookings\templates\bookings\cancel.html:14
+#: .\bookings\templates\bookings\cancel.html:15
 #: .\bookings\templates\bookings\staff\booking_detail.html:26
 #: .\bookings\templates\bookings\staff\to_close.html:14
 msgid "Orario"
 msgstr "Time"
 
 #: .\bookings\templates\bookings\_booking_table.html:9
-#: .\bookings\templates\bookings\cancel.html:15
-#: .\bookings\templates\bookings\confirm.html:17
+#: .\bookings\templates\bookings\cancel.html:16
+#: .\bookings\templates\bookings\confirm.html:18
 #: .\bookings\templates\bookings\staff\booking_detail.html:27
 #: .\bookings\templates\bookings\staff\to_close.html:15
 msgid "Prezzo"
 msgstr "Price"
 
 #: .\bookings\templates\bookings\_booking_table.html:30
-#: .\bookings\templates\bookings\_booking_table.html:32
+#: .\bookings\templates\bookings\_booking_table.html:33
 msgid "Cancella"
 msgstr "Cancel"
 
-#: .\bookings\templates\bookings\_booking_table.html:33
+#: .\bookings\templates\bookings\_booking_table.html:34
 msgid "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin."
 msgstr "Less than 2 hours to the start: to cancel, contact the admin."
 
-#: .\bookings\templates\bookings\_booking_table.html:37
+#: .\bookings\templates\bookings\_booking_table.html:38
 #: .\bookings\templates\bookings\_money_table.html:19
 #: .\bookings\templates\bookings\staff\_money_rows.html:28
 #: .\bookings\templates\bookings\staff\to_close.html:27
 msgid "Dettaglio"
 msgstr "Details"
 
-#: .\bookings\templates\bookings\_booking_table.html:41
+#: .\bookings\templates\bookings\_booking_table.html:42
 msgid "Nessuna prenotazione."
 msgstr "No bookings."
 
@@ -733,56 +733,56 @@ msgstr "You can book until %(day)s: showing that day."
 msgid "Il giorno scelto è già passato: ti mostro oggi."
 msgstr "The chosen day has already passed: showing today."
 
-#: .\bookings\templates\bookings\_calendar.html:31
+#: .\bookings\templates\bookings\_calendar.html:32
 #, python-format
 msgid "Prenotabile fino a %(day)s"
 msgstr "Bookable until %(day)s"
 
-#: .\bookings\templates\bookings\_calendar.html:33
+#: .\bookings\templates\bookings\_calendar.html:34
 msgid "Legenda"
 msgstr "Key"
 
-#: .\bookings\templates\bookings\_calendar.html:34
+#: .\bookings\templates\bookings\_calendar.html:35
 msgid "Libero"
 msgstr "Free"
 
-#: .\bookings\templates\bookings\_calendar.html:35
-#: .\bookings\templates\bookings\_calendar.html:72
+#: .\bookings\templates\bookings\_calendar.html:36
+#: .\bookings\templates\bookings\_calendar.html:73
 msgid "Occupato"
 msgstr "Taken"
 
-#: .\bookings\templates\bookings\_calendar.html:36
-#: .\bookings\templates\bookings\_calendar.html:71
+#: .\bookings\templates\bookings\_calendar.html:37
+#: .\bookings\templates\bookings\_calendar.html:72
 msgid "La tua prenotazione"
 msgstr "Your booking"
 
-#: .\bookings\templates\bookings\_calendar.html:38
-#: .\bookings\templates\bookings\_calendar.html:79
+#: .\bookings\templates\bookings\_calendar.html:39
+#: .\bookings\templates\bookings\_calendar.html:80
 msgid "Non prenotabile"
 msgstr "Not bookable"
 
-#: .\bookings\templates\bookings\_calendar.html:39
-#: .\bookings\templates\bookings\_calendar.html:77
+#: .\bookings\templates\bookings\_calendar.html:40
+#: .\bookings\templates\bookings\_calendar.html:78
 msgid "Passato"
 msgstr "Past"
 
-#: .\bookings\templates\bookings\_calendar.html:44
+#: .\bookings\templates\bookings\_calendar.html:45
 #, python-format
 msgid "Campi e orari di %(day)s"
 msgstr "Courts and times of %(day)s"
 
-#: .\bookings\templates\bookings\_calendar.html:48
+#: .\bookings\templates\bookings\_calendar.html:49
 #: .\bookings\templates\bookings\staff\takings.html:23
 #: .\courts\templates\courts\widgets\datetime_pair.html:5
 msgid "Ora"
 msgstr "Time"
 
-#: .\bookings\templates\bookings\_calendar.html:58
+#: .\bookings\templates\bookings\_calendar.html:59
 #, python-format
 msgid "%(start)s–%(end)s · ore passate"
 msgstr "%(start)s–%(end)s · past hours"
 
-#: .\bookings\templates\bookings\_calendar.html:66
+#: .\bookings\templates\bookings\_calendar.html:67
 msgid "Prenota"
 msgstr "Book"
 
@@ -814,18 +814,18 @@ msgstr "Amount"
 msgid "Cancella prenotazione"
 msgstr "Cancel booking"
 
-#: .\bookings\templates\bookings\cancel.html:22
+#: .\bookings\templates\bookings\cancel.html:23
 msgid ""
 "La cancellazione è gratuita e non si può annullare: lo slot torna libero per "
 "gli altri."
 msgstr ""
 "Cancelling is free and cannot be undone: the slot becomes free for others."
 
-#: .\bookings\templates\bookings\cancel.html:23
+#: .\bookings\templates\bookings\cancel.html:24
 msgid "Conferma cancellazione"
 msgstr "Confirm cancellation"
 
-#: .\bookings\templates\bookings\cancel.html:26
+#: .\bookings\templates\bookings\cancel.html:27
 msgid "Torna alle mie prenotazioni"
 msgstr "Back to my bookings"
 
@@ -834,25 +834,25 @@ msgstr "Back to my bookings"
 msgid "Conferma prenotazione"
 msgstr "Confirm booking"
 
-#: .\bookings\templates\bookings\confirm.html:15 .\courts\forms.py:30
+#: .\bookings\templates\bookings\confirm.html:16 .\courts\forms.py:30
 #: .\courts\templates\courts\staff\courts.html:38
 msgid "Inizio"
 msgstr "Start"
 
-#: .\bookings\templates\bookings\confirm.html:16 .\courts\forms.py:33
+#: .\bookings\templates\bookings\confirm.html:17 .\courts\forms.py:33
 #: .\courts\templates\courts\staff\courts.html:38
 msgid "Fine"
 msgstr "End"
 
-#: .\bookings\templates\bookings\confirm.html:17
+#: .\bookings\templates\bookings\confirm.html:18
 msgid "da pagare in contanti in sede"
 msgstr "to be paid in cash on site"
 
-#: .\bookings\templates\bookings\confirm.html:23
+#: .\bookings\templates\bookings\confirm.html:25
 msgid "Conferma"
 msgstr "Confirm"
 
-#: .\bookings\templates\bookings\confirm.html:25
+#: .\bookings\templates\bookings\confirm.html:27
 #: .\bookings\templates\bookings\staff\booking_detail.html:140
 msgid "Torna al calendario"
 msgstr "Back to the calendar"
@@ -862,11 +862,11 @@ msgstr "Back to the calendar"
 msgid "Le mie prenotazioni"
 msgstr "My bookings"
 
-#: .\bookings\templates\bookings\my_bookings.html:9
+#: .\bookings\templates\bookings\my_bookings.html:10
 msgid "Prossime"
 msgstr "Upcoming"
 
-#: .\bookings\templates\bookings\my_bookings.html:12
+#: .\bookings\templates\bookings\my_bookings.html:13
 msgid "Passate"
 msgstr "Past"
 
