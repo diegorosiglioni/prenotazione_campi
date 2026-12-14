@@ -1,6 +1,8 @@
 # Passaggio di consegne
 
-12/12/2026 · da aggiornare alla fine di ogni sessione
+14/12/2026 · da aggiornare alla fine di ogni sessione
+
+**Novità del 14/12/2026.** I requisiti sono cambiati: `ASD-Richieste.md` (radice del progetto) è la versione definitiva e `requisiti-prenotazione-campi.md` è stato riscritto da lì (lavoro 11, `piani/11-allineamento-requisiti.md`). Il codice si riscriverà con FastAPI, Angular e Alembic (decisione D1): il codice Django descritto in questo file resta solo come riferimento e segue i requisiti vecchi.
 
 Punto di partenza per chi riprende il lavoro (una persona o una nuova sessione di Claude Code). Le regole di lavoro sono in `CLAUDE.md`; requisiti, specifiche e decisioni sono in `docs/`.
 
@@ -14,7 +16,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
    docker compose up -d db
    docker compose ps                    # "db" deve essere "healthy"
    ```
-3. Mettersi su `develop` aggiornato (dopo il merge della PR dell'abbellimento) e creare da lì il branch del lavoro successivo:
+3. Mettersi su `develop` aggiornato e creare da lì il branch del lavoro successivo (per il lavoro in corso basta `git switch feature/requisiti-asd`):
    ```powershell
    git switch develop
    git pull
@@ -48,7 +50,9 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 7. Pannello admin e deploy | Unito in `develop` (PR #15), CI verde, provato sul PC e nel browser | `piani/07-pannello-admin.md` |
 | Rifiniture (lavoro notturno dell'11/12/2026) | Unito in `develop` (PR #16), CI verde | `../PROGRESS.md` |
 | 8. Abbellimento del sito | Unito in `develop` (PR #17), CI verde, provato nel browser | `piani/08-abbellimento.md` |
-| 9. Privacy (RNF-06) | **Fatto** su `feature/privacy`, provato nel browser; PR verso `develop` aperta | `piani/09-privacy.md` |
+| 9. Privacy (RNF-06) | Unito in `develop` (PR #18), provato nel browser | `piani/09-privacy.md` |
+| 10. Aspetto con Impeccable | **Chiuso senza unirlo** (D5 del lavoro 11): ultimo commit `b850d56` su `feature/aspetto` (passi 0–5 e prime correzioni del passo 6, 440 test superati il 14/12/2026). I nuovi requisiti fissano un altro aspetto (REQ-UI-16) | `piani/10-aspetto*.md` su `feature/aspetto` |
+| 11. Allineamento dei requisiti | **In corso** su `feature/requisiti-asd` (da `develop` del 14/12/2026): confronto, decisioni D1–D28 (tutte come consigliato), requisiti riscritti, decisioni registrate, nei commit del 14/12/2026; push e PR solo su richiesta | `piani/11-allineamento-requisiti.md` |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -72,14 +76,15 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Chiudere la privacy.** `feature/privacy` è pushato con la PR verso `develop` aperta (12/12/2026): controllare che la CI sia verde. Il merge lo fa l'utente. Per provare sul PC lo stack di produzione bisogna prima aggiungere `PRIVACY_OWNER` e `PRIVACY_CONTACT` a `.env.prod`.
-2. **Barra in alto su due righe**: scelta presa da Claude da solo durante l'abbellimento, da rivedere con l'utente (`decisioni.md`, 2026-12-12).
-3. **Prove dell'utente sullo stack di produzione** (facoltative sul PC): aprire `https://localhost` accettando l'avviso del certificato. Le prove con Firefox, Edge e Safari non servono (decisione dell'utente, 12/12/2026). Comandi in `CLAUDE.md` e `docs/deploy.md`; serve il file `.env.prod` (già creato sul PC, escluso da Git).
-4. **Messa online** quando c'è un server (VPS) con un nome di dominio, seguendo `docs/deploy.md`, dopo la lista "Prima di aprire il sito al pubblico" (conservazione dei dati e informativa privacy, RNF-06).
+1. **Chiudere il lavoro 11** (`feature/requisiti-asd`): l'utente rilegge i documenti (`requisiti-prenotazione-campi.md`, `decisioni.md`, `CLAUDE.md`, questo file, `piani/11-allineamento-requisiti.md`, `ASD-Richieste.md`); push e PR verso `develop` solo su sua richiesta. La regola di `.gitignore` che esclude `.claude/` e `.impeccable/` è stata copiata anche su questo branch.
+2. **Piano della riscrittura** (lavoro 12): FastAPI, PostgreSQL 18 + Alembic, Angular, tutto in Docker con un solo comando, test su PostgreSQL vero, nessuna CI remota (D1, D21). Prima: struttura del nuovo progetto (cartella o repository, da decidere con l'utente), versioni delle librerie verificate sulla documentazione ufficiale, server di posta locale (D20), ordine dei pezzi. Poi un piano per pezzo, come per il codice Django. `specifiche-tecniche.md` va riscritto per il nuovo codice.
+3. **Dati da chiedere all'ASD** prima di aprire il sito ai soci: titolare (nome, indirizzo, email) per l'informativa, foto dei campi e logo (`decisioni.md`, "Ipotesi aperte").
 
-**Da leggere per ripartire:** per la PR della privacy, `piani/09-privacy.md`, sezioni 10 e 11. Per un lavoro nuovo, `CLAUDE.md`, questo file e il piano del pezzo che si tocca.
+**Da leggere per ripartire:** `CLAUDE.md`, questo file, `requisiti-prenotazione-campi.md`, `decisioni.md` (righe del 2026-12-14 e "Decisioni superate"), `piani/11-allineamento-requisiti.md` (sezione 2: stime per argomento).
 
 ## Cose da ricordare per i prossimi pezzi
+
+Valgono per il codice Django, ora solo come riferimento.
 
 - **Notifiche.** Si creano solo con `notifications.services.notify(user, kind, **params)` dentro la transazione del servizio; un tipo nuovo va aggiunto a `Notification.Kind` e a `notifications/texts.py`, con traduzione. Dopo un nuovo strike si passa lo strike a `block_if_second_strike(actor, member_id, new_strike)`.
 - **Scheduler.** `docker/scheduler.sh` lancia `send_card_reminders` e `purge_old_data` subito e poi ogni ora (nessuno dei due crea doppioni o toglie due volte).
