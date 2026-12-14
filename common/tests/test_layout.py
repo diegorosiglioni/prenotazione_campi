@@ -221,6 +221,15 @@ class OtherPagesTests(TestCase):
             with self.subTest(page=name):
                 self.assertContains(response, row, count=1, html=True)
 
+    def test_layout_htmx_only_on_the_calendar(self):
+        # Final review D16: HTMX serves only the calendar; the cells' SemiBold is loaded in advance.
+        calendar = self.get(self.member, "calendar")
+        self.assertContains(calendar, "htmx.min.js", count=1)
+        self.assertContains(calendar, "fonts/Barlow-SemiBold.woff2", count=1)
+        for name in ("my_bookings", "account", "privacy"):
+            with self.subTest(page=name):
+                self.assertNotContains(self.get(self.member, name), "htmx.min.js")
+
     def test_layout_summary_button_without_empty_box(self):
         # Finish review (passo 6): a lone "Conferma" sits under the ticket, not in an empty box;
         # the admin's summary has fields (member, offered) and keeps its box.
