@@ -11,7 +11,7 @@ from bookings.services.booking import count_active_bookings, create_booking
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from common.errors import DomainError
-from courts.models import Court, CourtBlock, CourtType
+from courts.models import CourtType
 
 # The example of RF-08: on 20 October one can book up to 3 November included.
 NOW = rome(2026, 10, 20, 10, 0)
@@ -190,19 +190,6 @@ class OfferedAndPriceTests(CreateBookingTestCase):
 
 
 class AvailabilityTests(CreateBookingTestCase):
-    def test_rf14_blocked_court_rejected(self):
-        CourtBlock.objects.create(court=court("tennis_1"), start=rome(2026, 10, 21, 18, 30), end=rome(2026, 10, 21, 20, 0))
-        for actor in (self.mario, self.admin):
-            with self.subTest(actor=actor.card_code), self.assert_refused("court_blocked"):
-                self.book(actor, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
-        # A block ending when the slot starts does not touch it.
-        self.book(self.mario, self.mario, "tennis_1", rome(2026, 10, 21, 20, 0))
-
-    def test_rf14_inactive_court_not_bookable(self):
-        Court.objects.filter(code="bocce").update(is_active=False)
-        with self.assert_refused("court_blocked"):
-            self.book(self.admin, self.mario, "bocce", rome(2026, 10, 21, 18, 0))
-
     def test_rf07_service_reports_slot_taken(self):
         self.book(self.lucia, self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
         for actor in (self.mario, self.admin):

@@ -7,7 +7,6 @@ MESSAGES = {
     "slot_in_past": _("Questo orario è già passato."),
     "out_of_window": _("Si può prenotare al massimo fino a 14 giorni da oggi."),
     "slot_taken": _("Il campo è già occupato in questo orario."),
-    "court_blocked": _("Il campo non è disponibile in questo orario."),
     "limit_reached": _("Hai già 3 prenotazioni attive: è il massimo consentito."),
     "card_expired": _("La tessera è scaduta: dopo il rinnovo potrai prenotare."),
     "card_expires_before_slot": _("La tessera scade prima della data di questo slot."),

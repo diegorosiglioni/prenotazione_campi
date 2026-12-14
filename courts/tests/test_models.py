@@ -1,12 +1,9 @@
-import datetime
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from courts.models import Court, CourtBlock, CourtType
-
-T0 = datetime.datetime(2026, 7, 10, 8, 0, tzinfo=datetime.timezone.utc)
+from courts.models import Court, CourtType
 
 
 class CourtDataTests(TestCase):
@@ -32,7 +29,6 @@ class CourtDataTests(TestCase):
                 "bocce": "bocce",
             },
         )
-        self.assertTrue(all(c.is_active for c in Court.objects.all()))
 
     def test_rf06_tennis_courts_have_distinct_names(self):
         names = {str(Court.objects.get(code="tennis_1")), str(Court.objects.get(code="tennis_2"))}
@@ -45,8 +41,3 @@ class CourtDataTests(TestCase):
     def test_rf03_slot_minutes_positive_in_db(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             CourtType.objects.filter(code="tennis").update(slot_minutes=0)
-
-    def test_rf14_block_end_after_start_in_db(self):
-        court = Court.objects.get(code="bocce")
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            CourtBlock.objects.create(court=court, start=T0, end=T0)

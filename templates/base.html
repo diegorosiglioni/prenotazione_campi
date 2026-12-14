@@ -35,7 +35,6 @@
         <a href="{% url 'staff_money' %}"{% if current == "staff_money" %} aria-current="page"{% endif %}>{% translate "Debiti e rimborsi" %}</a>
         <a href="{% url 'staff_takings' %}"{% if current == "staff_takings" %} aria-current="page"{% endif %}>{% translate "Incassi" %}</a>
         <a href="{% url 'staff_users' %}"{% if current == "staff_users" or current == "staff_user_create" or current == "staff_user_detail" %} aria-current="page"{% endif %}>{% translate "Utenti" %}</a>
-        <a href="{% url 'staff_courts' %}"{% if current == "staff_courts" %} aria-current="page"{% endif %}>{% translate "Prezzi e blocchi" %}</a>
         {% else %}
         <a href="{% url 'my_bookings' %}"{% if current == "my_bookings" %} aria-current="page"{% endif %}>{% translate "Le mie prenotazioni" %}</a>
         {% endif %}

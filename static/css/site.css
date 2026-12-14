@@ -342,22 +342,6 @@ legend {
   font-weight: 600;
 }
 
-/* Date and time side by side, each with its own label (RF-14). */
-.datetime-pair {
-  display: flex;
-  gap: 12px;
-}
-
-.datetime-pair > div {
-  flex: 1;
-}
-
-.datetime-pair label {
-  font-weight: 400;
-  color: var(--muted);
-  font-size: 0.9em;
-}
-
 /* ---- Messages and boxes --------------------------------------------------- */
 
 .messages {
@@ -538,11 +522,6 @@ table.calendar tr > :first-child {
 
 .cell-own {
   background: #c9ebcf;
-}
-
-.cell-blocked {
-  color: var(--muted);
-  background: repeating-linear-gradient(45deg, #eceff1, #eceff1 6px, #dde1e4 6px, #dde1e4 12px);
 }
 
 .cell-past {

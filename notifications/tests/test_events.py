@@ -16,7 +16,6 @@ from bookings.services.payments import register_settlement
 from bookings.services.sanctions import active_strikes, remove_strike, unblock_member
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
-from courts.services import block_court
 from notifications.models import Notification
 from notifications.texts import render
 
@@ -93,25 +92,6 @@ class BookingEventTests(EventTestCase):
         with fixed_now(NOW):
             cancel_booking(self.mario, booking)
         self.assertEqual(notices(self.mario), [])
-
-    def test_rf14_court_block_notifies_each_member(self):
-        paolo = make_member(card_code="PAOLO")
-        in_progress = insert_booking(paolo, "tennis_1", rome(2026, 10, 20, 9, 30))
-        insert_booking(self.mario, "tennis_1", rome(2026, 10, 22, 18, 0))
-        insert_booking(self.lucia, "tennis_1", rome(2026, 10, 22, 19, 0))
-        insert_booking(self.lucia, "tennis_2", rome(2026, 10, 22, 19, 0) + datetime.timedelta(hours=2))
-        with fixed_now(NOW):
-            block_court(self.admin, court("tennis_1"), rome(2026, 10, 20, 10, 15), rome(2026, 10, 22, 23, 0))
-        for member in (self.mario, self.lucia):
-            with self.subTest(member=member.card_code):
-                cancelled = notices(member, K.BOOKING_SYSTEM_CANCELLED)
-                self.assertEqual(len(cancelled), 1)
-                self.assertEqual(cancelled[0].params["reason"], SystemReason.COURT_BLOCKED)
-                self.assertEqual(cancelled[0].params["court"], "tennis_1")
-        # A booking already in progress is not touched, so nothing to tell (RF-14).
-        in_progress.refresh_from_db()
-        self.assertEqual(in_progress.status, S.BOOKED)
-        self.assertEqual(notices(paolo), [])
 
     def test_rf40_deactivation_notifies_cancelled_bookings(self):
         booking = insert_booking(self.mario, "bocce", rome(2026, 10, 22, 18, 0))

@@ -10,7 +10,7 @@ from accounts.models import User
 from bookings.models import Booking
 from common.clock import now
 from common.errors import DomainError
-from courts.models import Court, CourtBlock
+from courts.models import Court
 from notifications.models import Notification
 from notifications.services import booking_params, notify
 
@@ -73,7 +73,7 @@ def create_booking(actor, member, court, start, offered=False):
         raise PermissionDenied
 
     # Lock order user -> court: two requests of the same member run one after the other,
-    # so the count of RF-09 is exact; a booking and a court block cannot cross (RF-14, RNF-04).
+    # so the count of RF-09 is exact; two requests for the same court run one after the other (RNF-04).
     member = User.objects.select_for_update().get(pk=member.pk)
     court = Court.objects.select_for_update(of=("self",)).select_related("court_type").get(pk=court.pk)
     court_type = court.court_type
@@ -90,8 +90,6 @@ def create_booking(actor, member, court, start, offered=False):
             raise DomainError("account_inactive")
     else:
         _check_member_rules(member, start)
-    if not court.is_active or CourtBlock.objects.filter(court=court, start__lt=end, end__gt=start).exists():
-        raise DomainError("court_blocked")
 
     try:
         # A savepoint: if a constraint fails, the outer transaction stays usable.

@@ -13,8 +13,6 @@ from bookings.services.outcomes import set_outcome
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
 from common.errors import DomainError
-from courts.models import CourtBlock
-from courts.services import block_court
 from notifications.models import Notification
 
 NOW = rome(2026, 10, 20, 10, 0)
@@ -81,21 +79,6 @@ class SimultaneousBookingTests(ConcurrencyTestCase):
         self.assertEqual(sum(isinstance(r, Booking) for r in results), 3)
         self.assert_only_domain_errors(results, "limit_reached")
         self.assertEqual(Booking.objects.filter(member=mario).count(), 3)
-
-    def test_rnf04_block_and_booking_together(self):
-        admin = make_admin()
-        mario = make_member(card_code="MARIO")
-        tennis = court("tennis_1")
-        start = rome(2026, 10, 21, 18, 0)
-        results = run_together(
-            self.booking_task(mario, "tennis_1", start),
-            lambda: block_court(admin, tennis, rome(2026, 10, 21, 8, 0), rome(2026, 10, 21, 23, 0))[0],
-        )
-        self.assertIsInstance(results[1], CourtBlock)
-        # Whichever ran first, no active booking is left inside the block.
-        self.assertFalse(Booking.objects.filter(court=tennis, status__in=Booking.ACTIVE_STATUSES).exists())
-        if not isinstance(results[0], Booking):
-            self.assertEqual(results[0].code, "court_blocked")
 
     def test_req_book_06_same_member_two_courts_together(self):
         mario = make_member(card_code="MARIO")

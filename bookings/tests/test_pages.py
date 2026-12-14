@@ -11,7 +11,6 @@ from bookings.services.outcomes import set_outcome
 from bookings.services.payments import booking_debt
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
-from courts.models import CourtBlock
 
 NOW = rome(2026, 10, 20, 10, 0)
 DAY = datetime.date(2026, 10, 21)
@@ -106,13 +105,6 @@ class CalendarTests(PageTestCase):
         self.assertNotContains(response, escaped(book_url("tennis_1", NOW.date(), "10:00")))
         self.assertContains(response, escaped(book_url("tennis_1", NOW.date(), "10:15")))
 
-    def test_rf14_calendar_shows_blocked(self):
-        CourtBlock.objects.create(court=court("bocce"), start=rome(2026, 10, 21, 8, 0), end=rome(2026, 10, 21, 12, 0))
-        response = self.get(calendar_url(DAY), self.mario)
-        self.assertContains(response, '<td class="cell-blocked">Bloccato</td>', count=16)
-        self.assertNotContains(response, escaped(book_url("bocce", DAY, "11:30")))
-        self.assertContains(response, escaped(book_url("bocce", DAY, "12:00")))
-
     def test_rf11_htmx_request_returns_grid_only(self):
         response = self.get(calendar_url(DAY), self.mario, HX_Request="true")
         self.assertContains(response, 'id="calendar"')
@@ -146,7 +138,7 @@ class CalendarTests(PageTestCase):
     def test_rf11_member_calendar_legend(self):
         response = self.get(calendar_url(DAY), self.mario)
         self.assertContains(response, 'class="calendar-legend"')
-        for label in ("Libero", "Occupato", "La tua prenotazione", "Bloccato", "Passato"):
+        for label in ("Libero", "Occupato", "La tua prenotazione", "Passato"):
             with self.subTest(label=label):
                 self.assertContains(response, f"</span>{label}</li>")
 
@@ -160,7 +152,7 @@ class CalendarTests(PageTestCase):
         self.mario.language = "en"
         self.mario.save()
         response = self.get(calendar_url(DAY), self.mario)
-        for label in ("Free", "Taken", "Your booking", "Blocked", "Past"):
+        for label in ("Free", "Taken", "Your booking", "Past"):
             with self.subTest(label=label):
                 self.assertContains(response, f"</span>{label}</li>")
 

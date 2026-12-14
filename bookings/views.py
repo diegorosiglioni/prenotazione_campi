@@ -74,7 +74,7 @@ def calendar(request):
 
 def _requested_slot(request):
     """Court and start from the query string, in Italian time; 404 if they make no sense."""
-    court = get_object_or_404(Court.objects.select_related("court_type"), code=request.GET.get("court"), is_active=True)
+    court = get_object_or_404(Court.objects.select_related("court_type"), code=request.GET.get("court"))
     day = _parse_date(request.GET.get("date"))
     try:
         time = datetime.time.fromisoformat(request.GET.get("time") or "")

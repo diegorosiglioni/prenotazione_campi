@@ -24,7 +24,6 @@
     <li><span class="legend-swatch cell-free"></span>{% translate "Libero" %}</li>
     <li><span class="legend-swatch cell-booked"></span>{% translate "Occupato" %}</li>
     {% if not user.is_admin %}<li><span class="legend-swatch cell-own"></span>{% translate "La tua prenotazione" %}</li>{% endif %}
-    <li><span class="legend-swatch cell-blocked"></span>{% translate "Bloccato" %}</li>
     <li><span class="legend-swatch cell-past"></span>{% translate "Passato" %}</li>
   </ul>
 
@@ -48,8 +47,6 @@
             {% else %}{% translate "Occupato" %}{% endif %}
           {% endif %}
         </td>
-        {% elif cell.state == "blocked" %}
-        <td class="cell-blocked">{% translate "Bloccato" %}</td>
         {% elif cell.state == "past" %}
         <td class="cell-past"></td>
         {% else %}

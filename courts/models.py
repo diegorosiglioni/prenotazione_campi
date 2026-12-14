@@ -1,8 +1,7 @@
 import datetime
 
 from django.db import models
-from django.db.models import F, Q
-from django.utils import timezone
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 
@@ -46,8 +45,6 @@ class Court(models.Model):
 
     code = models.CharField(max_length=20, choices=Code.choices, unique=True)
     court_type = models.ForeignKey(CourtType, on_delete=models.PROTECT, related_name="courts")
-    # No page changes it: an inactive court is hidden and cannot be booked (decisioni.md).
-    is_active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["pk"]
@@ -55,20 +52,3 @@ class Court(models.Model):
     def __str__(self):
         return str(self.get_code_display())
 
-
-class CourtBlock(models.Model):
-    """A future interval in which the court cannot be booked (RF-14)."""
-
-    court = models.ForeignKey(Court, on_delete=models.PROTECT, related_name="blocks")
-    start = models.DateTimeField(_("inizio"))
-    end = models.DateTimeField(_("fine"))
-
-    class Meta:
-        ordering = ["start"]
-        constraints = [
-            models.CheckConstraint(condition=Q(end__gt=F("start")), name="court_block_end_after_start"),
-        ]
-
-    def __str__(self):
-        start, end = timezone.localtime(self.start), timezone.localtime(self.end)
-        return f"{self.court} {start:%d/%m/%Y %H:%M}–{end:%d/%m/%Y %H:%M}"
