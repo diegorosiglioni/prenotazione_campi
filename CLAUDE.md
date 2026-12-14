@@ -5,7 +5,24 @@ I requisiti sono in `docs/requisiti-prenotazione-campi.md` e sono la fonte di ve
 Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 
 ## Stato attuale
-- Il progetto contiene solo documentazione: non ci sono ancora codice, dipendenze né test automatici.
+- Pezzi 1–6 di `docs/specifiche-tecniche.md` (base, account e login, campi e prenotazione, cancellazioni, esiti, pagamenti, debiti e strike, notifiche e job giornaliero) realizzati e uniti in `develop`. Pezzo 7 (pannello admin e deploy) unito in `develop` con la PR #15. I piani dei pezzi sono in `docs/piani/`.
+- Rifiniture dell'11/12/2026 unite in `develop` (PR #16). Abbellimento del sito (piano 8) unito in `develop` (PR #17). Privacy (piano 9, RNF-06) unita in `develop` (PR #18).
+- Aspetto con Impeccable (lavoro 10) su `feature/aspetto`: revisione in `docs/piani/10-aspetto-revisione.md`, decisioni D1–D8 prese (nuovo stile completo, funzionamento invariato), piano `docs/piani/10-aspetto.md` approvato; passi 0–4 fatti e provati (direzione "Cartelli dei campi", contratto in `.impeccable/surfaces/`, fuori da Git; fondamenta e barra; calendario; "Le mie prenotazioni"), nei commit del 13/12/2026 (passi 2–4 in un solo commit); passo 5 (altre pagine) fatto, provato e nel commit; passo 6 in corso: revisione finale, critique e audit fatti, prime correzioni applicate ma non nel commit, si riparte dalle decisioni D1–D26 di `docs/piani/10-aspetto-revisione-finale.md` (poi correzioni scelte e `DESIGN.md`). Scheda del prodotto per Impeccable in `PRODUCT.md`.
+- Aspetto in `static/css/site.css`, scritto a mano e senza librerie, colori solo nelle variabili in cima; caratteri Barlow in `static/fonts/`; pulsanti: normale (azione principale), `btn-secondary` (anche su un link `<a>` che porta a una pagina d'azione), `btn-danger`. Unico JavaScript del sito oltre all'HTMX: `static/js/calendar.js`. Date dentro una frase con il filtro `weekday_date` (`{% load dates %}`).
+- Con `manage.py test` le password usano l'hash veloce MD5 (`TESTING` in `config/settings.py`); il sito tiene quello predefinito.
+- Produzione: `compose.prod.yaml` (db, web, caddy, scheduler) con i valori di `.env.prod`; guida in `docs/deploy.md`. Le impostazioni HTTPS si accendono solo con `DJANGO_HTTPS=true`, che c'è solo in produzione.
+- Utente personalizzato `accounts.User` (login con codice tessera); azioni dell'admin registrate con `audit.services.log_action()`.
+- Le regole violate sollevano `common.errors.DomainError(codice)`; ogni codice ha il suo messaggio tradotto in `common/errors.py`.
+- Prenotazioni create solo con `bookings.services.booking.create_booking()`; annullamenti del sistema con `cancel_by_system()`;
+  cancellazioni del tesserato e dell'admin con `bookings.services.cancellation.cancel_booking()`.
+- Esiti in `bookings/services/outcomes.py`, debiti, saldi e rimborsi in `payments.py`, strike e sblocco in `sanctions.py`.
+  Debito e rimborsi si calcolano sempre dai movimenti validi, mai salvati a parte. Dopo ogni nuovo strike si chiama
+  `block_if_second_strike(actor, member_id, new_strike)`, dopo aver scritto la riga del registro dell'azione;
+  `new_strike` (lo strike appena creato, o `None`) serve all'avviso del primo strike.
+- Notifiche create solo con `notifications.services.notify()`, dentro la transazione del servizio che le causa;
+  si salvano tipo e dati, il testo lo scrive `notifications/texts.py` nella lingua di chi legge.
+- Le righe del registro azioni non si modificano mai dopo averle scritte; si cancellano solo a fine conservazione (`purge_old_data`, RNF-06).
+- I test di concorrenza usano `TransactionTestCase` con `serialized_rollback = True`, altrimenti spariscono i campi creati dalla migrazione di dati.
 - Stack concordato: Django + PostgreSQL, template lato server (HTMX solo per il calendario), Docker per sviluppo e deploy.
 - Le versioni delle librerie si fissano in `requirements.txt`, verificandole sulla documentazione ufficiale.
 
@@ -30,13 +47,21 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 - Nessuna sovrapposizione (RF-07, RF-44) e massimo 3 prenotazioni attive (RF-09), garantiti lato server e nel
   database anche con richieste simultanee (RNF-04): vincolo di esclusione PostgreSQL e transazioni, non solo controlli nelle view.
 - Orari timezone-aware in Europe/Rome, con gestione corretta dell'ora legale (RNF-03).
+  L'ora corrente si legge solo da `common.now()`; nei test si fissa con `common.clock.fixed_now()`.
 - Le azioni dell'admin su prenotazioni, pagamenti, strike e utenti scrivono nel registro azioni (RNF-07).
 - I test citano l'ID del requisito che verificano (es. `test_rf07_...`). Gli ID RF/RNF non si riassegnano.
 
 ## Ambiente (Windows)
 - Comandi in PowerShell.
-- Ambiente Python in `.venv`, creato con `py -m venv .venv`; usare direttamente `.\.venv\Scripts\python.exe`, senza attivarlo.
+- Ambiente Python in `.venv`, creato con `py -3.13 -m venv .venv`; usare direttamente `.\.venv\Scripts\python.exe`, senza attivarlo.
 - Configurazione reale in `.env`, esclusa da Git; il modello condiviso è `.env.example`, senza segreti.
+- PostgreSQL di sviluppo in Docker sulla porta 5433 (la 5432 è occupata da un PostgreSQL locale).
+  Host `127.0.0.1`, non `localhost`: su Windows `localhost` prova prima IPv6 e la connessione resta appesa.
+- La chiave segreta non deve contenere `$`: Docker Compose legge anche `.env` e lo scambierebbe per una variabile.
+- gettext (traduzioni) e `gh` (GitHub CLI) sono installati con winget; in un terminale aperto prima dell'installazione
+  non sono nel PATH.
+- Non modificare file di testo con `Get-Content`/`Set-Content` di Windows PowerShell 5.1: legge l'UTF-8 come ANSI e
+  rovina le lettere accentate. Usare lo strumento di modifica dei file o Python.
 
 ## Git
 - Branch: `main` contiene solo versioni rilasciabili; `develop` integra il lavoro;
@@ -51,4 +76,17 @@ Le decisioni prese durante il progetto sono in `docs/decisioni.md`.
 - Niente segreti, `.env` o `.venv/` in Git.
 
 ## Comandi
-Nessuno ancora. Avvio, test e migrazioni si aggiungono qui solo dopo averli eseguiti davvero.
+Si aggiungono qui solo dopo averli eseguiti davvero.
+
+- Dipendenze: `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`, poi `.\.venv\Scripts\python.exe -m pip check`.
+- Database: `docker compose up -d db`; `docker compose ps` deve mostrare `db` "healthy".
+  Se Docker Desktop è spento, i test si fermano con "connection timeout expired".
+- Migrazioni: `.\.venv\Scripts\python.exe manage.py migrate`.
+- Test: `.\.venv\Scripts\python.exe manage.py test --noinput` (circa 20 secondi con l'hash veloce dei test)
+  (`--noinput` elimina senza chiedere un database di test rimasto da un'esecuzione interrotta; senza, Django chiede conferma).
+- Controlli: `.\.venv\Scripts\python.exe manage.py check` e `.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`.
+- Promemoria della tessera: `.\.venv\Scripts\python.exe manage.py send_card_reminders` (stampa quanti ne ha creati; rieseguito non crea doppioni).
+- Pulizia dei dati vecchi (RNF-06): `.\.venv\Scripts\python.exe manage.py purge_old_data` (stampa quante righe ha tolto per tipo; rieseguito non toglie altro). Tempi in `accounts/privacy.py`.
+- Traduzioni: `.\.venv\Scripts\python.exe manage.py makemessages -l en --ignore=.venv`, tradurre `locale/en/LC_MESSAGES/django.po`,
+  poi `.\.venv\Scripts\python.exe manage.py compilemessages --ignore=.venv`.
+- Stack di produzione sul PC (serve `.env.prod` con `SITE_DOMAIN=localhost`, `PRIVACY_OWNER` e `PRIVACY_CONTACT`, escluso da Git): `docker compose -f compose.prod.yaml --env-file .env.prod up -d --build`, poi `... ps`, `... logs web scheduler`, `... exec web python manage.py check --deploy` (attesi solo gli avvisi W005 e W021); `curl.exe -I http://localhost/login/` (308 verso https) e `curl.exe -k -I https://localhost/login/` (200 con HSTS). Si ferma con `docker compose -f compose.prod.yaml --env-file .env.prod down`, **mai** con `-v` (cancellerebbe i volumi). Usa le porte 80 e 443 del PC.

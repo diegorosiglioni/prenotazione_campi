@@ -1,0 +1,44 @@
+{% load i18n %}
+{# The same columns and widths in every list of bookings (F26). #}
+<table class="booking-table{% if detail_links %} booking-table-links{% endif %}">
+  <thead>
+    <tr>
+      <th>{% translate "Campo" %}</th>
+      <th>{% translate "Data" %}</th>
+      <th>{% translate "Orario" %}</th>
+      <th>{% translate "Prezzo" %}</th>
+      <th>{% translate "Stato" %}</th>
+      {# The column of the buttons has a name for screen readers only (U8). #}
+      {% if actions or detail_links %}<th><span class="visually-hidden">{% translate "Azioni" %}</span></th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for booking in bookings %}
+    <tr>
+      {# A square in the court's colour, as its sign in the calendar. #}
+      <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
+      <td>{{ booking.start|date }}</td>
+      <td>{{ booking.start|time }}–{{ booking.end|time }}</td>
+      {# Cancelled for free or by the system: nothing to pay, the price stays faded (F24). #}
+      <td{% if booking.status == "cancelled" or booking.status == "system_cancelled" %} class="price-void"{% endif %}>€ {{ booking.price }}</td>
+      {# The status once, then when (and by whom, if the status does not say it) (F23). #}
+      <td><span class="booking-status">{{ booking.get_status_display }}</span>{% if booking.cancelled_at %} {% include "bookings/_cancellation.html" %}{% endif %}</td>
+      {% if actions %}
+      <td>
+        {# Same look whether it can be used or not (F25); the hidden words say which booking. #}
+        {% if booking.can_cancel %}
+        <a class="btn-secondary" href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></a>
+        {% elif booking.too_late %}
+        <button type="button" class="btn-secondary" disabled>{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></button>
+        <span class="helptext">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
+        {% endif %}
+      </td>
+      {% elif detail_links %}
+      <td><a href="{% url 'staff_booking_detail' booking.pk %}">{% translate "Dettaglio" %}</a></td>
+      {% endif %}
+    </tr>
+    {% empty %}
+    <tr><td colspan="{% if actions or detail_links %}6{% else %}5{% endif %}">{% translate "Nessuna prenotazione." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

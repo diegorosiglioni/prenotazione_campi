@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Permission denied (RNF-02), for example a member opening an admin page. #}
+{% block title %}{% translate "Accesso non consentito" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Accesso non consentito" %}</h1>
+<p>{% translate "Non hai il permesso di aprire questa pagina." %}</p>
+<p><a href="{% url 'home' %}">{% translate "Torna alla pagina iniziale" %}</a></p>
+{% endblock %}

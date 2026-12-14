@@ -1,0 +1,3 @@
+{% load i18n %}{# When a booking was cancelled, with the reason (RF-18, RF-20). Who did it only when the status #}
+{# does not say it already: "Cancellata dall'admin" and "Annullata dal sistema" name their author (F23). #}
+{% if booking.cancelled_at %}<span class="muted">{{ booking.cancelled_at|date }} {{ booking.cancelled_at|time }}{% if booking.status == "cancelled" %} · {% if booking.cancelled_by_id == booking.member_id %}{% if user.is_admin %}{% translate "dal tesserato" %}{% else %}{% translate "da te" %}{% endif %}{% else %}{% translate "dall'admin" %}{% endif %}{% endif %}{% if booking.system_reason %} · {{ booking.get_system_reason_display }}{% endif %}{% if booking.admin_reason %} · «{{ booking.admin_reason }}»{% endif %}</span>{% endif %}

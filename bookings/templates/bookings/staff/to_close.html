@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Da chiudere" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Da chiudere" %}</h1>
+<p>{% translate "Prenotazioni finite che non hanno ancora un esito. Apri il dettaglio per registrarlo." %}</p>
+<table>
+  <thead>
+    <tr>
+      <th>{% translate "Tesserato" %}</th>
+      <th>{% translate "Campo" %}</th>
+      <th>{% translate "Data" %}</th>
+      <th>{% translate "Orario" %}</th>
+      <th class="num">{% translate "Prezzo" %}</th>
+      <th><span class="visually-hidden">{% translate "Azioni" %}</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for booking in bookings %}
+    <tr>
+      <td>{{ booking.member.first_name }} {{ booking.member.last_name }} ({{ booking.member.card_code }})</td>
+      <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
+      <td>{{ booking.start|date }}</td>
+      <td>{{ booking.start|time }}–{{ booking.end|time }}</td>
+      <td class="num">€ {{ booking.price }}</td>
+      <td><a href="{% url 'staff_booking_detail' booking.pk %}">{% translate "Dettaglio" %}</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">{% translate "Nessuna prenotazione da chiudere." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

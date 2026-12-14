@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Utenti" %}{% endblock %}
+
+{% block content %}
+<h1>{% translate "Utenti" %}</h1>
+<p><a class="btn-secondary" href="{% url 'staff_user_create' %}">{% translate "Nuovo tesserato" %}</a></p>
+<table>
+  <thead>
+    <tr>
+      <th>{% translate "Cognome" %}</th>
+      <th>{% translate "Nome" %}</th>
+      <th>{% translate "Codice tessera" %}</th>
+      <th>{% translate "Scadenza tessera" %}</th>
+      <th>{% translate "Stato" %}</th>
+      <th><span class="visually-hidden">{% translate "Azioni" %}</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for member in members %}
+    <tr{% if not member.is_active %} class="muted"{% endif %}>
+      {% if member.anonymized_at %}
+      <td colspan="2"><em>{% translate "Account anonimo" %}</em></td>
+      {% else %}
+      <td>{{ member.last_name }}</td>
+      <td>{{ member.first_name }}</td>
+      {% endif %}
+      <td>{{ member.card_code }}</td>
+      <td>{{ member.card_expiry }}</td>
+      <td>
+        {% if member.is_active %}{% translate "Attivo" %}{% else %}{% translate "Disattivato" %}{% endif %}
+        {% if member.is_blocked %}· <span class="danger">{% translate "Bloccato" %}</span>{% endif %}
+      </td>
+      <td><a href="{% url 'staff_user_detail' member.pk %}">{% translate "Apri" %}</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">{% translate "Nessun tesserato." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

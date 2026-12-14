@@ -5,8 +5,19 @@
 .venv/
 __pycache__/
 
+# Traduzioni compilate: si generano con compilemessages
+*.mo
+
 # Log
 logs/
 
 # Materiale del corso
 LLM_Lez_*.pdf
+
+# Strumenti di Claude Code e di Impeccable (impostazioni locali e file di lavoro)
+.claude/
+.impeccable/
+
+# Produzione: configurazione reale e file statici raccolti
+.env.prod
+staticfiles/

@@ -1,0 +1,88 @@
+{% load i18n dates %}{% url 'calendar' as calendar_url %}
+{# The part HTMX replaces when the day changes (RF-11). Without JavaScript the links work as usual. #}
+{# data-title: the tab title of the day shown, set again by js/calendar.js after a change (U3). #}
+<div id="calendar" data-title="{{ day|date:'l'|capfirst }} {{ day }} · {% translate 'Calendario' %} · {% translate 'Prenotazione campi' %}">
+  <div class="calendar-head">
+    {# The focus comes back here after a change of day (U3). #}
+    <h1 id="calendar-day" tabindex="-1">{{ day|date:"l"|capfirst }} {{ day }}{% if day == today %} <span class="day-when">{% translate "oggi" %}</span>{% elif day == tomorrow %} <span class="day-when">{% translate "domani" %}</span>{% endif %}</h1>
+    {# The three links keep their place; one not usable on this day is disabled (F13, F14). #}
+    <nav class="day-links" aria-label="{% translate 'Giorni' %}">
+      {% include "bookings/_day_link.html" with target=previous_day label=_("Giorno prima") %}
+      {% include "bookings/_day_link.html" with target=today label=_("Oggi") %}
+      {% include "bookings/_day_link.html" with target=next_day label=_("Giorno dopo") %}
+    </nav>
+    {# The day changes only with "Vai" or Enter, never while typing (F2). #}
+    <form method="get" action="{{ calendar_url }}" class="day-form"
+          hx-get="{{ calendar_url }}" hx-target="#calendar" hx-swap="outerHTML" hx-push-url="true">
+      <label for="calendar-date">{% translate "Vai al giorno" %}</label>
+      <input type="date" id="calendar-date" name="date" value="{{ day|date:'Y-m-d' }}"{% if last_day %} min="{{ today|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}"{% endif %}>
+      <button type="submit">{% translate "Vai" %}</button>
+    </form>
+  </div>
+
+  {# The member asked for a day that cannot be shown: say which day is shown instead (F3). #}
+  {% if corrected == "too_far" %}
+  <p class="notice" role="status">{% blocktranslate with day=last_day|weekday_date %}Si può prenotare fino a {{ day }}: ti mostro quel giorno.{% endblocktranslate %}</p>
+  {% elif corrected == "past" %}
+  <p class="notice" role="status">{% translate "Il giorno scelto è già passato: ti mostro oggi." %}</p>
+  {% endif %}
+
+  <div class="calendar-sub">
+    {% if last_day %}<p class="calendar-window">{% blocktranslate with day=last_day|weekday_date %}Prenotabile fino a {{ day }}{% endblocktranslate %}</p>{% endif %}
+    {# Each sample is drawn like the cells it explains (F8). Members never see past cells: they are folded. #}
+    <ul class="calendar-legend" aria-label="{% translate 'Legenda' %}">
+      <li><span class="legend-swatch cell-free"></span>{% translate "Libero" %}</li>
+      <li><span class="legend-swatch cell-booked"></span>{% translate "Occupato" %}</li>
+      {% if not user.is_admin %}<li><span class="legend-swatch cell-booked cell-own"></span>{% translate "La tua prenotazione" %}</li>{% endif %}
+      <li><span class="legend-swatch cell-blocked"></span>{% translate "Bloccato" %}</li>
+      <li><span class="legend-swatch cell-unavailable"></span>{% translate "Non prenotabile" %}</li>
+      {% if user.is_admin %}<li><span class="legend-swatch cell-past"></span>{% translate "Passato" %}</li>{% endif %}
+    </ul>
+  </div>
+
+  <table class="calendar">
+    <caption class="visually-hidden">{% blocktranslate with day=day|weekday_date %}Campi e orari di {{ day }}{% endblocktranslate %}</caption>
+    <thead>
+      {# One sign per court, in its colour, with slot length and price (F5); it stays in view while scrolling (F10). #}
+      <tr>
+        <th scope="col" class="calendar-corner">{% translate "Ora" %}</th>
+        {% for court in courts %}
+        <th scope="col" class="court-sign court-{{ court.code }}"><span class="court-name">{{ court }}</span> <span class="court-terms">{{ court.slot_label }} · € {{ court.court_type.price }}</span></th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% if folded %}
+      <tr class="calendar-folded">
+        <th scope="row" class="calendar-time">{{ folded.start|time:"H:i" }}</th>
+        <td class="cell-past" colspan="{{ courts|length }}">{% blocktranslate with start=folded.start|time:"H:i" end=folded.end|time:"H:i" %}{{ start }}–{{ end }} · ore passate{% endblocktranslate %}</td>
+      </tr>
+      {% endif %}
+      {% for row in rows %}
+      <tr{% if row.hour %} class="calendar-hour"{% endif %}>
+        <th scope="row" class="calendar-time">{{ row.time|time:"H:i" }}</th>
+        {% for cell in row.cells %}
+        {% if cell.state == "free" %}
+        <td class="cell-free"><a href="{{ cell.url }}">{% translate "Prenota" %}<span class="visually-hidden"> {{ cell.court }} {{ cell.start|time:"H:i" }}–{{ cell.end|time:"H:i" }}</span></a></td>
+        {% else %}
+        <td class="cell-{{ cell.state }}{% if cell.own %} cell-own{% endif %}"{% if cell.rows > 1 %} rowspan="{{ cell.rows }}"{% endif %}>
+          {% if cell.state == "booked" %}
+            {% if user.is_admin %}<a class="cell-label" href="{% url 'staff_booking_detail' cell.booking.pk %}">{{ cell.booking.member.last_name }} {{ cell.booking.member.first_name }}</a> <span class="cell-status">{{ cell.booking.get_status_display }}</span>
+            {% elif cell.own %}<span class="cell-label">{% translate "La tua prenotazione" %}</span>
+            {% else %}<span class="cell-label">{% translate "Occupato" %}</span>{% endif %}
+            <span class="cell-time">{{ cell.start|time:"H:i" }}–{{ cell.end|time:"H:i" }}</span>
+          {% elif cell.state == "blocked" %}
+            <span class="cell-label">{% translate "Bloccato" %}</span> <span class="cell-time">{{ cell.start|time:"H:i" }}–{{ cell.end|time:"H:i" }}</span>
+          {% elif cell.state == "past" %}
+            <span class="cell-label">{% translate "Passato" %}</span>
+          {% else %}
+            <span class="cell-label">{% translate "Non prenotabile" %}</span>
+          {% endif %}
+        </td>
+        {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
