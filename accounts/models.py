@@ -61,7 +61,7 @@ class User(AbstractBaseUser):
     language = models.CharField(
         _("lingua"), max_length=2, choices=settings.LANGUAGES, default=settings.LANGUAGE_CODE
     )
-    # False = deactivated account (RF-40); Django's login refuses inactive users.
+    # False = account made anonymous by the privacy purge; Django's login refuses inactive users.
     is_active = models.BooleanField(_("attivo"), default=True)
     # True from the second strike until the admin unblocks the account (RF-28, RF-29).
     is_blocked = models.BooleanField(_("bloccato"), default=False)

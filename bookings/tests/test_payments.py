@@ -5,8 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from bookings.models import Booking, Movement, Strike, SystemReason
-from bookings.services.booking import cancel_by_system
+from bookings.models import Booking, Movement, Strike
 from bookings.services.cancellation import cancel_booking
 from bookings.services.outcomes import correct_outcome, set_outcome
 from bookings.services.payments import (
@@ -111,15 +110,13 @@ class RefundTests(PaymentsTestCase):
     def test_rf48_refund_due_after_every_cancellation_without_charge(self):
         by_member = self.paid_future()
         by_admin = self.paid_future(rome(2026, 10, 26, 18, 0))
-        by_system = self.paid_future(rome(2026, 10, 27, 18, 0))
         with fixed_now(NOW):
             cancel_booking(self.mario, by_member)
             cancel_booking(self.admin, by_admin)
-            cancel_by_system(Booking.objects.filter(pk=by_system.pk), SystemReason.COURT_BLOCKED)
-        for booking in (by_member, by_admin, by_system):
+        for booking in (by_member, by_admin):
             booking.refresh_from_db()
             self.assertEqual(refund_amount(booking), booking.price)
-        self.assertEqual([b.pk for b, _ in refunds_due(self.mario)], [by_member.pk, by_admin.pk, by_system.pk])
+        self.assertEqual([b.pk for b, _ in refunds_due(self.mario)], [by_member.pk, by_admin.pk])
 
     def test_rf48_no_refund_without_payment_or_while_active(self):
         booked = insert_booking(self.mario, "tennis_1", FUTURE)

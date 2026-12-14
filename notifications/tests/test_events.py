@@ -6,9 +6,8 @@ from django.db import transaction
 from django.test import TestCase
 from django.utils import translation
 
-from accounts.services import deactivate_member
 from accounts.tests.helpers import make_admin, make_member
-from bookings.models import Booking, SystemReason
+from bookings.models import Booking
 from bookings.services.booking import create_booking
 from bookings.services.cancellation import cancel_booking
 from bookings.services.outcomes import correct_outcome, set_outcome
@@ -92,15 +91,6 @@ class BookingEventTests(EventTestCase):
         with fixed_now(NOW):
             cancel_booking(self.mario, booking)
         self.assertEqual(notices(self.mario), [])
-
-    def test_rf40_deactivation_notifies_cancelled_bookings(self):
-        booking = insert_booking(self.mario, "bocce", rome(2026, 10, 22, 18, 0))
-        with fixed_now(NOW):
-            deactivate_member(self.admin, self.mario)
-        cancelled = notices(self.mario, K.BOOKING_SYSTEM_CANCELLED)
-        self.assertEqual(len(cancelled), 1)
-        self.assertEqual(cancelled[0].params["reason"], SystemReason.ACCOUNT_DEACTIVATED)
-        self.assertEqual(start_of(cancelled[0]), booking.start)
 
     def test_notifications_belong_to_the_action_transaction(self):
         with self.assertRaises(RuntimeError), transaction.atomic():

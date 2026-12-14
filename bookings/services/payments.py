@@ -107,7 +107,7 @@ def refunds_due(member):
 
 
 def all_open_debts():
-    """Open debts of every member, blocked or deactivated too (RF-26, RF-40)."""
+    """Open debts of every member, blocked ones too (RF-26)."""
     charged = Movement.objects.filter(kind=Movement.Kind.CHARGE, voided_at__isnull=True).values("booking_id")
     amounts = _amounts_by_booking(booking_id__in=charged)
     return _debt_rows(_all_bookings(amounts), amounts)

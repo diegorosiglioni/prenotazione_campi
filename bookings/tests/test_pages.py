@@ -216,7 +216,9 @@ class ConfirmationTests(PageTestCase):
         self.assertEqual(booking.status, Booking.Status.OFFERED)
 
     def test_rf40_admin_member_list_only_active_members(self):
+        # An account made anonymous by the privacy purge (accounts/privacy.py).
         self.lucia.is_active = False
+        self.lucia.anonymized_at = NOW
         self.lucia.save()
         response = self.get(book_url("tennis_1", DAY, "18:00"), self.admin)
         self.assertContains(response, "Rossi Mario (MARIO)")

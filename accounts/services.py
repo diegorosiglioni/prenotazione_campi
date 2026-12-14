@@ -3,8 +3,6 @@ import datetime
 from django.db import transaction
 
 from accounts.models import LoginAttempt, User, normalize_card_code
-from bookings.models import Booking, SystemReason
-from bookings.services.booking import cancel_by_system
 from common.clock import now
 
 MAX_FAILED_LOGINS = 5
@@ -69,24 +67,3 @@ def set_temporary_password(actor, member, password):
     member.save()
     return member
 
-
-@transaction.atomic
-def deactivate_member(actor, member):
-    """The account can no longer log in, and its bookings not started yet are cancelled (RF-40)."""
-    member = _set_active(member, False)
-    cancel_by_system(Booking.objects.filter(member=member), SystemReason.ACCOUNT_DEACTIVATED)
-    return member
-
-
-@transaction.atomic
-def reactivate_member(actor, member):
-    return _set_active(member, True)
-
-
-def _set_active(member, active):
-    member = _lock(member)
-    if member.is_active == active:
-        return member
-    member.is_active = active
-    member.save()
-    return member

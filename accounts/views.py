@@ -131,14 +131,6 @@ def staff_user_detail(request, pk):
                 services.set_temporary_password(request.user, member, password_form.cleaned_data["password1"])
                 messages.success(request, gettext("Password temporanea assegnata."))
                 return redirect("staff_user_detail", pk=pk)
-        elif action == "deactivate":
-            services.deactivate_member(request.user, member)
-            messages.success(request, gettext("Account disattivato."))
-            return redirect("staff_user_detail", pk=pk)
-        elif action == "reactivate":
-            services.reactivate_member(request.user, member)
-            messages.success(request, gettext("Account riattivato."))
-            return redirect("staff_user_detail", pk=pk)
         elif action == "remove_strike":
             strike_id = request.POST.get("strike", "")
             if not strike_id.isdigit():

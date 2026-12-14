@@ -88,19 +88,14 @@ class AllDebtsTests(AdminPanelTestCase):
         self.outcome(lucia_charged, Booking.Status.PAID)
         with fixed_now(NOW):
             cancel_booking(self.admin, lucia_charged, charge=True)
-        # A deactivated member keeps the debt (RF-40).
-        verdi = make_member(card_code="VERDI", first_name="Carlo", last_name="Verdi", is_active=False)
-        verdi_debt = insert_booking(verdi, "football", rome(2026, 10, 16, 18, 0))
-        self.outcome(verdi_debt, Booking.Status.NO_SHOW)
 
-        # By surname (Bianchi, Rossi, Verdi), then by date.
+        # By surname (Bianchi, Rossi), then by date.
         self.assertEqual(
             self.as_rows(all_open_debts()),
             [
                 (lucia_unpaid.pk, Decimal("10.00")),
                 (mario_old.pk, Decimal("18.00")),
                 (mario_new.pk, Decimal("60.00")),
-                (verdi_debt.pk, Decimal("60.00")),
             ],
         )
 

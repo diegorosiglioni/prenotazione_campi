@@ -17,7 +17,7 @@
   </thead>
   <tbody>
     {% for member in members %}
-    <tr{% if not member.is_active %} class="muted"{% endif %}>
+    <tr>
       {% if member.anonymized_at %}
       <td colspan="2"><em>{% translate "Account anonimo" %}</em></td>
       {% else %}
@@ -27,8 +27,7 @@
       <td>{{ member.card_code }}</td>
       <td>{{ member.card_expiry }}</td>
       <td>
-        {% if member.is_active %}{% translate "Attivo" %}{% else %}{% translate "Disattivato" %}{% endif %}
-        {% if member.is_blocked %}· <span class="danger">{% translate "Bloccato" %}</span>{% endif %}
+        {% if member.is_blocked %}<span class="danger">{% translate "Bloccato" %}</span>{% endif %}
       </td>
       <td><a href="{% url 'staff_user_detail' member.pk %}">{% translate "Apri" %}</a></td>
     </tr>

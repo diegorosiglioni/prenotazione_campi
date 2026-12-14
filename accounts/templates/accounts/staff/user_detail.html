@@ -7,8 +7,7 @@
 <p class="notice">{% blocktranslate with day=member.anonymized_at|date %}Dati personali rimossi il {{ day }}, finito il tempo di conservazione (privacy).{% endblocktranslate %}</p>
 {% endif %}
 <p>
-  {% translate "Codice tessera" %}: {{ member.card_code }} ·
-  {% if member.is_active %}{% translate "Attivo" %}{% else %}<span class="danger">{% translate "Disattivato" %}</span>{% endif %}
+  {% translate "Codice tessera" %}: {{ member.card_code }}
   {% if member.is_blocked %}· <span class="danger">{% translate "Bloccato" %}</span>{% endif %}
   {% if member.must_change_password %}· {% translate "Deve cambiare la password" %}{% endif %}
 </p>
@@ -74,19 +73,6 @@
   <input type="hidden" name="action" value="password">
   {{ password_form.as_div }}
   <button type="submit">{% translate "Assegna" %}</button>
-</form>
-
-<h2>{% translate "Accesso" %}</h2>
-<form method="post" class="card">
-  {% csrf_token %}
-  {% if member.is_active %}
-  <input type="hidden" name="action" value="deactivate">
-  <p>{% translate "Un account disattivato non può accedere. Storico e dati restano." %}</p>
-  <button type="submit" class="btn-danger">{% translate "Disattiva account" %}</button>
-  {% else %}
-  <input type="hidden" name="action" value="reactivate">
-  <button type="submit">{% translate "Riattiva account" %}</button>
-  {% endif %}
 </form>
 
 <h2>{% translate "Prenotazioni" %}</h2>

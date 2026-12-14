@@ -152,7 +152,9 @@ class MemberConditionTests(CreateBookingTestCase):
         self.book(self.admin, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
 
     def test_rf40_admin_cannot_book_for_inactive_member(self):
+        # An account made anonymous by the privacy purge (accounts/privacy.py).
         self.mario.is_active = False
+        self.mario.anonymized_at = NOW
         self.mario.save()
         with self.assert_refused("account_inactive"):
             self.book(self.admin, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))

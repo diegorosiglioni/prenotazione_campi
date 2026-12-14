@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from accounts.tests.helpers import PASSWORD, make_admin, make_member
+from accounts.tests.helpers import make_admin, make_member
 from bookings.models import Booking, Strike
 from bookings.services.cancellation import cancel_booking
 from bookings.services.outcomes import set_outcome
@@ -164,33 +164,6 @@ class EditMemberTests(AdminUserTestCase):
         response = member_client.get(reverse("account"))
         self.assertRedirects(response, f"{reverse('login')}?next={reverse('account')}")
 
-    def test_rf40_admin_deactivates_member(self):
-        response = self.post({"action": "deactivate"})
-        self.assertRedirects(response, self.detail_url(self.member), fetch_redirect_response=False)
-        self.member.refresh_from_db()
-        self.assertIs(self.member.is_active, False)
-        self.client.logout()
-        response = self.client.post(reverse("login"), {"username": "ABC1", "password": PASSWORD})
-        self.assertContains(response, "Codice tessera o password non corretti.")
-
-    def test_rf40_deactivation_cancels_future_bookings(self):
-        now = rome(2026, 10, 20, 10, 0)
-        future = insert_booking(self.member, "tennis_1", rome(2026, 10, 21, 18, 0))
-        offered = insert_booking(self.member, "bocce", rome(2026, 10, 22, 18, 0), status=Booking.Status.OFFERED)
-        started = insert_booking(self.member, "tennis_2", rome(2026, 10, 20, 9, 30))
-        past = insert_booking(self.member, "tennis_2", rome(2026, 10, 19, 18, 0))
-        with fixed_now(now):
-            self.post({"action": "deactivate"})
-        for booking in (future, offered):
-            booking.refresh_from_db()
-            self.assertEqual(booking.status, Booking.Status.SYSTEM_CANCELLED)
-            self.assertEqual(booking.system_reason, "account_deactivated")
-            self.assertEqual(booking.cancelled_at, now)
-            self.assertIsNone(booking.cancelled_by)
-        for booking in (started, past):
-            booking.refresh_from_db()
-            self.assertEqual(booking.status, Booking.Status.BOOKED)
-
     def test_rf20_user_page_lists_member_bookings(self):
         upcoming = insert_booking(self.member, "tennis_1", rome(2026, 10, 21, 18, 0))
         cancelled = insert_booking(
@@ -204,19 +177,6 @@ class EditMemberTests(AdminUserTestCase):
             self.assertContains(response, f'href="{reverse("staff_booking_detail", args=[booking.pk])}"')
         self.assertContains(response, "Cancellata")
         self.assertNotContains(response, reverse("staff_booking_detail", args=[others.pk]))
-
-    def test_rf40_admin_reactivates_member(self):
-        self.member.is_active = False
-        self.member.save()
-        self.post({"action": "reactivate"})
-        self.member.refresh_from_db()
-        self.assertIs(self.member.is_active, True)
-
-    def test_rf40_deactivated_member_still_listed(self):
-        self.member.is_active = False
-        self.member.save()
-        response = self.client.get(reverse("staff_users"))
-        self.assertContains(response, "ABC1")
 
     def test_rf01_admin_not_listed_nor_editable(self):
         response = self.client.get(reverse("staff_users"))
@@ -239,14 +199,14 @@ class AccessTests(TestCase):
         ]
 
     def test_rf01_member_gets_403_on_admin_pages(self):
-        member = make_member(must_change_password=False)
+        member = make_member(must_change_password=False, is_blocked=True)
         self.client.force_login(member)
         for url in self.staff_urls(member):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 403)
-                self.assertEqual(self.client.post(url, {"action": "deactivate"}).status_code, 403)
+                self.assertEqual(self.client.post(url, {"action": "unblock"}).status_code, 403)
         member.refresh_from_db()
-        self.assertIs(member.is_active, True)
+        self.assertIs(member.is_blocked, True)
 
     def test_rf01_anonymous_redirected_to_login(self):
         member = make_member()

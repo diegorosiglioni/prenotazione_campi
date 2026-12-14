@@ -11,7 +11,7 @@ from accounts.services import clear_failed_logins, is_login_locked, record_faile
 class LoginForm(auth_forms.AuthenticationForm):
     """Card code and password (RF-31), with the lock after 5 failed logins (RNF-05)."""
 
-    # One message for wrong password, unknown code and deactivated account:
+    # One message for wrong password, unknown code and inactive account:
     # nobody learns which card codes exist.
     error_messages = {
         "invalid_login": _("Codice tessera o password non corretti."),
@@ -24,7 +24,7 @@ class LoginForm(auth_forms.AuthenticationForm):
         if card_code and password:
             if is_login_locked(card_code):
                 raise ValidationError(self.error_messages["locked"], code="locked")
-            # Django's backend refuses deactivated accounts (RF-40).
+            # Django's backend refuses inactive accounts (anonymous, see accounts/privacy.py).
             self.user_cache = authenticate(self.request, username=card_code, password=password)
             if self.user_cache is None:
                 record_failed_login(card_code)

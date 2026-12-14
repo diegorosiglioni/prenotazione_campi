@@ -103,18 +103,6 @@ class LoginTests(TestCase):
         self.assertEqual(settings.SESSION_COOKIE_AGE, 30 * 60)
         self.assertIs(settings.SESSION_SAVE_EVERY_REQUEST, True)
 
-    def test_rf40_deactivated_cannot_log_in(self):
-        self.member.is_active = False
-        self.member.save()
-        self.assert_refused(self.login("ABC1"), WRONG_LOGIN)
-
-    def test_rf40_deactivation_ends_open_session(self):
-        self.client.force_login(self.member)
-        self.member.is_active = False
-        self.member.save()
-        response = self.client.get(reverse("account"))
-        self.assertRedirects(response, f"{reverse('login')}?next={reverse('account')}")
-
     def test_rf34_expired_card_can_log_in(self):
         self.member.card_expiry = datetime.date(2020, 1, 1)
         self.member.save()

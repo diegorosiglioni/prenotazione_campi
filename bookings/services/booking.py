@@ -1,4 +1,4 @@
-"""Creating bookings and system cancellations (specifiche-tecniche, section 3)."""
+"""Creating bookings (specifiche-tecniche, section 3)."""
 
 import datetime
 
@@ -135,26 +135,3 @@ def _constraint_name(error):
     diag = getattr(error.__cause__, "diag", None)
     return getattr(diag, "constraint_name", None)
 
-
-def cancel_by_system(bookings, reason):
-    """Cancel the bookings of `bookings` that have not started yet, with a fixed reason (RF-14, RF-28, RF-40).
-
-    Call it inside the caller's transaction, after locking the rows that come first in the lock order.
-    Each member is notified of each cancelled booking.
-    """
-    cancelled = []
-    to_cancel = (
-        bookings.filter(status__in=Booking.ACTIVE_STATUSES, start__gt=now())
-        .select_for_update(of=("self",))
-        .select_related("court")
-        .order_by("pk")
-    )
-    for booking in to_cancel:
-        booking.status = Booking.Status.SYSTEM_CANCELLED
-        booking.system_reason = reason
-        booking.cancelled_by = None
-        booking.cancelled_at = now()
-        booking.save()
-        notify(booking.member_id, Notification.Kind.BOOKING_SYSTEM_CANCELLED, reason=reason, **booking_params(booking))
-        cancelled.append(booking)
-    return cancelled
