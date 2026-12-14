@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 23:15+0100\n"
+"POT-Creation-Date: 2026-12-14 23:27+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -191,7 +191,7 @@ msgid "La scadenza della tessera è obbligatoria per i tesserati."
 msgstr "Card expiry is required for members."
 
 #: .\accounts\templates\accounts\account.html:3
-#: .\accounts\templates\accounts\account.html:6 .\templates\base.html:38
+#: .\accounts\templates\accounts\account.html:6 .\templates\base.html:42
 msgid "Il mio account"
 msgstr "My account"
 
@@ -248,16 +248,16 @@ msgid "Cambia password"
 msgstr "Change password"
 
 #: .\accounts\templates\accounts\login.html:3
-#: .\accounts\templates\accounts\login.html:6
-#: .\accounts\templates\accounts\login.html:11
+#: .\accounts\templates\accounts\login.html:8
+#: .\accounts\templates\accounts\login.html:13
 msgid "Accedi"
 msgstr "Log in"
 
-#: .\accounts\templates\accounts\login.html:18
+#: .\accounts\templates\accounts\login.html:20
 msgid "Lingua"
 msgstr "Language"
 
-#: .\accounts\templates\accounts\login.html:24
+#: .\accounts\templates\accounts\login.html:26
 msgid "Cambia lingua"
 msgstr "Change language"
 
@@ -436,7 +436,7 @@ msgstr "Bookings"
 
 #: .\accounts\templates\accounts\staff\user_list.html:3
 #: .\accounts\templates\accounts\staff\user_list.html:6
-#: .\templates\base.html:29
+#: .\templates\base.html:33
 msgid "Utenti"
 msgstr "Users"
 
@@ -679,14 +679,14 @@ msgid "Nessuna prenotazione."
 msgstr "No bookings."
 
 #: .\bookings\templates\bookings\_calendar.html:4
-#: .\bookings\templates\bookings\calendar.html:5 .\templates\base.html:24
+#: .\bookings\templates\bookings\calendar.html:5 .\templates\base.html:28
 msgid "Calendario"
 msgstr "Calendar"
 
 #: .\bookings\templates\bookings\_calendar.html:4 .\templates\500.html:6
-#: .\templates\500.html:17 .\templates\base.html:6 .\templates\base.html:21
-msgid "Prenotazione campi"
-msgstr "Court booking"
+#: .\templates\500.html:18 .\templates\base.html:6 .\templates\base.html:25
+msgid "Palle Girate"
+msgstr "Palle Girate"
 
 #: .\bookings\templates\bookings\_calendar.html:7
 msgid "oggi"
@@ -858,7 +858,7 @@ msgid "Torna al calendario"
 msgstr "Back to the calendar"
 
 #: .\bookings\templates\bookings\my_bookings.html:4
-#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:32
+#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:36
 msgid "Le mie prenotazioni"
 msgstr "My bookings"
 
@@ -964,7 +964,7 @@ msgstr ""
 "right away."
 
 #: .\bookings\templates\bookings\staff\money.html:3
-#: .\bookings\templates\bookings\staff\money.html:6 .\templates\base.html:27
+#: .\bookings\templates\bookings\staff\money.html:6 .\templates\base.html:31
 msgid "Debiti e rimborsi"
 msgstr "Debts and refunds"
 
@@ -1033,7 +1033,7 @@ msgid "Totale in contanti: € %(amount)s"
 msgstr "Cash total: € %(amount)s"
 
 #: .\bookings\templates\bookings\staff\to_close.html:3
-#: .\bookings\templates\bookings\staff\to_close.html:6 .\templates\base.html:26
+#: .\bookings\templates\bookings\staff\to_close.html:6 .\templates\base.html:30
 msgid "Da chiudere"
 msgstr "To close"
 
@@ -1204,7 +1204,7 @@ msgid "Tennis 2"
 msgstr "Tennis 2"
 
 #: .\courts\templates\courts\staff\courts.html:3
-#: .\courts\templates\courts\staff\courts.html:6 .\templates\base.html:30
+#: .\courts\templates\courts\staff\courts.html:6 .\templates\base.html:34
 msgid "Prezzi e blocchi"
 msgstr "Prices and blocks"
 
@@ -1271,7 +1271,7 @@ msgstr "Card reminders created: %(count)d"
 
 #: .\notifications\templates\notifications\notifications.html:3
 #: .\notifications\templates\notifications\notifications.html:6
-#: .\templates\base.html:37
+#: .\templates\base.html:41
 msgid "Notifiche"
 msgstr "Notifications"
 
@@ -1426,7 +1426,7 @@ msgstr "Access denied"
 msgid "Non hai il permesso di aprire questa pagina."
 msgstr "You are not allowed to open this page."
 
-#: .\templates\403.html:8 .\templates\404.html:8 .\templates\500.html:22
+#: .\templates\403.html:8 .\templates\404.html:8 .\templates\500.html:23
 msgid "Torna alla pagina iniziale"
 msgstr "Back to the home page"
 
@@ -1438,11 +1438,11 @@ msgstr "Page not found"
 msgid "L'indirizzo non corrisponde a nessuna pagina del sito."
 msgstr "This address does not match any page of the site."
 
-#: .\templates\500.html:6 .\templates\500.html:20
+#: .\templates\500.html:6 .\templates\500.html:21
 msgid "Errore imprevisto"
 msgstr "Unexpected error"
 
-#: .\templates\500.html:21
+#: .\templates\500.html:22
 msgid ""
 "Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema "
 "continua, avvisa il gestore dei campi."
@@ -1450,33 +1450,33 @@ msgstr ""
 "Something went wrong. Try again in a few minutes; if the problem goes on, "
 "tell the manager of the courts."
 
-#: .\templates\base.html:16
+#: .\templates\base.html:19
 msgid "Vai al contenuto"
 msgstr "Skip to content"
 
-#: .\templates\base.html:23
+#: .\templates\base.html:27
 msgid "Pagine"
 msgstr "Pages"
 
-#: .\templates\base.html:28
+#: .\templates\base.html:32
 msgid "Incassi"
 msgstr "Takings"
 
-#: .\templates\base.html:35
+#: .\templates\base.html:39
 msgid "Account"
 msgstr "Account"
 
-#: .\templates\base.html:37
+#: .\templates\base.html:41
 msgid "non letta"
 msgid_plural "non lette"
 msgstr[0] "unread"
 msgstr[1] "unread"
 
-#: .\templates\base.html:41
+#: .\templates\base.html:45
 msgid "Esci"
 msgstr "Log out"
 
-#: .\templates\base.html:56 .\templates\privacy.html:4
+#: .\templates\base.html:60 .\templates\privacy.html:4
 #: .\templates\privacy.html:9
 msgid "Informativa privacy"
 msgstr "Privacy notice"

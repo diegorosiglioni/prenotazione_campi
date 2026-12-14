@@ -260,8 +260,11 @@ a:hover {
 }
 
 .site-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   align-self: center;
-  padding: 0.75rem 0;
+  padding: 0.5rem 0;
   font-family: var(--font-sign);
   font-size: 1.625rem;
   font-weight: 700;
@@ -271,6 +274,18 @@ a:hover {
   white-space: nowrap;
   color: var(--on-band-strong);
   text-decoration: none;
+}
+
+/* The emblem's dark green vanishes on the asphalt: it sits on a light disc.
+   The padding keeps the square picture inside the circle, so no ball is cut. */
+.site-logo {
+  box-sizing: border-box;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.45rem;
+  border-radius: 50%;
+  background: var(--sheet);
 }
 
 .site-header a:hover {
@@ -405,6 +420,14 @@ a:hover {
     order: 1;
     flex-basis: 100%;
   }
+}
+
+/* The emblem above the login form, on the light page. */
+.login-logo {
+  display: block;
+  width: 8rem;
+  height: 8rem;
+  margin: 0.5rem 0 1.25rem;
 }
 
 /* ---- Footer -------------------------------------------------------------- */

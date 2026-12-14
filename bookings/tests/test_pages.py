@@ -275,7 +275,7 @@ class CalendarTests(PageTestCase):
 
     def test_rf11_tab_title_names_the_day(self):
         # U3: the title follows the day, also after a change made with HTMX.
-        title = "Mercoledì 21/10/2026 · Calendario · Prenotazione campi"
+        title = "Mercoledì 21/10/2026 · Calendario · Palle Girate"
         full = self.get(calendar_url(DAY), self.mario)
         self.assertContains(full, f"<title>{title}</title>")
         partial = self.get(calendar_url(DAY), self.mario, HX_Request="true")
@@ -403,7 +403,7 @@ class CalendarTests(PageTestCase):
         for label in ("Free", "Taken", "Your booking", "Blocked", "Not bookable"):
             with self.subTest(label=label):
                 self.assertContains(response, f"</span>{label}</li>")
-        self.assertContains(response, "<title>Wednesday 21/10/2026 · Calendar · Court booking</title>")
+        self.assertContains(response, "<title>Wednesday 21/10/2026 · Calendar · Palle Girate</title>")
         self.assertContains(
             response, '<h1 id="calendar-day" tabindex="-1">Wednesday 21/10/2026 <span class="day-when">tomorrow</span></h1>', html=True
         )
