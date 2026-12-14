@@ -92,9 +92,10 @@ def day_grid(day, viewer):
 
     can_link = viewer.is_admin or day <= last_bookable_date()
     current = now()
-    # Members cannot do anything with the past: today's past rows become one (F1).
-    hidden = 0 if viewer.is_admin else sum(1 for time in times if time <= current)
-    folded = {"start": times[0], "end": times[hidden - 1]} if hidden else None
+    # Members cannot do anything with the past: today's finished quarters become one row (F1).
+    # The quarter under way stays, so that a booking ending in it is still seen (final review D5).
+    hidden = 0 if viewer.is_admin else sum(1 for time in times if time + STEP <= current)
+    folded = {"start": times[0], "end": times[hidden - 1] + STEP} if hidden else None
 
     rows = [{"time": time, "hour": time.minute == 0, "cells": []} for time in times[hidden:]]
     for court in courts:

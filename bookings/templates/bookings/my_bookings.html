@@ -6,9 +6,10 @@
 {% block content %}
 <h1>{% translate "Le mie prenotazioni" %}</h1>
 
-<h2>{% translate "Prossime" %}</h2>
-{% include "bookings/_booking_table.html" with bookings=upcoming actions=True %}
+{# Each table takes its name from the heading above it (final review D7). #}
+<h2 id="upcoming-title">{% translate "Prossime" %}</h2>
+{% include "bookings/_booking_table.html" with bookings=upcoming actions=True labelledby="upcoming-title" %}
 
-<h2>{% translate "Passate" %}</h2>
-{% include "bookings/_booking_table.html" with bookings=past %}
+<h2 id="past-title">{% translate "Passate" %}</h2>
+{% include "bookings/_booking_table.html" with bookings=past labelledby="past-title" %}
 {% endblock %}

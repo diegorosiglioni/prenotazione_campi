@@ -1,6 +1,6 @@
 {% load i18n %}
 {# The same columns and widths in every list of bookings (F26). #}
-<table class="booking-table{% if detail_links %} booking-table-links{% endif %}">
+<table class="booking-table{% if detail_links %} booking-table-links{% endif %}"{% if labelledby %} aria-labelledby="{{ labelledby }}"{% endif %}>
   <thead>
     <tr>
       <th>{% translate "Campo" %}</th>
@@ -29,8 +29,9 @@
         {% if booking.can_cancel %}
         <a class="btn-secondary" href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></a>
         {% elif booking.too_late %}
-        <button type="button" class="btn-secondary" disabled>{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></button>
-        <span class="helptext">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
+        {# The reason below is tied to the button for screen readers (final review D8). #}
+        <button type="button" class="btn-secondary" disabled aria-describedby="cancel-help-{{ booking.pk }}">{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></button>
+        <span class="helptext" id="cancel-help-{{ booking.pk }}">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
         {% endif %}
       </td>
       {% elif detail_links %}

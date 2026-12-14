@@ -210,6 +210,26 @@ class OtherPagesTests(TestCase):
             with self.subTest(page=name):
                 self.assertContains(response, sign, count=1, html=True)
 
+    def test_layout_court_row_hidden_under_the_sign(self):
+        # Final review D14: the sign already shows the court; its row stays for screen readers only
+        # (the sign is hidden from them).
+        row = '<dt class="visually-hidden">Campo</dt><dd class="visually-hidden">Tennis 1</dd>'
+        for name, response in (
+            ("summary", self.get(self.member, "book", query="?court=tennis_1&date=2026-12-20&time=11:00")),
+            ("cancellation", self.get(self.member, "cancel_booking", self.booking.pk)),
+        ):
+            with self.subTest(page=name):
+                self.assertContains(response, row, count=1, html=True)
+
+    def test_layout_htmx_only_on_the_calendar(self):
+        # Final review D16: HTMX serves only the calendar; the cells' SemiBold is loaded in advance.
+        calendar = self.get(self.member, "calendar")
+        self.assertContains(calendar, "htmx.min.js", count=1)
+        self.assertContains(calendar, "fonts/Barlow-SemiBold.woff2", count=1)
+        for name in ("my_bookings", "account", "privacy"):
+            with self.subTest(page=name):
+                self.assertNotContains(self.get(self.member, name), "htmx.min.js")
+
     def test_layout_summary_button_without_empty_box(self):
         # Finish review (passo 6): a lone "Conferma" sits under the ticket, not in an empty box;
         # the admin's summary has fields (member, offered) and keeps its box.

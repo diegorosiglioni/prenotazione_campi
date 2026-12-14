@@ -4,7 +4,8 @@
 {# The day comes first, so that tabs and history tell the days apart (U3). #}
 {% block title %}{{ day|date:"l"|capfirst }} {{ day }} · {% translate "Calendario" %}{% endblock %}
 
-{% block scripts %}<script src="{% static 'js/calendar.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/calendar.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 {% include "bookings/_calendar.html" %}

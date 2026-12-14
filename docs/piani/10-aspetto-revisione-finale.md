@@ -1,6 +1,6 @@
 # Revisione finale 10 – Aspetto: risultati e correzioni da decidere
 
-13/12/2026 · branch `feature/aspetto` · passo 6 del piano `10-aspetto.md` · decisioni in attesa dell'utente (sezione 4)
+13/12/2026 · branch `feature/aspetto` · passo 6 del piano `10-aspetto.md` · **decisioni prese il 14/12/2026**: D1 a, D2–D16 a (applicate su `feature/aspetto-rifiniture`), D17–D26 non fatte (`decisioni.md`)
 
 Revisione fatta dopo i passi 0–5 del nuovo aspetto ("Cartelli dei campi"). Serve a decidere l'ultimo giro di correzioni prima di scrivere `DESIGN.md`. Il punto di partenza è `10-aspetto-revisione.md` (12/12/2026).
 
