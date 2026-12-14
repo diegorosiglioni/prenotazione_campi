@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% translate "Debiti e rimborsi" %}{% endblock %}
 
 {% block content %}
 <h1>{% translate "Debiti e rimborsi" %}</h1>
@@ -11,7 +12,7 @@
 {% else %}
 <p>{% translate "Nessun debito aperto." %}</p>
 {% endif %}
-<p><strong>{% blocktranslate with total=debt_total|floatformat:2 %}Totale debiti: € {{ total }}{% endblocktranslate %}</strong></p>
+<p class="total"><strong>{% blocktranslate with total=debt_total|floatformat:2 %}Totale debiti: € {{ total }}{% endblocktranslate %}</strong></p>
 
 <h2>{% translate "Rimborsi da restituire" %}</h2>
 {% if refunds %}
@@ -19,5 +20,5 @@
 {% else %}
 <p>{% translate "Nessun rimborso da restituire." %}</p>
 {% endif %}
-<p><strong>{% blocktranslate with total=refund_total|floatformat:2 %}Totale rimborsi: € {{ total }}{% endblocktranslate %}</strong></p>
+<p class="total"><strong>{% blocktranslate with total=refund_total|floatformat:2 %}Totale rimborsi: € {{ total }}{% endblocktranslate %}</strong></p>
 {% endblock %}

@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% translate "Il mio account" %}{% endblock %}
 
 {% block content %}
 <h1>{% translate "Il mio account" %}</h1>
+{# Two columns: who you are and what you owe on the left, your settings on the right. #}
+<div class="page-split">
+<div class="page-main">
 <dl class="details">
   <dt>{% translate "Nome" %}</dt><dd>{{ user.first_name }} {{ user.last_name }}</dd>
   <dt>{% translate "Codice tessera" %}</dt><dd>{{ user.card_code }}</dd>
@@ -25,11 +29,14 @@
 <p>{% translate "Nessun debito aperto." %}</p>
 {% endif %}
 {% endif %}
-
+</div>
+<div class="page-side">
 <form method="post" class="card">
   {% csrf_token %}
   {{ form.as_div }}
   <button type="submit">{% translate "Salva" %}</button>
 </form>
 <p><a href="{% url 'password_change' %}">{% translate "Cambia password" %}</a></p>
+</div>
+</div>
 {% endblock %}

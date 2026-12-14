@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% translate "Notifiche" %}{% endblock %}
 
 {% block content %}
 <h1>{% translate "Notifiche" %}</h1>
@@ -11,9 +12,9 @@
   <button type="submit" class="btn-secondary">{% translate "Segna tutte come lette" %}</button>
 </form>
 {% endif %}
-<table>
+<table class="notification-table">
   <thead>
-    <tr><th>{% translate "Data" %}</th><th>{% translate "Notifica" %}</th><th></th></tr>
+    <tr><th>{% translate "Data" %}</th><th>{% translate "Notifica" %}</th><th><span class="visually-hidden">{% translate "Azioni" %}</span></th></tr>
   </thead>
   <tbody>
     {% for item in items %}

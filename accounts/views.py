@@ -1,5 +1,6 @@
 from decimal import Decimal
 from functools import wraps
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -9,7 +10,7 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -45,7 +46,11 @@ class PasswordChangeView(SuccessMessageMixin, auth_views.PasswordChangeView):
 
 @login_required
 def home(request):
-    return redirect("calendar")
+    """The calendar, of the day asked in ?date= if any (U10)."""
+    url = reverse("calendar")
+    if request.GET.get("date"):
+        url = f"{url}?{urlencode({'date': request.GET['date']})}"
+    return redirect(url)
 
 
 @login_required

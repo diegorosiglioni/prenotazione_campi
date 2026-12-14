@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% translate "Utenti" %}{% endblock %}
 
 {% block content %}
 <h1>{% translate "Utenti" %}</h1>
-<p><a href="{% url 'staff_user_create' %}">{% translate "Nuovo tesserato" %}</a></p>
+<p><a class="btn-secondary" href="{% url 'staff_user_create' %}">{% translate "Nuovo tesserato" %}</a></p>
 <table>
   <thead>
     <tr>
@@ -12,7 +13,7 @@
       <th>{% translate "Codice tessera" %}</th>
       <th>{% translate "Scadenza tessera" %}</th>
       <th>{% translate "Stato" %}</th>
-      <th></th>
+      <th><span class="visually-hidden">{% translate "Azioni" %}</span></th>
     </tr>
   </thead>
   <tbody>

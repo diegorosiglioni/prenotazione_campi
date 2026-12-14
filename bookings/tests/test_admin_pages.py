@@ -63,11 +63,11 @@ class ToCloseTests(AdminPageTestCase):
     def test_admin4_counter_in_admin_menu(self):
         url = reverse("staff_to_close")
         # Always visible, also when everything is closed.
-        self.assertContains(self.get(reverse("notifications"), self.admin), f'<a href="{url}">Da chiudere (0)</a>', html=True)
+        self.assertContains(self.get(reverse("notifications"), self.admin), f'<a href="{url}">Da chiudere<span class="nav-count">0</span></a>', html=True)
         insert_booking(self.mario, "tennis_1", rome(2026, 10, 18, 18, 0))
         insert_booking(self.lucia, "tennis_2", rome(2026, 10, 19, 18, 0))
         insert_booking(self.lucia, "bocce", rome(2026, 10, 21, 18, 0))
-        self.assertContains(self.get(reverse("notifications"), self.admin), f'<a href="{url}">Da chiudere (2)</a>', html=True)
+        self.assertContains(self.get(reverse("notifications"), self.admin), f'<a href="{url}">Da chiudere<span class="nav-count">2</span></a>', html=True)
         self.assertNotContains(self.get(reverse("notifications"), self.mario), "Da chiudere")
 
     def test_admin4_to_close_page(self):
@@ -89,7 +89,7 @@ class ToCloseTests(AdminPageTestCase):
         insert_booking(self.lucia, "tennis_2", rome(2026, 10, 19, 18, 0))
         response = self.get(reverse("staff_to_close"), self.admin)
         self.assertContains(response, "<h1>To close</h1>", html=True)
-        self.assertContains(response, "To close (1)")
+        self.assertContains(response, 'To close<span class="nav-count">1</span>', html=True)
 
 
 class MoneyPageTests(AdminPageTestCase):
@@ -192,10 +192,12 @@ class TakingsPageTests(AdminPageTestCase):
         url = reverse("staff_takings")
         response = self.get(url, self.admin)
         html = response.content.decode()
-        nav = html[html.index('<nav class="day-nav">'):html.index("</nav>", html.index('<nav class="day-nav">'))]
+        # Piano 10, passo 5: the same head as the calendar (links in a named nav, the date field beside it).
+        head = html[html.index('<div class="day-head">'):html.index("</form>", html.index('<div class="day-head">'))]
+        nav = head[head.index('<nav class="day-links" aria-label="Giorni">'):head.index("</nav>")]
         self.assertIn(f'href="{url}?date=2026-10-19"', nav)
         self.assertIn(f'href="{url}?date=2026-10-21"', nav)
-        self.assertIn('<input type="date" id="takings-date" name="date" value="2026-10-20">', nav)
+        self.assertIn('<input type="date" id="takings-date" name="date" value="2026-10-20">', head)
 
     def test_admin11_takings_page_other_day_and_bad_date(self):
         url = reverse("staff_takings")

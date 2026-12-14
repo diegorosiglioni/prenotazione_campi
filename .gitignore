@@ -14,6 +14,10 @@ logs/
 # Materiale del corso
 LLM_Lez_*.pdf
 
+# Strumenti di Claude Code e di Impeccable (impostazioni locali e file di lavoro)
+.claude/
+.impeccable/
+
 # Produzione: configurazione reale e file statici raccolti
 .env.prod
 staticfiles/
