@@ -1,6 +1,6 @@
 # 13-1 – Pulizia di ciò che è escluso dai requisiti
 
-14/12/2026 · branch `feature/adattamento-1-pulizia` · piano **approvato** dall'utente il 14/12/2026 con le opzioni consigliate P1–P7 (registrate in `decisioni.md`); il codice si scrive in una nuova sessione
+14/12/2026 · branch `feature/adattamento-1-pulizia` · piano **approvato** dall'utente il 14/12/2026 con le opzioni consigliate P1–P7 (registrate in `decisioni.md`) · **in esecuzione**: fatti i commit 1–7 (sezione 11), verifiche nella sezione 12; mancano la prova nel browser e il commit 8
 
 Primo pezzo dell'adattamento di Django ai requisiti REQ (`piani/13-adattamento.md`, sezione 3, riga 1). Toglie dal codice le funzioni che i nuovi requisiti escludono, così i pezzi successivi non devono adattarle e i test che restano descrivono solo regole ancora valide. **Non aggiunge funzioni nuove.**
 
@@ -210,8 +210,49 @@ Per ognuna c'è l'opzione consigliata. Nessuna è "grossa" come A3 e A4: basta "
 
 ## 11. Note dall'esecuzione
 
-(Da scrivere durante il lavoro.)
+**Sessione del 14/12/2026 (interrotta dopo il commit 2 su richiesta dell'utente).**
+- Partenza verificata: database "healthy", **403 test verdi** (28,7 s). PR #20 ancora aperta (`gh pr view 20`: OPEN).
+- Commit 1 `a5f6d2d` (piano e documenti), commit 2 `3eb132d` (registro azioni).
+- **Test prima del codice (sezione 7, punto 1), eseguiti davvero.** Scritti i 4 test della 6.1 e ritoccati i 4 ★ della 6.3; tutti e 8 falliscono prima del codice, per il motivo atteso:
+  - `test_req_book_06_same_member_both_tennis_courts_in_db`: `IntegrityError` sul vincolo `booking_no_member_overlap`;
+  - `test_req_book_06_member_books_both_tennis_courts_same_time`: `DomainError: member_overlap` sulla seconda prenotazione;
+  - `test_req_book_06_same_member_two_courts_together`: una delle due richieste riceve `DomainError('member_overlap')`;
+  - `test_req_pen_04_second_strike_blocks_without_cancelling`, `test_req_pen_04_two_strikes_together_block_once`, `test_req_pen_04_late_cancellation_strike_can_block`, `test_rf29_unblock_clears_strikes_keeps_debt`: `'system_cancelled' != 'booked'` sulla prenotazione futura;
+  - `test_rf28_block_notifies_member_and_admin`: c'è una notifica `booking_system_cancelled` invece di nessuna.
+- **Ordine pratico dei test.** Per lasciare verde la suite a ogni commit, i test della 6.1 e i ★ sono stati tolti di nuovo dopo averli visti fallire (copia in una patch della sessione, non nel progetto) e vanno **riscritti** prima del commit 3 (REQ-BOOK-06) e del commit 4 (REQ-PEN-04): si rivede il fallimento e poi si scrive il codice. Come erano scritti:
+  - REQ-BOOK-06: nel test del database due `insert_booking` dello stesso socio su `tennis_1` e `tennis_2` alla stessa ora, poi 2 righe; nel test del servizio due `create_booking` alla stessa ora e `count_active_bookings(mario) == 2`; nel test di concorrenza entrambe le richieste restituiscono una `Booking` e ci sono 2 righe.
+  - REQ-PEN-04: la prenotazione in corso e quella futura restano "Prenotata", quella futura pagata resta "Pagata", `refund_amount()` è `None`, il socio non può prenotare (`account_blocked`).
+  - ★ `test_rnf04_two_strikes_together_block_once` → `test_req_pen_04_two_strikes_together_block_once` (la riga del registro, già tolta nel commit 2, diventa "1 notifica `ACCOUNT_BLOCKED`"; la futura resta "Prenotata"); `test_rf28_late_cancellation_strike_can_block` → `test_req_pen_04_late_cancellation_strike_can_block`; `test_rf29_unblock_clears_strikes_keeps_debt` e `test_rf28_block_notifies_member_and_admin` **tengono il nome** (provano lo sblocco, pezzo 10, e le notifiche interne, pezzo 2: applicazione di P5). Nell'ultimo: nessuna notifica `BOOKING_SYSTEM_CANCELLED`, la futura resta "Prenotata", il testo del blocco non contiene "annullat" (italiano) né "cancel" (inglese).
+- **Commit 2, scelte fatte nel codice.**
+  - `cancel_by_system()` perde il parametro `actor` (serviva solo al registro); le chiamate rimaste (blocco del campo, disattivazione, 2° strike) non lo passano più.
+  - I servizi tengono il parametro `actor` anche dove ora non lo usano (`create_member`, `update_member`, `set_temporary_password`, `set_price`, `remove_block`): gli autori sulle righe sono del pezzo 7.
+  - `test_rf28_strike_on_blocked_account_only_recorded`: la riga del registro è sostituita da "1 sola notifica `ACCOUNT_BLOCKED`" (sezione 6.3).
+  - In `courts/tests/test_services.py` sono già tolti `test_rnf07_block_actions_logged` e le righe del registro di `test_rf05_admin_changes_price`; il resto del file si toglie nel commit 5. Il conto per file della 6.2 resta giusto alla fine (il test dei blocchi registrati è uno degli 8 di quel file).
+  - Classe `NotificationAndLogTests` di `accounts/tests/test_privacy.py` rinominata `NotificationRetentionTests`.
+  - Traduzioni: due voci dell'informativa ritradotte, voce del registro tolta (anche la copia obsoleta `#~`), nessuna voce vuota o "fuzzy". `makemessages` ha anche riavvolto a capo tre traduzioni inglesi esistenti, senza cambiarne il testo.
+  - Restano nel database le righe di `django_content_type` e `auth_permission` dell'app `audit` (la migrazione toglie solo tabella e righe di `django_migrations`, come da P1): innocue; non si toccano senza una decisione.
+- Suite dopo il commit 2: **387 test verdi** (403 − 16: `audit` 1, `ActionLogTests` degli account 6, privacy 1, cancellazioni 3, prenotazione 3, esiti 1, blocchi registrati 1); `check` e `makemigrations --check --dry-run` senza problemi. La migrazione `accounts.0003` **non è ancora applicata** al database di sviluppo (si fa nella sezione 7, punto 4).
+
+**Sessione del 14/12/2026, sera (commit 3–7).**
+- Partenza verificata: Docker Desktop era spento (avviato da Claude), database "healthy", **387 test verdi**. PR #20 ancora aperta (`gh pr view 20`: OPEN).
+- **Commit 3 `bd18901` (REQ-BOOK-06).** I 3 test riscritti come descritto sopra falliscono prima del codice: `IntegrityError` sul vincolo `booking_no_member_overlap` (database e servizio, quest'ultimo con `DomainError: member_overlap`) e `DomainError('member_overlap')` nella prova di concorrenza. Dopo il codice un errore mio nel test del servizio: `count_active_bookings()` legge l'ora corrente, che non era fissata (0 invece di 2); corretto con `fixed_now(NOW)` come il resto del file. Tolti anche i riferimenti a RF-44 nei commenti di `bookings/models.py`, `config/settings.py` e `config/tests/test_settings.py`.
+- **Commit 4 `64957b0` (REQ-PEN-04).** Il test REQ-PEN-04 e i 4 ★ falliscono prima del codice per il motivo atteso (`'system_cancelled' != BOOKED` in 4, notifica `booking_system_cancelled` presente nel quinto). `makemessages` ha proposto per il nuovo testo del blocco una traduzione "fuzzy" sbagliata (quella di "Account bloccato…"): riscritta.
+- **Commit 5 `c5ccffb` (campi).** Oltre ai test della 6.2, ritoccato `test_rnf02_calendar_legend_in_english` (via "Blocked"), gemello inglese di `test_rf11_member_calendar_legend` della 6.3: fallito alla prima esecuzione, non era nell'elenco. Tolti anche gli stili `.datetime-pair` (usati solo dal widget della pagina dei blocchi). Il commento sul blocco delle righe in `create_booking()` ora dice che tiene in fila le richieste sullo stesso campo.
+- **Commit 6 `60ee55b` (account).** Nell'elenco dei soci la colonna "Stato" resta, con il solo "Bloccato" (serve allo sblocco, pezzo 10; lo controlla `test_rf29_unblock_from_user_page`); tolti "Attivo/Disattivato" e lo stile attenuato delle righe non attive. Aggiornati i commenti su `is_active` in `accounts/models.py` e `accounts/forms.py` e la docstring di `all_open_debts()`. Traduzione del nuovo messaggio: «The account is no longer active.» (anche qui la proposta "fuzzy" era il vecchio testo).
+- **Commit 7 `d239471` (incassi).** Come da piano; il test dei link del menu è passato a `MoneyPageTests`.
+- **Traduzioni.** A ogni commit: `makemessages`, voci nuove tradotte, copie obsolete `#~` tolte, `msgfmt -c` senza errori, nessuna voce vuota o "fuzzy", `compilemessages`. Voci tradotte: 317 → 299 (commit 5) → 291 (commit 6) → 281 (commit 7).
+- **Durata della suite.** Subito dopo l'avvio di Docker la suite ha impiegato 77–104 secondi; dal commit 5 in poi 33–45 secondi. Non indagato oltre: ambiente appena avviato.
+- **Trovato e non toccato:** `README.md` descrive ancora le funzioni tolte (incassi, disattivazione, prezzi e blocchi, registro azioni, cartella `audit/`). Non è tra i file del piano (sezione 5): **da decidere con l'utente**.
 
 ## 12. Verifiche eseguite
 
-(Da scrivere alla fine, con i risultati veri.)
+Il 14/12/2026, sul PC, dopo il commit 7.
+
+1. **Test prima del codice:** vedi sezione 11 (8 test nella prima sessione, rivisti fallire prima dei commit 3 e 4).
+2. **Suite completa: 348 test verdi** (32,7 s), come previsto. Da 403: −16 nel commit 2 (sezione 11), −0 nei commit 3 e 4 (test riscritti al posto dei vecchi), −25 nel commit 5 (pagina dei campi 12, servizi dei campi 7 rimasti dopo il commit 2, vincolo del blocco 1, concorrenza 1, prenotazione 2, calendario 1, notifica del blocco 1), −7 nel commit 6 (scheda utente 4, login 2, notifica della disattivazione 1), −7 nel commit 7 (pagina degli incassi 5, servizio 2). Totale 55, come nella sezione 6.2.
+3. `manage.py check`: nessun problema. `makemigrations --check --dry-run`: "No changes detected".
+4. **Migrazioni sul database di sviluppo:** `migrate` ha applicato `accounts.0003_drop_audit_table`, `bookings.0004_remove_member_overlap`, `courts.0003_remove_court_blocks_and_active`; `showmigrations` senza migrazioni in sospeso. Lettura prima e dopo: tabella `audit_actionlog` (42 righe) → non esiste più, nessuna riga di `audit` in `django_migrations`; tabella `courts_courtblock` (3 blocchi) → non esiste più; colonna `courts_court.is_active` → tolta; vincoli di esclusione `booking_no_court_overlap` e `booking_no_member_overlap` → resta solo il primo. Prenotazioni uguali prima e dopo: 23, di cui 4 "Annullata dal sistema" (2 `account_blocked`, 2 `court_blocked`).
+5. **Ricerca nel codice** (fuori da `.venv`, `docs/`, `.git`, `.impeccable` e dalle migrazioni vecchie): nessun risultato per `log_action`, `daily_takings`, `staff_takings`, `staff_courts`, `set_price`. Restano solo: le nuove migrazioni (`ActionLog`/`audit`, `CourtBlock`, `member_overlap` nei loro nomi), `CLAUDE.md` (si aggiorna nel commit 8), `README.md` (vedi sezione 11), `ASD-Richieste.md` e le istruzioni della skill Impeccable (`audit` con un altro significato), le scelte `SystemReason.ACCOUNT_DEACTIVATED` e `COURT_BLOCKED` con la loro traduzione e i test che le usano (tenute per P3), il commento generico di `.btn-danger` in `site.css`.
+6. **Traduzioni:** vedi sezione 11.
+7. **Prova nel browser:** *in sospeso*, l'estensione Claude in Chrome non era collegata. Fatti intanto, con il server di sviluppo e sessioni create con `force_login` (nessuna password cambiata), controlli via HTTP: `/staff/courts/` e `/staff/takings/` danno 404; menu dell'admin con Calendario, Da chiudere, Debiti e rimborsi, Utenti; legenda del calendario del socio con Libero, Occupato, La tua prenotazione, Passato; scheda e elenco dei soci senza "Attivo/Disattivato" né azioni di disattivazione; informativa senza "registro delle azioni".
+8. **REQ con un test:** REQ-BOOK-06 (3 test) e REQ-PEN-04 (3 test) compaiono nei nomi dei test.
