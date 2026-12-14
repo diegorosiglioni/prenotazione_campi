@@ -28,7 +28,8 @@
   {% endif %}
 
   <div class="calendar-sub">
-    {% if last_day %}<p class="calendar-window">{% blocktranslate with day=last_day|weekday_date %}Prenotabile fino a {{ day }}{% endblocktranslate %}</p>{% endif %}
+    {# With the notice above, the line would say the same thing twice (final review D11). #}
+    {% if last_day and corrected != "too_far" %}<p class="calendar-window">{% blocktranslate with day=last_day|weekday_date %}Prenotabile fino a {{ day }}{% endblocktranslate %}</p>{% endif %}
     {# Each sample is drawn like the cells it explains (F8). Members never see past cells: they are folded. #}
     <ul class="calendar-legend" aria-label="{% translate 'Legenda' %}">
       <li><span class="legend-swatch cell-free"></span>{% translate "Libero" %}</li>

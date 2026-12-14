@@ -10,7 +10,8 @@
 <div class="ticket">
   <p class="ticket-sign court-{{ court.code }}" aria-hidden="true"><span class="court-name">{{ court }}</span></p>
   <dl class="details">
-    <dt>{% translate "Campo" %}</dt><dd>{{ court }}</dd>
+    {# The sign above shows the court; the row stays for screen readers only (final review D14). #}
+    <dt class="visually-hidden">{% translate "Campo" %}</dt><dd class="visually-hidden">{{ court }}</dd>
     <dt>{% translate "Data" %}</dt><dd>{{ start|date:"l" }} {{ start|date }}</dd>
     <dt>{% translate "Inizio" %}</dt><dd>{{ start|time }}</dd>
     <dt>{% translate "Fine" %}</dt><dd>{{ end|time }}</dd>

@@ -294,6 +294,9 @@ class CalendarTests(PageTestCase):
             '<p class="notice" role="status">Si può prenotare fino a martedì 03/11/2026: ti mostro quel giorno.</p>',
             html=True,
         )
+        # Final review D11: with the notice, no line "Prenotabile fino a" saying the same.
+        self.assertNotContains(too_far, 'class="calendar-window"')
+        self.assertContains(self.get(calendar_url(DAY), self.mario), 'class="calendar-window"')
         past = self.get(calendar_url(datetime.date(2026, 10, 1)), self.mario)
         self.assertContains(
             past, '<p class="notice" role="status">Il giorno scelto è già passato: ti mostro oggi.</p>', html=True
@@ -308,12 +311,13 @@ class CalendarTests(PageTestCase):
 
     def test_rf08_day_links_keep_their_place(self):
         # F13: on the first and last day the links stay, disabled; F14: "Oggi" leads back to today.
+        # Final review D6: screen readers read them as disabled links (role="link").
         today = self.get(calendar_url(NOW.date()), self.mario)
-        self.assertContains(today, '<span class="day-link" aria-disabled="true">Giorno prima</span>', html=True)
-        self.assertContains(today, '<span class="day-link" aria-disabled="true">Oggi</span>', html=True)
+        self.assertContains(today, '<span class="day-link" role="link" aria-disabled="true">Giorno prima</span>', html=True)
+        self.assertContains(today, '<span class="day-link" role="link" aria-disabled="true">Oggi</span>', html=True)
         self.assertContains(today, f'href="{calendar_url(DAY)}"')
         last = self.get(calendar_url(datetime.date(2026, 11, 3)), self.mario)
-        self.assertContains(last, '<span class="day-link" aria-disabled="true">Giorno dopo</span>', html=True)
+        self.assertContains(last, '<span class="day-link" role="link" aria-disabled="true">Giorno dopo</span>', html=True)
         self.assertContains(last, f'href="{calendar_url(datetime.date(2026, 11, 2))}"')
         self.assertContains(last, f'href="{calendar_url(NOW.date())}"')
         self.assertNotContains(self.get(calendar_url(DAY), self.mario), 'aria-disabled="true"')
@@ -555,12 +559,20 @@ class MyBookingsTests(PageTestCase):
         self.assertContains(response, "<td>€ 25,00</td>", count=1, html=True)
         self.assertContains(response, "<td>€ 18,00</td>", count=1, html=True)
 
+    def test_rf12_tables_named_by_their_headings(self):
+        # Final review D7: screen readers name each table from the heading above it.
+        response = self.get(reverse("my_bookings"), self.mario)
+        self.assertContains(response, '<h2 id="upcoming-title">Prossime</h2>', html=True)
+        self.assertContains(response, '<h2 id="past-title">Passate</h2>', html=True)
+        self.assertContains(response, '<table class="booking-table" aria-labelledby="upcoming-title">')
+        self.assertContains(response, '<table class="booking-table" aria-labelledby="past-title">')
+
     def test_rf12_actions_column_has_a_header(self):
         # U8: the column of the buttons has a name for screen readers; both tables share column widths (F26).
         insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
         response = self.get(reverse("my_bookings"), self.mario)
         self.assertContains(response, '<th><span class="visually-hidden">Azioni</span></th>', count=1, html=True)
-        self.assertContains(response, '<table class="booking-table">', count=2)
+        self.assertContains(response, '<table class="booking-table" aria-labelledby=', count=2)
         # The admin's list in the member's page has the same header for its "Dettaglio" links.
         # (Since piano 10, passo 5, the strikes table above it has one too: only the list is counted.)
         html = self.get(reverse("staff_user_detail", args=[self.mario.pk]), self.admin).content.decode()
@@ -613,10 +625,12 @@ class MemberCancellationPageTests(PageTestCase):
         # F25: the same class as the active "Cancella", disabled.
         self.assertContains(
             response,
-            '<button type="button" class="btn-secondary" disabled>'
+            f'<button type="button" class="btn-secondary" disabled aria-describedby="cancel-help-{booking.pk}">'
             'Cancella<span class="visually-hidden"> Tennis 1 20/10/2026 11:30</span></button>',
             html=True,
         )
+        # Final review D8: the reason is tied to the button for screen readers.
+        self.assertContains(response, f'<span class="helptext" id="cancel-help-{booking.pk}">{explanation}</span>', html=True)
         self.assertNotContains(response, f'href="{cancel_url(booking)}"')
         # Opening the address anyway shows the rule and cancels nothing.
         response = self.post(cancel_url(booking), self.mario)

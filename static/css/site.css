@@ -840,6 +840,32 @@ table.booking-table-links {
   width: 7rem;
 }
 
+/* With a large text (em in a media query follow the size chosen in the browser) or a narrow
+   window the fixed widths would leave no room to "Stato": shares of the table instead,
+   at least a quarter of it for "Stato" (final review D3). */
+@media (max-width: 60em) {
+  .booking-table th:nth-child(1) {
+    width: 20%;
+  }
+
+  .booking-table th:nth-child(2),
+  .booking-table th:nth-child(3) {
+    width: 13%;
+  }
+
+  .booking-table th:nth-child(4) {
+    width: 11%;
+  }
+
+  .booking-table th:nth-child(6) {
+    width: 18%;
+  }
+
+  .booking-table-links th:nth-child(6) {
+    width: 11%;
+  }
+}
+
 /* The status first, when and by whom on the line below (F23). */
 .booking-status {
   display: block;
