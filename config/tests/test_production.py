@@ -132,6 +132,9 @@ class ErrorLogTests(TestCase):
         self.assertIn("RuntimeError: unexpected failure for the log test", stream.getvalue())
         # The visitor sees a plain, translated page, never the details (RNF-02).
         self.assertContains(response, "Errore imprevisto", status_code=500)
+        # It keeps the club's name and logo, without base.html (decisioni.md, 2026-12-14).
+        self.assertContains(response, "<title>Errore imprevisto · Palle Girate</title>", status_code=500)
+        self.assertContains(response, 'class="site-logo"', status_code=500)
         self.assertNotContains(response, "unexpected failure", status_code=500)
 
 

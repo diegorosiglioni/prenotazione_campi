@@ -1,7 +1,7 @@
 {% load i18n dates %}{% url 'calendar' as calendar_url %}
 {# The part HTMX replaces when the day changes (RF-11). Without JavaScript the links work as usual. #}
 {# data-title: the tab title of the day shown, set again by js/calendar.js after a change (U3). #}
-<div id="calendar" data-title="{{ day|date:'l'|capfirst }} {{ day }} · {% translate 'Calendario' %} · {% translate 'Prenotazione campi' %}">
+<div id="calendar" data-title="{{ day|date:'l'|capfirst }} {{ day }} · {% translate 'Calendario' %} · {% translate 'Palle Girate' %}">
   <div class="calendar-head">
     {# The focus comes back here after a change of day (U3). #}
     <h1 id="calendar-day" tabindex="-1">{{ day|date:"l"|capfirst }} {{ day }}{% if day == today %} <span class="day-when">{% translate "oggi" %}</span>{% elif day == tomorrow %} <span class="day-when">{% translate "domani" %}</span>{% endif %}</h1>

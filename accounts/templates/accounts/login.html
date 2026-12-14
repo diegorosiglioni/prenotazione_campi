@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% translate "Accedi" %}{% endblock %}
 
 {% block content %}
+{# The club's emblem, larger than in the bar: the first page anyone sees. Decoration only. #}
+<img class="login-logo" src="{% static 'img/logo.png' %}" alt="" width="128" height="128">
 <h1>{% translate "Accedi" %}</h1>
 <form method="post" action="{% url 'login' %}" class="card">
   {% csrf_token %}

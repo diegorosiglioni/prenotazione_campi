@@ -6,6 +6,7 @@ name the point of the review (docs/piani/10-aspetto-revisione.md) they check.
 
 import re
 
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 
@@ -154,19 +155,34 @@ class CommonPartsTests(TestCase):
                 self.assertEqual(first_link, '<a class="skip-link" href="#contenuto">Vai al contenuto</a>')
 
     def test_layout_tab_title_names_page_and_site(self):
-        # U5: "Pagina · Prenotazione campi" on every page.
+        # U5: "Pagina · Palle Girate" on every page.
         for name, response in self.pages():
             with self.subTest(page=name):
                 title = page_title(response)
-                self.assertTrue(title.endswith(" · Prenotazione campi"), title)
+                self.assertTrue(title.endswith(" · Palle Girate"), title)
                 self.assertFalse(title.startswith(" "), title)
 
+    def test_layout_logo_and_tab_icon_on_every_page(self):
+        # Name and logo of the club (decisioni.md, 2026-12-14). The logo is decoration:
+        # empty alt, the name next to it is read instead.
+        logo = f'<img class="site-logo" src="{static("img/logo.png")}" alt="" width="52" height="52">'
+        icon = f'<link rel="icon" type="image/png" href="{static("img/favicon.png")}">'
+        for name, response in self.pages():
+            with self.subTest(page=name):
+                html = response.content.decode()
+                self.assertIn(f"{logo}Palle Girate</a>", html)
+                self.assertIn(icon, html)
+
+    def test_layout_login_page_shows_large_logo(self):
+        response = self.client.get(reverse("login"))
+        self.assertContains(response, f'<img class="login-logo" src="{static("img/logo.png")}" alt=""', count=1)
+
     def test_layout_tab_title_examples(self):
-        self.assertEqual(page_title(self.client.get(reverse("login"))), "Accedi · Prenotazione campi")
+        self.assertEqual(page_title(self.client.get(reverse("login"))), "Accedi · Palle Girate")
         self.client.force_login(self.member)
         # The calendar puts the day first (U3).
-        self.assertRegex(page_title(self.client.get(reverse("calendar"))), r"^\w+ \d\d/\d\d/\d{4} · Calendario · Prenotazione campi$")
-        self.assertEqual(page_title(self.client.get(reverse("account"))), "Il mio account · Prenotazione campi")
+        self.assertRegex(page_title(self.client.get(reverse("calendar"))), r"^\w+ \d\d/\d\d/\d{4} · Calendario · Palle Girate$")
+        self.assertEqual(page_title(self.client.get(reverse("account"))), "Il mio account · Palle Girate")
 
     def test_rnf02_common_parts_in_english(self):
         self.member.language = "en"
@@ -175,7 +191,7 @@ class CommonPartsTests(TestCase):
         self.client.force_login(self.member)
         response = self.client.get(reverse("calendar"))
         self.assertContains(response, '<a class="skip-link" href="#contenuto">Skip to content</a>')
-        self.assertRegex(page_title(response), r"^\w+ \d\d/\d\d/\d{4} · Calendar · Court booking$")
+        self.assertRegex(page_title(response), r"^\w+ \d\d/\d\d/\d{4} · Calendar · Palle Girate$")
         self.assertContains(response, 'aria-label="Pages"')
         self.assertContains(response, 'aria-label="Account"')
         self.assertContains(response, '<span class="visually-hidden">unread</span>')
