@@ -52,7 +52,7 @@ Per ripartire con Claude Code basta scrivere: *"guarda docs/handoff.md e continu
 | 8. Abbellimento del sito | Unito in `develop` (PR #17), CI verde, provato nel browser | `piani/08-abbellimento.md` |
 | 9. Privacy (RNF-06) | Unito in `develop` (PR #18), provato nel browser | `piani/09-privacy.md` |
 | 10. Aspetto con Impeccable | **Chiuso senza unirlo** (D5 del lavoro 11): ultimo commit `b850d56` su `feature/aspetto` (passi 0–5 e prime correzioni del passo 6, 440 test superati il 14/12/2026). I nuovi requisiti fissano un altro aspetto (REQ-UI-16) | `piani/10-aspetto*.md` su `feature/aspetto` |
-| 11. Allineamento dei requisiti | **In corso** su `feature/requisiti-asd` (da `develop` del 14/12/2026): confronto, decisioni D1–D28 (tutte come consigliato), requisiti riscritti, decisioni registrate, nei commit del 14/12/2026; push e PR solo su richiesta | `piani/11-allineamento-requisiti.md` |
+| 11. Allineamento dei requisiti | **In corso** su `feature/requisiti-asd` (da `develop` del 14/12/2026): confronto, decisioni D1–D28 (tutte come consigliato), requisiti riscritti, decisioni registrate, piano generale della riscrittura approvato (`piani/12-riscrittura.md`, R1–R10); nei commit del 14/12/2026, PR verso `develop` aperta | `piani/11-allineamento-requisiti.md` |
 
 Rifiniture, 3 commit dal più vecchio: `ec2d9e6` (hash veloce delle password solo nei test: la suite passa da circa 400 a circa 20 secondi), `2d57a95` (errore 500 con `?date=0001-01-01` o `?date=9999-12-31` nel calendario dell'admin e negli incassi), `a097c93` (il messaggio del blocco del campo dice quante prenotazioni ha annullato), poi i documenti. Scelte prese da Claude da solo, in `decisioni.md` con la data 2026-12-11, approvate dall'utente il 12/12/2026. Verifiche: 364 test superati, `check` e `makemigrations --check` senza problemi, traduzioni senza voci vuote o "fuzzy". **Non provate nel browser.**
 
@@ -76,8 +76,8 @@ Verifiche del pezzo 4 (09/12/2026, sul PC): 224 test superati, `check` e `makemi
 
 ## Prossimi passi
 
-1. **Chiudere il lavoro 11** (`feature/requisiti-asd`): l'utente rilegge i documenti (`requisiti-prenotazione-campi.md`, `decisioni.md`, `CLAUDE.md`, questo file, `piani/11-allineamento-requisiti.md`, `ASD-Richieste.md`); push e PR verso `develop` solo su sua richiesta. La regola di `.gitignore` che esclude `.claude/` e `.impeccable/` è stata copiata anche su questo branch.
-2. **Piano della riscrittura** (lavoro 12): FastAPI, PostgreSQL 18 + Alembic, Angular, tutto in Docker con un solo comando, test su PostgreSQL vero, nessuna CI remota (D1, D21). Prima: struttura del nuovo progetto (cartella o repository, da decidere con l'utente), versioni delle librerie verificate sulla documentazione ufficiale, server di posta locale (D20), ordine dei pezzi. Poi un piano per pezzo, come per il codice Django. `specifiche-tecniche.md` va riscritto per il nuovo codice.
+1. **Chiudere il lavoro 11**: PR di `feature/requisiti-asd` verso `develop` aperta il 14/12/2026; il merge lo fa l'utente. La regola di `.gitignore` che esclude `.claude/` e `.impeccable/` è anche su questo branch.
+2. **Pezzo 1 della riscrittura** (lavoro 12): piano generale approvato in `piani/12-riscrittura.md` (9 pezzi, decisioni R1–R10 in `decisioni.md`). Dopo il merge: `git switch develop`, `git pull`, branch `feature/base-fastapi`, poi il piano `piani/12-1-base.md` con le versioni delle librerie verificate sulla documentazione ufficiale, da approvare prima di scrivere codice. `specifiche-tecniche.md` va riscritto per il nuovo codice.
 3. **Dati da chiedere all'ASD** prima di aprire il sito ai soci: titolare (nome, indirizzo, email) per l'informativa, foto dei campi e logo (`decisioni.md`, "Ipotesi aperte").
 
 **Da leggere per ripartire:** `CLAUDE.md`, questo file, `requisiti-prenotazione-campi.md`, `decisioni.md` (righe del 2026-12-14 e "Decisioni superate"), `piani/11-allineamento-requisiti.md` (sezione 2: stime per argomento).

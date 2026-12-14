@@ -133,6 +133,15 @@ Questo è l'unico elenco delle ipotesi aperte: i requisiti rimandano qui.
 | 2026-12-14 | Beneficiario (D26) | Si assegna una sola volta e solo prima dell'inizio; per cambiarlo si cancella e si riserva di nuovo. Una prenotazione fatta dall'admin per conto di un socio è del socio, che la cancella con le regole normali |
 | 2026-12-14 | Penalità scadute (D27) | Si applicano quando servono (prima di prenotare, nelle consultazioni) e con un'operazione periodica, come chiede REQ-PEN-11 |
 | 2026-12-14 | Ritardo e presenza (D28) | Il sistema non decide chi è in ritardo: lo decide chi sta all'ingresso. "Presente" si segna per tutto il giorno, anche dopo l'inizio, finché la prenotazione non è "non presente" |
+| 2026-12-14 | Riscrittura: piano generale (lavoro 12) | Piano in `piani/12-riscrittura.md`, 9 pezzi in ordine, ognuno con il suo piano da approvare. Risposta dell'utente alle decisioni R1–R10: "tutte come consigliato" |
+| 2026-12-14 | Riscrittura: cartelle e Django (R1, R2) | Nuovo codice nello stesso repository, in `backend/` e `frontend/`; il codice Django resta in radice come riferimento e si toglie nel pezzo 9 |
+| 2026-12-14 | Lingue in Angular (R3) | Strumento ufficiale di Angular (`@angular/localize`), una versione del sito per lingua; il cambio di lingua ricarica la pagina e la scelta resta nel browser |
+| 2026-12-14 | Accesso (R4, R5) | Cookie di sessione `HttpOnly`, `Secure`, `SameSite=Strict`, con il token salvato nel database solo come impronta; password con Argon2, con la libreria indicata dalla documentazione di FastAPI (verificata nel pezzo 1) |
+| 2026-12-14 | Database (R6) | SQLAlchemy 2 con Alembic |
+| 2026-12-14 | Operazioni periodiche (R7) | Worker Python scritto nel progetto, senza librerie: registro dell'ultima esecuzione nel database e recupero delle esecuzioni saltate |
+| 2026-12-14 | Sviluppo sul PC (R8) | Sistema completo con `docker compose up --build`; per lavorare, backend da `.venv` e frontend con `npx ng serve` sul PC, contro il database in Docker |
+| 2026-12-14 | Prove del frontend (R9) | Test dei componenti con lo strumento predefinito di Angular e prova nel browser con Claude in Chrome a fine pezzo; nessun framework di prove automatiche nel browser per ora |
+| 2026-12-14 | Partenza del pezzo 1 (R10) | Prima si unisce `feature/requisiti-asd` a `develop` (PR, merge dell'utente); il pezzo 1 parte da `develop` |
 
 ## Decisioni superate dal 2026-12-14
 
