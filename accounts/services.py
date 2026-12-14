@@ -3,7 +3,6 @@ import datetime
 from django.db import transaction
 
 from accounts.models import LoginAttempt, User, normalize_card_code
-from audit.services import log_action
 from bookings.models import Booking, SystemReason
 from bookings.services.booking import cancel_by_system
 from common.clock import now
@@ -36,28 +35,10 @@ def clear_failed_logins(card_code):
     LoginAttempt.objects.filter(card_code=card_code).delete()
 
 
-# Admin actions on members (RNF-07): each one runs in a transaction, locks the member's row
-# and writes the action log. Passwords never reach the log.
-
-SNAPSHOT_FIELDS = (
-    "card_code",
-    "first_name",
-    "last_name",
-    "card_expiry",
-    "email",
-    "phone",
-    "language",
-    "is_active",
-    "is_blocked",
-    "must_change_password",
-)
+# Admin actions on members: each one runs in a transaction and locks the member's row.
 
 # The language is the member's own choice (RF-55): the admin sets it only at creation.
 EDITABLE_FIELDS = ("card_code", "first_name", "last_name", "card_expiry", "email", "phone")
-
-
-def member_snapshot(member):
-    return {field: getattr(member, field) for field in SNAPSHOT_FIELDS}
 
 
 def _lock(member):
@@ -66,20 +47,16 @@ def _lock(member):
 
 @transaction.atomic
 def create_member(actor, data, temporary_password):
-    member = User.objects.create_member(password=temporary_password, **data)
-    log_action(actor, "user_created", member, after=member_snapshot(member))
-    return member
+    return User.objects.create_member(password=temporary_password, **data)
 
 
 @transaction.atomic
 def update_member(actor, member, data):
     member = _lock(member)
-    before = member_snapshot(member)
     for field in EDITABLE_FIELDS:
         setattr(member, field, data[field])
     member.card_code = normalize_card_code(member.card_code)
     member.save()
-    log_action(actor, "user_updated", member, before=before, after=member_snapshot(member))
     return member
 
 
@@ -87,33 +64,29 @@ def update_member(actor, member, data):
 def set_temporary_password(actor, member, password):
     """New temporary password (RF-32, RF-33). Django ends the member's open sessions."""
     member = _lock(member)
-    before = member_snapshot(member)
     member.set_password(password)
     member.must_change_password = True
     member.save()
-    log_action(actor, "temporary_password_set", member, before=before, after=member_snapshot(member))
     return member
 
 
 @transaction.atomic
 def deactivate_member(actor, member):
     """The account can no longer log in, and its bookings not started yet are cancelled (RF-40)."""
-    member = _set_active(actor, member, False, "user_deactivated")
-    cancel_by_system(Booking.objects.filter(member=member), SystemReason.ACCOUNT_DEACTIVATED, actor)
+    member = _set_active(member, False)
+    cancel_by_system(Booking.objects.filter(member=member), SystemReason.ACCOUNT_DEACTIVATED)
     return member
 
 
 @transaction.atomic
 def reactivate_member(actor, member):
-    return _set_active(actor, member, True, "user_reactivated")
+    return _set_active(member, True)
 
 
-def _set_active(actor, member, active, action):
+def _set_active(member, active):
     member = _lock(member)
     if member.is_active == active:
         return member
-    before = member_snapshot(member)
     member.is_active = active
     member.save()
-    log_action(actor, action, member, before=before, after=member_snapshot(member))
     return member

@@ -13,18 +13,17 @@ from django.db.models import Exists, OuterRef
 from django.utils import timezone
 
 from accounts.models import LoginAttempt, User
-from audit.models import ActionLog
 from bookings.models import Booking, Movement, Strike
 from bookings.services.payments import booking_debt, member_debt, refund_amount, refunds_due
 from common.clock import now
 from notifications.models import Notification
 
 # Date of the current text of the privacy notice: update it when the notice changes.
-PRIVACY_NOTICE_DATE = datetime.date(2026, 12, 12)
+PRIVACY_NOTICE_DATE = datetime.date(2026, 12, 14)
 
 LOGIN_ATTEMPT_HOURS = 24
 NOTIFICATION_MONTHS = 12
-HISTORY_MONTHS = 24  # bookings with their payments and strikes, and the admin action log
+HISTORY_MONTHS = 24  # bookings with their payments and strikes
 CARD_EXPIRED_MONTHS = 24  # then the member's account is anonymized
 
 
@@ -43,7 +42,6 @@ class PurgeResult:
     sessions: int = 0
     notifications: int = 0
     bookings: int = 0
-    action_logs: int = 0
     anonymized_members: int = 0
 
 
@@ -99,6 +97,5 @@ def purge_old_data():
                 created_at__lt=months_before(instant, NOTIFICATION_MONTHS)
             ).delete()[0],
             bookings=_purge_bookings(history_cutoff),
-            action_logs=ActionLog.objects.filter(created_at__lt=history_cutoff).delete()[0],
             anonymized_members=_anonymize_members(instant),
         )

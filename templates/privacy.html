@@ -28,7 +28,7 @@
   <li>{% translate "Prenotazioni: campo, giorno, orario, prezzo, stato ed eventuali cancellazioni con il loro motivo." %}</li>
   <li>{% translate "Pagamenti in contanti registrati in sede, debiti, rimborsi e strike." %}</li>
   <li>{% translate "Avvisi interni del sito (notifiche)." %}</li>
-  <li>{% translate "Per la sicurezza: i tentativi di accesso non riusciti con il codice tessera usato, e il registro delle azioni dell'admin." %}</li>
+  <li>{% translate "Per la sicurezza: i tentativi di accesso non riusciti con il codice tessera usato." %}</li>
 </ul>
 <p>{% blocktranslate trimmed %}
   Il sito non registra il tuo indirizzo IP, non usa strumenti di statistica o pubblicità e non riceve
@@ -73,7 +73,7 @@
     Notifiche: {{ months }} mesi.
   {% endblocktranslate %}</li>
   <li>{% blocktranslate trimmed with months=history_months %}
-    Prenotazioni, con i loro pagamenti e strike, e registro delle azioni dell'admin: {{ months }} mesi.
+    Prenotazioni, con i loro pagamenti e strike: {{ months }} mesi.
     Una prenotazione con un debito ancora aperto, uno strike attivo o un rimborso da restituire resta
     finché la questione non è chiusa.
   {% endblocktranslate %}</li>

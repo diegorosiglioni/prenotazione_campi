@@ -6,7 +6,6 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Movement, Strike
 from bookings.services.booking import create_booking
 from bookings.services.cancellation import cancel_booking
@@ -172,23 +171,6 @@ class EffectsTests(CancellationTestCase):
         with fixed_now(NOW):
             create_booking(self.mario, self.mario, court("basketball"), start)
 
-    def test_rnf07_admin_cancellation_logged(self):
-        booking = insert_booking(self.mario, "tennis_1", START)
-        self.cancel(self.admin, booking, reason="Pioggia")
-        log = ActionLog.objects.get()
-        self.assertEqual((log.actor, log.action, log.object_id), (self.admin, "booking_cancelled", booking.pk))
-        self.assertEqual(log.before["status"], "booked")
-        self.assertEqual(log.after["status"], "cancelled")
-        self.assertEqual(log.after["admin_reason"], "Pioggia")
-        # Italian time, also for a booking read back from the database (observation 1 of piece 3).
-        self.assertEqual(log.after["start"], "2026-10-20T12:00:00+02:00")
-        self.assertEqual(log.after["cancelled_at"], "2026-10-20T10:00:00+02:00")
-
-    def test_rnf07_member_cancellation_not_logged(self):
-        booking = insert_booking(self.mario, "tennis_1", START)
-        self.cancel(self.mario, booking)
-        self.assertFalse(ActionLog.objects.exists())
-
 
 class LateCancellationChoicesTests(CancellationTestCase):
     """Charge and strike chosen by the admin in the last 2 hours (RF-17)."""
@@ -256,12 +238,6 @@ class LateCancellationChoicesTests(CancellationTestCase):
         future.refresh_from_db()
         self.assertTrue(self.mario.is_blocked)
         self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)
-
-    def test_rnf07_late_cancellation_logs_charge_and_strike(self):
-        booking = self.late(insert_booking(self.mario, "tennis_1", START), charge=True, strike=True)
-        log = ActionLog.objects.get(action="booking_cancelled", object_id=booking.pk)
-        self.assertEqual([m["kind"] for m in log.after["movements"]], ["charge"])
-        self.assertEqual([s["kind"] for s in log.after["strikes"]], ["late_cancellation"])
 
     def paid(self):
         booking = insert_booking(self.mario, "tennis_1", START)

@@ -2,7 +2,6 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Strike, SystemReason
 from bookings.services.booking import create_booking
 from bookings.services.outcomes import set_outcome
@@ -10,6 +9,7 @@ from bookings.services.payments import member_debt, refund_amount
 from bookings.services.sanctions import active_strikes, remove_strike, unblock_member
 from bookings.tests.helpers import court, insert_booking, rome
 from common.clock import fixed_now
+from notifications.models import Notification
 
 NOW = rome(2026, 10, 20, 10, 0)
 
@@ -60,7 +60,6 @@ class SecondStrikeTests(SanctionsTestCase):
         self.assertEqual(in_progress.status, Booking.Status.BOOKED)
         # The paid booking cancelled by the system must be refunded (RF-48).
         self.assertEqual(refund_amount(paid_future), paid_future.price)
-        self.assertEqual(ActionLog.objects.filter(action="user_blocked").count(), 1)
         with fixed_now(NOW), self.assertRaisesMessage(Exception, "account_blocked"):
             create_booking(self.mario, self.mario, court("bocce"), rome(2026, 10, 27, 18, 0))
 
@@ -70,7 +69,8 @@ class SecondStrikeTests(SanctionsTestCase):
         self.mario.refresh_from_db()
         self.assertTrue(self.mario.is_blocked)
         self.assertEqual(active_strikes(self.mario).count(), 3)
-        self.assertEqual(ActionLog.objects.filter(action="user_blocked").count(), 1)
+        # Blocked once: one block notice only.
+        self.assertEqual(Notification.objects.filter(user=self.mario, kind=Notification.Kind.ACCOUNT_BLOCKED).count(), 1)
 
 
 class RemovalAndUnblockTests(SanctionsTestCase):
@@ -84,7 +84,6 @@ class RemovalAndUnblockTests(SanctionsTestCase):
         self.reload(self.mario, strike)
         self.assertEqual((strike.removed_at, strike.removal_cause), (NOW, Strike.RemovalCause.MANUAL))
         self.assertTrue(self.mario.is_blocked)
-        self.assertEqual(ActionLog.objects.filter(action="strike_removed").count(), 1)
 
     def test_rf29_unblock_clears_strikes_keeps_debt(self):
         first, second = self.past(18), self.past(19)
@@ -103,7 +102,6 @@ class RemovalAndUnblockTests(SanctionsTestCase):
         self.assertEqual(member_debt(self.mario), first.price + second.price)
         # Cancelled bookings do not come back (RF-29).
         self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)
-        self.assertEqual(ActionLog.objects.filter(action="user_unblocked").count(), 1)
         with fixed_now(NOW):
             create_booking(self.mario, self.mario, court("bocce"), rome(2026, 10, 27, 18, 0))
 

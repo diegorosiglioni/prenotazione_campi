@@ -5,7 +5,6 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Movement, Strike, SystemReason
 from bookings.services.booking import cancel_by_system
 from bookings.services.cancellation import cancel_booking
@@ -80,8 +79,6 @@ class SettlementTests(PaymentsTestCase):
         # The settlement does not unblock the account (RF-39).
         self.mario.refresh_from_db()
         self.assertTrue(self.mario.is_blocked)
-        log = ActionLog.objects.get(action="settlement_registered")
-        self.assertEqual(log.object_id, first.pk)
 
     def test_rf54_settlement_refused_without_debt(self):
         paid, no_show = self.past(18), self.past(19)
@@ -146,4 +143,3 @@ class RefundTests(PaymentsTestCase):
         refund = Movement.objects.get(kind=Movement.Kind.REFUND)
         self.assertEqual((refund.amount, refund.created_by), (booking.price, self.admin))
         self.assertIsNone(refund_amount(booking))
-        self.assertTrue(ActionLog.objects.filter(action="refund_registered", object_id=booking.pk).exists())

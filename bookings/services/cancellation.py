@@ -6,9 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
 from accounts.models import User
-from audit.services import log_action
 from bookings.models import ADMIN_REASON_MAX_LENGTH, Booking, Movement, Strike
-from bookings.services.booking import booking_money_snapshot
 from bookings.services.payments import notify_if_debt_opened
 from bookings.services.sanctions import block_if_second_strike, record_strike
 from common.clock import now
@@ -76,7 +74,6 @@ def cancel_booking(actor, booking, reason="", charge=False, strike=False):
         # Nothing to charge on an offered booking (decision of 2026-12-09).
         raise ValueError("An offered booking cannot be charged.")
 
-    before = booking_money_snapshot(booking)
     booking.status = status
     booking.cancelled_by = actor
     booking.cancelled_at = now()
@@ -93,7 +90,6 @@ def cancel_booking(actor, booking, reason="", charge=False, strike=False):
         )
     new_strike = record_strike(booking, Strike.Kind.LATE_CANCELLATION) if strike else None
     if by_admin:
-        log_action(actor, "booking_cancelled", booking, before=before, after=booking_money_snapshot(booking))
         notify(booking.member_id, Notification.Kind.BOOKING_CANCELLED, reason=reason, **booking_params(booking))
     if charge:
         # A paid booking has no debt: the payment covers the charge (RF-17).

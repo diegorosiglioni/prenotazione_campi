@@ -7,8 +7,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from accounts.models import User
-from audit.services import log_action
-from bookings.models import Booking, Movement, Strike
+from bookings.models import Booking
 from common.clock import now
 from common.errors import DomainError
 from courts.models import Court, CourtBlock
@@ -60,41 +59,6 @@ def count_active_bookings(member):
     """Booked, paid or offered bookings that have not ended yet (RF-09)."""
     return Booking.objects.filter(member=member, status__in=Booking.ACTIVE_STATUSES, end__gt=now()).count()
 
-
-def _local_or_none(instant):
-    return timezone.localtime(instant) if instant is not None else None
-
-
-def booking_snapshot(booking):
-    """Values written to the action log. Instants in Italian time, also when read back from the database."""
-    return {
-        "member": booking.member_id,
-        "court": booking.court.code,
-        "start": _local_or_none(booking.start),
-        "end": _local_or_none(booking.end),
-        "price": booking.price,
-        "status": booking.status,
-        "system_reason": booking.system_reason,
-        "admin_reason": booking.admin_reason,
-        "cancelled_by": booking.cancelled_by_id,
-        "cancelled_at": _local_or_none(booking.cancelled_at),
-        "outcome_by": booking.outcome_by_id,
-        "outcome_at": _local_or_none(booking.outcome_at),
-    }
-
-
-def booking_money_snapshot(booking):
-    """booking_snapshot plus the booking's movements and strikes, for actions that change money or strikes."""
-    snapshot = booking_snapshot(booking)
-    snapshot["movements"] = [
-        {"kind": m.kind, "amount": m.amount, "voided_at": _local_or_none(m.voided_at)}
-        for m in Movement.objects.filter(booking=booking).order_by("created_at", "pk")
-    ]
-    snapshot["strikes"] = [
-        {"kind": s.kind, "removed_at": _local_or_none(s.removed_at), "removal_cause": s.removal_cause}
-        for s in Strike.objects.filter(booking=booking).order_by("created_at", "pk")
-    ]
-    return snapshot
 
 
 @transaction.atomic
@@ -148,7 +112,6 @@ def create_booking(actor, member, court, start, offered=False):
         raise DomainError(code) from error
 
     if by_admin:
-        log_action(actor, "booking_created", booking, after=booking_snapshot(booking))
         notify(member, Notification.Kind.BOOKING_CREATED, offered=offered, **booking_params(booking))
     return booking
 
@@ -175,11 +138,10 @@ def _constraint_name(error):
     return getattr(diag, "constraint_name", None)
 
 
-def cancel_by_system(bookings, reason, actor=None):
+def cancel_by_system(bookings, reason):
     """Cancel the bookings of `bookings` that have not started yet, with a fixed reason (RF-14, RF-28, RF-40).
 
     Call it inside the caller's transaction, after locking the rows that come first in the lock order.
-    When an admin action caused it, each cancelled booking is written to the action log (RNF-07).
     Each member is notified of each cancelled booking.
     """
     cancelled = []
@@ -190,14 +152,11 @@ def cancel_by_system(bookings, reason, actor=None):
         .order_by("pk")
     )
     for booking in to_cancel:
-        before = booking_snapshot(booking)
         booking.status = Booking.Status.SYSTEM_CANCELLED
         booking.system_reason = reason
         booking.cancelled_by = None
         booking.cancelled_at = now()
         booking.save()
-        if actor is not None:
-            log_action(actor, "booking_system_cancelled", booking, before=before, after=booking_snapshot(booking))
         notify(booking.member_id, Notification.Kind.BOOKING_SYSTEM_CANCELLED, reason=reason, **booking_params(booking))
         cancelled.append(booking)
     return cancelled

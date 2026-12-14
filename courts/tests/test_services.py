@@ -4,7 +4,6 @@ from decimal import Decimal
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking
 from bookings.services.booking import create_booking
 from bookings.tests.helpers import court, insert_booking, rome
@@ -43,9 +42,6 @@ class PriceTests(CourtServiceTestCase):
             services.set_price(self.admin, tennis, Decimal("20.00"))
         tennis.refresh_from_db()
         self.assertEqual(tennis.price, Decimal("20.00"))
-        entry = ActionLog.objects.get()
-        self.assertEqual((entry.actor, entry.action, entry.object_id), (self.admin, "price_changed", tennis.pk))
-        self.assertEqual((entry.before["price"], entry.after["price"]), ("18.00", "20.00"))
 
 
 class BlockTests(CourtServiceTestCase):
@@ -104,21 +100,3 @@ class BlockTests(CourtServiceTestCase):
         # The slot can be booked again.
         with fixed_now(NOW):
             create_booking(self.lucia, self.lucia, court("tennis_1"), rome(2026, 10, 21, 18, 0))
-
-    def test_rnf07_block_actions_logged(self):
-        booking = insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
-        block = self.block("tennis_1", rome(2026, 10, 21, 8, 0), rome(2026, 10, 21, 23, 0))
-        block_pk = block.pk
-        self.remove(block)
-        entries = list(ActionLog.objects.order_by("pk"))
-        self.assertEqual(
-            [(e.action, e.object_type, e.object_id) for e in entries],
-            [
-                ("court_blocked", "courts.courtblock", block_pk),
-                ("booking_system_cancelled", "bookings.booking", booking.pk),
-                ("court_block_removed", "courts.courtblock", block_pk),
-            ],
-        )
-        self.assertEqual(entries[1].before["status"], "booked")
-        self.assertEqual(entries[1].after["status"], "system_cancelled")
-        self.assertEqual(entries[2].before["court"], "tennis_1")

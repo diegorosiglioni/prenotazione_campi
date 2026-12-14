@@ -19,7 +19,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 
 
 # django.contrib.admin is left out on purpose: it would let data be edited without the
-# service rules (RF-45) and without the action log (RNF-07).
+# service rules (RF-45).
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -33,7 +33,6 @@ INSTALLED_APPS = [
     "courts",
     "bookings",
     "notifications",
-    "audit",
 ]
 
 MIDDLEWARE = [

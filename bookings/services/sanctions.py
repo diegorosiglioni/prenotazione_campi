@@ -2,11 +2,8 @@
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.utils import timezone
 
 from accounts.models import User
-from accounts.services import member_snapshot
-from audit.services import log_action
 from bookings.models import Booking, Strike, SystemReason
 from bookings.services.booking import cancel_by_system
 from common.clock import now
@@ -52,10 +49,8 @@ def block_if_second_strike(actor, member_id, new_strike=None):
 
 def _block(actor, member):
     """The member can no longer book; bookings not started yet are cancelled by the system (RF-28)."""
-    before = member_snapshot(member)
     member.is_blocked = True
     member.save()
-    log_action(actor, "user_blocked", member, before=before, after=member_snapshot(member))
     notify(member, Notification.Kind.ACCOUNT_BLOCKED)
     admin = User.objects.filter(role=User.Role.ADMIN).first()
     if admin is not None:
@@ -66,7 +61,7 @@ def _block(actor, member):
             name=f"{member.first_name} {member.last_name}",
             card_code=member.card_code,
         )
-    cancel_by_system(Booking.objects.filter(member=member), SystemReason.ACCOUNT_BLOCKED, actor)
+    cancel_by_system(Booking.objects.filter(member=member), SystemReason.ACCOUNT_BLOCKED)
 
 
 def withdraw_strike(strike, cause):
@@ -84,15 +79,6 @@ def withdraw_active_strike(booking, cause):
     return strike
 
 
-def _strike_snapshot(strike):
-    return {
-        "booking": strike.booking_id,
-        "kind": strike.kind,
-        "removed_at": strike.removed_at and timezone.localtime(strike.removed_at),
-        "removal_cause": strike.removal_cause,
-    }
-
-
 @transaction.atomic
 def remove_strike(actor, strike):
     """The admin removes a strike by hand; the account stays blocked (RF-52)."""
@@ -102,9 +88,7 @@ def remove_strike(actor, strike):
     strike = Strike.objects.select_for_update().get(pk=strike.pk)
     if not strike.is_active:
         return strike
-    before = _strike_snapshot(strike)
     withdraw_strike(strike, Strike.RemovalCause.MANUAL)
-    log_action(actor, "strike_removed", strike, before=before, after=_strike_snapshot(strike))
     return strike
 
 
@@ -116,14 +100,9 @@ def unblock_member(actor, member):
     member = User.objects.select_for_update().get(pk=member.pk)
     if not member.is_blocked:
         return member
-    before = member_snapshot(member)
     member.is_blocked = False
     member.save()
-    removed = []
     for strike in active_strikes(member).select_for_update().order_by("pk"):
         withdraw_strike(strike, Strike.RemovalCause.UNBLOCK)
-        removed.append(strike.pk)
-    after = member_snapshot(member) | {"strikes_removed": removed}
-    log_action(actor, "user_unblocked", member, before=before, after=after)
     notify(member, Notification.Kind.ACCOUNT_UNBLOCKED)
     return member

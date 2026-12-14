@@ -14,9 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import User
-from audit.services import log_action
 from bookings.models import Booking, Movement, Strike
-from bookings.services.booking import booking_money_snapshot
 from bookings.services.sanctions import withdraw_active_strike
 from common.errors import DomainError
 from notifications.models import Notification
@@ -185,13 +183,11 @@ def register_settlement(actor, booking):
     debt = booking_debt(booking)
     if debt <= 0:
         raise DomainError("no_debt_to_settle")
-    before = booking_money_snapshot(booking)
     Movement.objects.create(
         member_id=booking.member_id, booking=booking, kind=Movement.Kind.SETTLEMENT, amount=debt, created_by=actor
     )
     # The account stays blocked until the admin unblocks it (RF-39, RF-29).
     strike = withdraw_active_strike(booking, Strike.RemovalCause.SETTLEMENT)
-    log_action(actor, "settlement_registered", booking, before=before, after=booking_money_snapshot(booking))
     if strike is not None:
         notify(
             booking.member_id,
@@ -209,9 +205,7 @@ def register_refund(actor, booking):
     amount = refund_amount(booking)
     if amount is None:
         raise DomainError("no_refund_due")
-    before = booking_money_snapshot(booking)
     Movement.objects.create(
         member_id=booking.member_id, booking=booking, kind=Movement.Kind.REFUND, amount=amount, created_by=actor
     )
-    log_action(actor, "refund_registered", booking, before=before, after=booking_money_snapshot(booking))
     return booking

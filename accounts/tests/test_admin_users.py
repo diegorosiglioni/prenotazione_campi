@@ -1,13 +1,10 @@
 import datetime
-from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts import services
 from accounts.models import User
 from accounts.tests.helpers import PASSWORD, make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Strike
 from bookings.services.cancellation import cancel_booking
 from bookings.services.outcomes import set_outcome
@@ -193,8 +190,6 @@ class EditMemberTests(AdminUserTestCase):
         for booking in (started, past):
             booking.refresh_from_db()
             self.assertEqual(booking.status, Booking.Status.BOOKED)
-        actions = list(ActionLog.objects.order_by("pk").values_list("action", flat=True))
-        self.assertEqual(actions, ["user_deactivated", "booking_system_cancelled", "booking_system_cancelled"])
 
     def test_rf20_user_page_lists_member_bookings(self):
         upcoming = insert_booking(self.member, "tennis_1", rome(2026, 10, 21, 18, 0))
@@ -258,73 +253,6 @@ class AccessTests(TestCase):
         for url in self.staff_urls(member):
             with self.subTest(url=url):
                 self.assertRedirects(self.client.get(url), f"{reverse('login')}?next={url}")
-
-
-class ActionLogTests(AdminUserTestCase):
-    def last_log(self):
-        return ActionLog.objects.latest("pk")
-
-    def test_rnf07_create_logged(self):
-        self.client.post(reverse("staff_user_create"), member_data())
-        member = User.objects.get(card_code="XYZ9")
-        log = self.last_log()
-        self.assertEqual(
-            (log.actor, log.action, log.object_type, log.object_id),
-            (self.admin, "user_created", "accounts.user", member.pk),
-        )
-        self.assertIsNone(log.before)
-        self.assertEqual(log.after["card_code"], "XYZ9")
-        self.assertEqual(log.after["card_expiry"], "2027-06-30")
-
-    def test_rnf07_update_logged_with_before_and_after(self):
-        member = make_member(card_code="ABC1")
-        self.client.post(self.detail_url(member), update_data(member, card_expiry="31/12/2028"))
-        log = self.last_log()
-        self.assertEqual(log.action, "user_updated")
-        self.assertEqual(log.before["card_expiry"], "2027-12-31")
-        self.assertEqual(log.after["card_expiry"], "2028-12-31")
-
-    def test_rnf07_deactivate_and_reactivate_logged(self):
-        member = make_member(card_code="ABC1")
-        self.client.post(self.detail_url(member), {"action": "deactivate"})
-        log = self.last_log()
-        self.assertEqual(log.action, "user_deactivated")
-        self.assertEqual((log.before["is_active"], log.after["is_active"]), (True, False))
-        self.client.post(self.detail_url(member), {"action": "reactivate"})
-        self.assertEqual(self.last_log().action, "user_reactivated")
-
-    def test_rnf07_password_never_logged(self):
-        member = make_member(card_code="ABC1")
-        self.client.post(reverse("staff_user_create"), member_data())
-        self.client.post(
-            self.detail_url(member), {"action": "password", "password1": TEMPORARY, "password2": TEMPORARY}
-        )
-        self.assertEqual(self.last_log().action, "temporary_password_set")
-        member.refresh_from_db()
-        for log in ActionLog.objects.all():
-            text = f"{log.before} {log.after}"
-            self.assertNotIn(TEMPORARY, text)
-            self.assertNotIn(member.password, text)
-            self.assertNotIn("pbkdf2", text)
-
-    def test_rnf07_action_and_log_in_same_transaction(self):
-        member = make_member(card_code="ABC1")
-        with mock.patch.object(services, "log_action", side_effect=RuntimeError("log failed")):
-            with self.assertRaises(RuntimeError):
-                services.deactivate_member(self.admin, member)
-        member.refresh_from_db()
-        # The log failed, so the deactivation was rolled back too.
-        self.assertIs(member.is_active, True)
-
-    def test_rnf07_no_log_for_own_password_and_language(self):
-        member = make_member(card_code="ABC1")
-        self.client.force_login(member)
-        self.client.post(
-            reverse("password_change"),
-            {"old_password": PASSWORD, "new_password1": "nuova-pass-1", "new_password2": "nuova-pass-1"},
-        )
-        self.client.post(reverse("account"), {"language": "en"})
-        self.assertFalse(ActionLog.objects.exists())
 
 
 class StrikesAndDebtPageTests(AdminUserTestCase):

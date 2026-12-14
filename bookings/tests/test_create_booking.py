@@ -6,7 +6,6 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking
 from bookings.services.booking import create_booking
 from bookings.tests.helpers import court, insert_booking, rome
@@ -215,24 +214,3 @@ class AvailabilityTests(CreateBookingTestCase):
         for actor in (self.mario, self.admin):
             with self.subTest(actor=actor.card_code), self.assert_refused("member_overlap"):
                 self.book(actor, self.mario, "football", rome(2026, 10, 21, 17, 30))
-
-
-class ActionLogTests(CreateBookingTestCase):
-    def test_rnf07_admin_booking_logged(self):
-        booking = self.book(self.admin, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0), offered=True)
-        entry = ActionLog.objects.get()
-        self.assertEqual((entry.actor, entry.action), (self.admin, "booking_created"))
-        self.assertEqual((entry.object_type, entry.object_id), ("bookings.booking", booking.pk))
-        self.assertEqual(entry.after["status"], "offered")
-        self.assertEqual(entry.after["member"], self.mario.pk)
-
-    def test_rnf07_member_booking_not_logged(self):
-        self.book(self.mario, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
-        self.assertFalse(ActionLog.objects.exists())
-
-    def test_rnf07_refused_booking_leaves_nothing(self):
-        self.book(self.lucia, self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
-        with self.assert_refused("slot_taken"):
-            self.book(self.admin, self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
-        self.assertEqual(Booking.objects.count(), 1)
-        self.assertFalse(ActionLog.objects.exists())

@@ -6,7 +6,6 @@ from django.db import connection
 from django.test import TransactionTestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Movement, Strike
 from bookings.services.booking import create_booking
 from bookings.services.cancellation import cancel_booking
@@ -122,8 +121,6 @@ class SimultaneousCancellationTests(ConcurrencyTestCase):
         booking.refresh_from_db()
         winner = next(r for r in results if isinstance(r, Booking))
         self.assertEqual(booking.cancelled_by, winner.cancelled_by)
-        # The action log matches the cancellation that really happened.
-        self.assertEqual(ActionLog.objects.filter(action="booking_cancelled").count(), int(winner.cancelled_by == admin))
 
 
 class SimultaneousOutcomeTests(ConcurrencyTestCase):
@@ -160,5 +157,4 @@ class SimultaneousOutcomeTests(ConcurrencyTestCase):
         # The lock on the member puts the two strikes in line: the second one blocks, exactly once (RF-28).
         self.assertEqual(Strike.objects.filter(member=mario, removed_at__isnull=True).count(), 2)
         self.assertTrue(mario.is_blocked)
-        self.assertEqual(ActionLog.objects.filter(action="user_blocked").count(), 1)
         self.assertEqual(future.status, Booking.Status.SYSTEM_CANCELLED)

@@ -4,9 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
 from accounts.models import User
-from audit.services import log_action
 from bookings.models import Booking, Movement, Strike
-from bookings.services.booking import booking_money_snapshot
 from bookings.services.payments import notify_if_debt_opened
 from bookings.services.sanctions import block_if_second_strike, record_strike, withdraw_active_strike
 from common.clock import now
@@ -117,12 +115,10 @@ def set_outcome(actor, booking, status):
         raise DomainError("invalid_transition")
     if _too_early(booking, status):
         raise DomainError("outcome_too_early")
-    before = booking_money_snapshot(booking)
     _save_outcome(actor, booking, status)
     new_strike = _apply(actor, booking, status)
-    log_action(actor, "booking_outcome_set", booking, before=before, after=booking_money_snapshot(booking))
     notify_if_debt_opened(booking)
-    # A new strike may block the account (RF-28), logged after the outcome itself.
+    # A new strike may block the account (RF-28), after the outcome itself is saved.
     block_if_second_strike(actor, booking.member_id, new_strike)
     return booking
 
@@ -139,7 +135,6 @@ def correct_outcome(actor, booking, status):
     if _is_settled(booking) and status not in SANCTIONED:
         # Cash already counted on the day of the settlement (decision of 2026-12-09).
         raise DomainError("outcome_settled")
-    before = booking_money_snapshot(booking)
     _save_outcome(actor, booking, status)
     new_strike = None
     if old in SANCTIONED and status in SANCTIONED:
@@ -150,7 +145,6 @@ def correct_outcome(actor, booking, status):
     else:
         _undo(booking, old)
         new_strike = _apply(actor, booking, status)
-    log_action(actor, "booking_outcome_corrected", booking, before=before, after=booking_money_snapshot(booking))
     if new_strike is not None:
         notify_if_debt_opened(booking)
     block_if_second_strike(actor, booking.member_id, new_strike)

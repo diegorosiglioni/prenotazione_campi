@@ -6,7 +6,6 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Movement
 from bookings.services.cancellation import cancel_booking
 from bookings.services.outcomes import set_outcome
@@ -120,7 +119,6 @@ class MoneyPageTests(AdminPageTestCase):
         response = self.post(url, self.admin, {"action": "settle", "booking": self.debt.pk})
         self.assertRedirects(response, url, fetch_redirect_response=False)
         self.assertTrue(self.debt.movements.filter(kind=Movement.Kind.SETTLEMENT).exists())
-        self.assertTrue(ActionLog.objects.filter(action="settlement_registered", object_id=self.debt.pk).exists())
         # A second click (an old page) shows the broken rule.
         self.client.force_login(self.admin)
         with fixed_now(NOW):

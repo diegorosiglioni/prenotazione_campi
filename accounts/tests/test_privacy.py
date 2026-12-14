@@ -14,7 +14,6 @@ from django.urls import reverse
 from accounts.models import LoginAttempt, User
 from accounts.privacy import months_before, purge_old_data
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Movement, Strike
 from bookings.tests.helpers import insert_booking, rome
 from common.clock import fixed_now
@@ -73,26 +72,13 @@ class LoginAttemptAndSessionTests(PurgeTestCase):
         self.assertEqual(list(Session.objects.values_list("session_key", flat=True)), [valid.session_key])
 
 
-class NotificationAndLogTests(PurgeTestCase):
+class NotificationRetentionTests(PurgeTestCase):
     def test_rnf06_notifications_kept_12_months(self):
         old = Notification.objects.create(user=self.mario, kind="card_expiring", created_at=rome(2025, 12, 11))
         recent = Notification.objects.create(user=self.mario, kind="card_expiring", created_at=rome(2025, 12, 13))
         self.assertEqual(purge().notifications, 1)
         self.assertEqual(list(Notification.objects.values_list("pk", flat=True)), [recent.pk])
         self.assertNotEqual(old.pk, recent.pk)
-
-    def test_rnf06_action_log_kept_24_months(self):
-        old = ActionLog.objects.create(
-            actor=self.admin, action="user_updated", object_type="accounts.user", object_id=1,
-            created_at=rome(2024, 12, 11),
-        )
-        recent = ActionLog.objects.create(
-            actor=self.admin, action="user_updated", object_type="accounts.user", object_id=1,
-            created_at=rome(2024, 12, 13),
-        )
-        self.assertEqual(purge().action_logs, 1)
-        self.assertFalse(ActionLog.objects.filter(pk=old.pk).exists())
-        self.assertTrue(ActionLog.objects.filter(pk=recent.pk).exists())
 
 
 class BookingRetentionTests(PurgeTestCase):

@@ -14,7 +14,6 @@ class Command(BaseCommand):
             (_("Sessioni scadute cancellate: %(count)d"), result.sessions),
             (_("Notifiche cancellate: %(count)d"), result.notifications),
             (_("Prenotazioni cancellate: %(count)d"), result.bookings),
-            (_("Righe del registro azioni cancellate: %(count)d"), result.action_logs),
             (_("Tesserati resi anonimi: %(count)d"), result.anonymized_members),
         ]
         for text, count in lines:

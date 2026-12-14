@@ -6,7 +6,6 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
 from accounts.tests.helpers import make_admin, make_member
-from audit.models import ActionLog
 from bookings.models import Booking, Movement, Strike
 from bookings.services.outcomes import allowed_corrections, correct_outcome, set_outcome
 from bookings.services.payments import booking_debt, register_settlement
@@ -210,19 +209,3 @@ class CorrectionTests(OutcomeTestCase):
             unblock_member(self.admin, self.mario)
         self.correct(second, S.UNPAID)
         self.assertFalse(active_strikes(self.mario).exists())
-
-
-class OutcomeLogTests(OutcomeTestCase):
-    def test_rnf07_outcomes_logged(self):
-        booking = insert_booking(self.mario, "tennis_1", PAST)
-        self.set(booking, S.NO_SHOW)
-        self.correct(booking, S.PAID)
-        logs = list(ActionLog.objects.filter(object_id=booking.pk).order_by("pk"))
-        self.assertEqual([log.action for log in logs], ["booking_outcome_set", "booking_outcome_corrected"])
-        first, second = logs
-        self.assertEqual((first.before["status"], first.after["status"]), ("booked", "no_show"))
-        self.assertEqual(first.after["outcome_at"], "2026-10-20T10:00:00+02:00")
-        self.assertEqual([m["kind"] for m in first.after["movements"]], ["charge"])
-        self.assertEqual([s["kind"] for s in first.after["strikes"]], ["no_show"])
-        self.assertEqual(second.after["movements"][0]["voided_at"], "2026-10-20T10:00:00+02:00")
-        self.assertEqual(second.after["strikes"][0]["removal_cause"], "correction")

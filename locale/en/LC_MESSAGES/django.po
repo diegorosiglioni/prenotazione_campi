@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:28+0100\n"
+"POT-Creation-Date: 2026-12-14 18:06+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -95,11 +95,6 @@ msgid "Prenotazioni cancellate: %(count)d"
 msgstr "Bookings deleted: %(count)d"
 
 #: .\accounts\management\commands\purge_old_data.py:17
-#, python-format
-msgid "Righe del registro azioni cancellate: %(count)d"
-msgstr "Action log rows deleted: %(count)d"
-
-#: .\accounts\management\commands\purge_old_data.py:18
 #, python-format
 msgid "Tesserati resi anonimi: %(count)d"
 msgstr "Members anonymized: %(count)d"
@@ -1454,10 +1449,8 @@ msgstr "The site's internal notices (notifications)."
 #: .\templates\privacy.html:31
 msgid ""
 "Per la sicurezza: i tentativi di accesso non riusciti con il codice tessera "
-"usato, e il registro delle azioni dell'admin."
-msgstr ""
-"For security: failed login attempts with the card code used, and the log of "
-"the admin's actions."
+"usato."
+msgstr "For security: failed login attempts with the card code used."
 
 #: .\templates\privacy.html:33
 msgid ""
@@ -1496,8 +1489,8 @@ msgid ""
 "Nome, cognome e dati della tessera servono per usare il servizio; email e "
 "telefono sono facoltativi."
 msgstr ""
-"First name, last name and card data are needed to use the service; email "
-"and phone are optional."
+"First name, last name and card data are needed to use the service; email and "
+"phone are optional."
 
 #: .\templates\privacy.html:53
 msgid "Decisioni automatiche"
@@ -1525,11 +1518,11 @@ msgid ""
 "che tratta i dati solo per conto del titolare. I dati non vengono venduti né "
 "trasferiti fuori dall'Unione Europea."
 msgstr ""
-"The data are seen by the club staff who use the admin account. Other "
-"members only see in the calendar whether a court is taken, never who booked "
-"it. The site is hosted by a server provider in the European Union, which "
-"handles the data only on behalf of the controller. The data are not sold or "
-"transferred outside the European Union."
+"The data are seen by the club staff who use the admin account. Other members "
+"only see in the calendar whether a court is taken, never who booked it. The "
+"site is hosted by a server provider in the European Union, which handles the "
+"data only on behalf of the controller. The data are not sold or transferred "
+"outside the European Union."
 
 #: .\templates\privacy.html:67
 msgid "Per quanto tempo li teniamo"
@@ -1548,14 +1541,13 @@ msgstr "Notifications: %(months)s months."
 #: .\templates\privacy.html:75
 #, python-format
 msgid ""
-"Prenotazioni, con i loro pagamenti e strike, e registro delle azioni "
-"dell'admin: %(months)s mesi. Una prenotazione con un debito ancora aperto, "
-"uno strike attivo o un rimborso da restituire resta finché la questione non "
-"è chiusa."
+"Prenotazioni, con i loro pagamenti e strike: %(months)s mesi. Una "
+"prenotazione con un debito ancora aperto, uno strike attivo o un rimborso da "
+"restituire resta finché la questione non è chiusa."
 msgstr ""
-"Bookings, with their payments and strikes, and the log of the admin's "
-"actions: %(months)s months. A booking with a debt still open, an active "
-"strike or a refund to give back stays until the matter is closed."
+"Bookings, with their payments and strikes: %(months)s months. A booking "
+"with a debt still open, an active strike or a refund to give back stays "
+"until the matter is closed."
 
 #: .\templates\privacy.html:80
 #, python-format
@@ -1585,9 +1577,9 @@ msgid ""
 "profilazione o di terze parti."
 msgstr ""
 "The site only uses technical cookies it needs to work: the session cookie, "
-"which expires after %(minutes)s minutes of inactivity, the one that "
-"protects forms and the one that remembers the chosen language. No profiling "
-"or third-party cookies."
+"which expires after %(minutes)s minutes of inactivity, the one that protects "
+"forms and the one that remembers the chosen language. No profiling or third-"
+"party cookies."
 
 #: .\templates\privacy.html:94
 msgid "I tuoi diritti"
