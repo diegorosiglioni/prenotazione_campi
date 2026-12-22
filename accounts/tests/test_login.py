@@ -125,15 +125,18 @@ class LoginTests(TestCase):
         self.member.save()
         self.assert_logged_in(self.login("ABC1"), self.member)
 
-    def test_rf31_member_lands_on_calendar(self):
+    def test_rf31_member_lands_on_home(self):
+        # After login: the start page with one button per sport (no longer a redirect to the calendar).
         response = self.login("ABC1")
         self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
-        self.assertRedirects(self.client.get(reverse("home")), reverse("calendar"))
+        self.assertContains(self.client.get(reverse("home")), reverse("sport_calendar", args=["tennis"]))
 
-    def test_rf31_admin_lands_on_calendar(self):
+    def test_rf31_admin_lands_on_home(self):
         make_admin()
         self.login("ADMIN")
-        self.assertRedirects(self.client.get(reverse("home")), reverse("calendar"))
+        home = self.client.get(reverse("home"))
+        self.assertContains(home, reverse("sport_calendar", args=["tennis"]))
+        self.assertContains(home, f'href="{reverse("calendar")}"')
 
     def test_rf31_logout(self):
         self.client.force_login(self.member)

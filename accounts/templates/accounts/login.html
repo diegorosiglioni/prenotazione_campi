@@ -3,26 +3,65 @@
 {% block title %}{% translate "Accedi" %}{% endblock %}
 
 {% block content %}
-{# The club's emblem, larger than in the bar: the first page anyone sees. Decoration only. #}
-<img class="login-logo" src="{% static 'img/logo.png' %}" alt="" width="128" height="128">
-<h1>{% translate "Accedi" %}</h1>
-<form method="post" action="{% url 'login' %}" class="card">
-  {% csrf_token %}
-  {{ form.as_div }}
-  <input type="hidden" name="next" value="{{ next }}">
-  <button type="submit">{% translate "Accedi" %}</button>
-</form>
+<div class="login-shell">
+  {% comment %}Decoration only, hidden from screen readers: the club's balls spin around its emblem
+  ("Palle Girate"), on a pitch whose lines draw themselves. CSS only; with "reduce motion" the scene
+  stands still.{% endcomment %}
+  <div class="login-hero" aria-hidden="true">
+    <svg class="login-pitch" viewBox="0 0 400 560" preserveAspectRatio="none" focusable="false">
+      <rect x="14" y="14" width="372" height="532" rx="10"/>
+      <path d="M14 280h372"/>
+      <circle cx="200" cy="280" r="70"/>
+      <path d="M120 14v70h160V14M120 546v-70h160v70"/>
+      <circle cx="200" cy="280" r="4" class="spot"/>
+    </svg>
 
-<form method="post" action="{% url 'set_language' %}" class="language-selector">
-  {% csrf_token %}
-  {% get_available_languages as LANGUAGES %}
-  <input type="hidden" name="next" value="{{ request.get_full_path }}">
-  <label for="id_language">{% translate "Lingua" %}</label>
-  <select name="language" id="id_language">
-    {% for code, name in LANGUAGES %}
-    <option value="{{ code }}"{% if code == LANGUAGE_CODE %} selected{% endif %}>{{ name }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit" class="btn-secondary">{% translate "Cambia lingua" %}</button>
-</form>
+    <div class="login-stage">
+      <div class="login-orbit">
+        <span class="orbit-ball" style="--angle: 0deg">{% include "bookings/_sport_icon.html" with code="football" %}</span>
+        <span class="orbit-ball" style="--angle: 90deg">{% include "bookings/_sport_icon.html" with code="tennis" %}</span>
+        <span class="orbit-ball" style="--angle: 180deg">{% include "bookings/_sport_icon.html" with code="basketball" %}</span>
+        <span class="orbit-ball" style="--angle: 270deg">{% include "bookings/_sport_icon.html" with code="bocce" %}</span>
+      </div>
+      {# The club's emblem, larger than in the bar: the first page anyone sees. Decoration only. #}
+      <img class="login-logo" src="{% static 'img/logo.png' %}" alt="" width="128" height="128">
+    </div>
+
+    <p class="login-brand"><span style="--i: 0">P</span><span style="--i: 1">a</span><span style="--i: 2">l</span><span style="--i: 3">l</span><span style="--i: 4">e</span> <span style="--i: 6">G</span><span style="--i: 7">i</span><span style="--i: 8">r</span><span style="--i: 9">a</span><span style="--i: 10">t</span><span style="--i: 11">e</span></p>
+
+    {# A running band with the four sports, like the board of a sports ground. Shown twice for a seamless loop. #}
+    <div class="login-ticker">
+      <div class="login-ticker-track">
+        {% for round in "12" %}
+        <span class="court-football">{% translate "Calcio" %}</span><span class="court-tennis">{% translate "Tennis" %}</span><span class="court-basketball">{% translate "Pallacanestro" %}</span><span class="court-bocce">{% translate "Bocce" %}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="login-panel">
+    <h1>{% translate "Accedi" %}</h1>
+    <form method="post" action="{% url 'login' %}" class="card">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">{% translate "Accedi" %}</button>
+    </form>
+
+    <form method="post" action="{% url 'set_language' %}" class="language-selector">
+      {% csrf_token %}
+      {% get_available_languages as LANGUAGES %}
+      {# Each language in its own words, "English" and "Italiano", as anyone looks for it (final review D17). #}
+      {% get_language_info_list for LANGUAGES as languages %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <label for="id_language">{% translate "Lingua" %}</label>
+      <select name="language" id="id_language">
+        {% for language in languages %}
+        <option value="{{ language.code }}" lang="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected{% endif %}>{{ language.name_local|capfirst }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn-secondary">{% translate "Cambia lingua" %}</button>
+    </form>
+  </div>
+</div>
 {% endblock %}

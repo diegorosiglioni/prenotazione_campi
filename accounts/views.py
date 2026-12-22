@@ -1,3 +1,4 @@
+import datetime
 from decimal import Decimal
 from functools import wraps
 from urllib.parse import urlencode
@@ -46,11 +47,21 @@ class PasswordChangeView(SuccessMessageMixin, auth_views.PasswordChangeView):
 
 @login_required
 def home(request):
-    """The calendar, of the day asked in ?date= if any (U10)."""
-    url = reverse("calendar")
-    if request.GET.get("date"):
-        url = f"{url}?{urlencode({'date': request.GET['date']})}"
-    return redirect(url)
+    """The start page: one big button per sport, opening its calendar; for the admin also the
+    calendar of all the courts. A day asked in ?date= (U10) is kept in every link."""
+    from bookings.calendar import sports
+    from bookings.services.booking import last_bookable_date
+
+    try:
+        day = datetime.date.fromisoformat(request.GET.get("date") or "")
+    except ValueError:
+        day = None
+    context = {
+        "sports": sports(),
+        "query": f"?{urlencode({'date': day.isoformat()})}" if day else "",
+        "last_day": None if request.user.is_admin else last_bookable_date(),
+    }
+    return render(request, "accounts/home.html", context)
 
 
 @login_required

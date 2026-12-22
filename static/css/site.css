@@ -1,8 +1,10 @@
-/* Site style, desktop layout only (RNF-01). Hand-written, no libraries.
-   Direction "Cartelli dei campi" (docs/decisioni.md, piano 10): a dark asphalt band over a pale
-   sheet-metal ground; each court owns one flat enamel colour; blue only for what is yours and
-   your actions; yellow and black stripes only for blocked courts. 4px corners, 2px outlines,
-   no shadows. Every colour lives in the variables below (U9). */
+/* Site style. Hand-written, no libraries, no external resources.
+   Direction "Palle Girate, campo da gioco": the club's emblem sets the palette (deep forest green,
+   cream, sage); a dark green band on top with a stripe in the four court colours; white cards with
+   soft shadows on a warm pale ground; each court keeps one colour of its own; yours is the forest
+   green with a check; blocked courts keep the yellow and black barrier stripes. Every state of the
+   calendar has its own pattern, icon and word, so colour is never the only clue.
+   Every colour lives in the variables below; icons are inline SVG in this file (no requests). */
 
 /* ---- Fonts: Barlow by Jeremy Tribby, SIL OFL 1.1 (static/fonts/) ---------- */
 
@@ -46,68 +48,133 @@
   font-display: swap;
 }
 
-/* ---- Colours and sizes ---------------------------------------------------- */
+/* ---- Colours, sizes and icons ---------------------------------------------- */
 
 :root {
-  /* Ground and band. */
-  --asphalt: #1f2429;
-  --asphalt-raised: #323a42;
-  --sheet: #f3f4f1;
+  /* The emblem: deep forest, cream, sage. */
+  --forest-950: #041f14;
+  --forest-900: #062a1c;
+  --forest-800: #0b3a26;
+  --forest-700: #14532d;
+  --forest-600: #0c3f22; /* hover of the main buttons: darker, never lighter */
+  --cream: #f4f1dc;
+  --cream-strong: #fbf9ee;
+  --sage: #80a060;
+  --sage-soft: #e3eed6;
+  --sage-faint: #f1f6ea;
+  --lime: #b9e07a; /* accents and the focus ring on the dark band */
+
+  /* Ground and surfaces. */
+  --page: #f5f4ec;
   --surface: #fff;
-  --surface-sunken: #e6e8e3;
-  --row-hover: #f7f8f5;
+  --surface-sunken: #eceee6;
+  --row-hover: #f7f9f2;
 
-  /* Text: ink 17:1 on the sheet, muted 6:1. */
-  --ink: #15181c;
-  --muted: #565c63;
-  --on-band: #e6e8e4;
-  --on-band-strong: #fff;
-  --on-colour: #fff; /* text on blue, red and the court colours */
+  /* Text: ink 14.7:1 on the page, muted 6.5:1. */
+  --ink: #10241b;
+  --muted: #4d5b53;
+  --on-band: #c9d8bd;
+  --on-band-strong: var(--cream);
+  --on-colour: #fff;
 
-  /* Lines: decorative hairlines, and control edges at least 3:1 against white (U2). */
-  --line: #c9ccc6;
-  --line-faint: #e1e3de;
-  --edge: #5f655d;
-  --disabled-edge: #b3b7b0;
-  --disabled-text: #686d67;
+  /* Lines: hairlines for decoration, edges of controls at least 3:1 against white. */
+  --line: #dcdfd3;
+  --line-faint: #e9ebe3;
+  --edge: #6b7a70;
+  --hour-line: #7d8b80;
+  --disabled-edge: #c3c9bf;
+  --disabled-text: #66716a;
 
-  /* Court enamels: each colour means one court and nothing else. */
-  --court-calcio: #1f6b3a;
-  --court-tennis: #a8432a;
-  --court-pallacanestro: #b4550f;
-  --court-bocce: #7a5f14;
+  /* Court colours: each one means one court and nothing else (white text 5:1 or more). */
+  --court-calcio: #1f7a3c;
+  --court-tennis: #b3472a;
+  --court-pallacanestro: #b0520a;
+  --court-bocce: #866a12;
 
   /* Yours: your bookings, your actions, the keyboard focus. */
-  --yours: #1d4f91;
-  --yours-dark: #163d70;
-  --selection: #c9d6ea;
-  --yours-soft: #e9eff7; /* unread notifications */
+  --yours: var(--forest-700);
+  --yours-dark: var(--forest-600);
+  --selection: #dcebc8;
+  --yours-soft: var(--sage-faint);
 
-  /* Blocked courts only. */
-  --barrier: #f2c200;
-  --barrier-soft: #fff3b0;
-
-  /* Whole hours in the calendar grid. */
-  --hour-line: #8e948b;
-
-  /* Taken slots: grey hatch. */
-  --taken: #d3d6d0;
-  --taken-hatch: #8e948b; /* 3:1 against white, as the hour line */
+  /* Taken by someone else, blocked, not bookable. */
+  --taken: #e4e7dc;
+  --taken-hatch: #c9cfc2;
+  --barrier: #f5c400;
+  --barrier-soft: #fff4c2;
 
   /* Actions that cancel or deactivate, and errors. */
-  --danger: #b0172d;
-  --danger-dark: #8c1224;
-  --danger-soft: #fbeaec;
+  --danger: #b42318;
+  --danger-dark: #8f1c13;
+  --danger-soft: #fdecea;
+  --warning-soft: #fff6db;
+  --warning-edge: #c99a06;
 
-  /* Shapes and type. */
-  --radius: 4px;
-  --outline: 2px;
-  --focus: 3px solid var(--yours);
+  /* Shapes, depth and type. */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgb(6 42 28 / 0.08);
+  --shadow: 0 1px 2px rgb(6 42 28 / 0.06), 0 6px 18px -6px rgb(6 42 28 / 0.14);
+  --shadow-lg: 0 2px 4px rgb(6 42 28 / 0.06), 0 18px 40px -12px rgb(6 42 28 / 0.25);
+  --focus-colour: var(--forest-700);
+  --focus: 3px solid var(--focus-colour);
   --font: "Barlow", system-ui, "Segoe UI", sans-serif;
   --font-sign: "Barlow Condensed", "Barlow", system-ui, sans-serif;
-  --page-inset: 2.5rem;
+  --page-inset: clamp(1rem, 3vw, 2.5rem);
+  --page-width: 90rem;
   --panel: 34rem; /* boxes with a form or a summary */
   --content: 72rem; /* tables and two-column pages */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Icons (24 px line drawings), used as masks so that they take the colour of the text. */
+  --i-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='17' rx='2.5'/%3E%3Cpath d='M16 2.5v4M8 2.5v4M3 10h18'/%3E%3Cpath d='M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01'/%3E%3C/svg%3E");
+  --i-to-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='18' rx='2'/%3E%3Cpath d='M9 2.5h6v3H9z'/%3E%3Cpath d='m9 14 2 2 4-4'/%3E%3C/svg%3E");
+  --i-money: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5'/%3E%3Cpath d='M17 14h.01'/%3E%3C/svg%3E");
+  --i-takings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M7 16v1M11 11v6M15 7v10M19 12v5'/%3E%3C/svg%3E");
+  --i-users: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21a7 7 0 0 1 14 0'/%3E%3Cpath d='M16 4.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4-6.3'/%3E%3C/svg%3E");
+  --i-courts: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='2'/%3E%3Cpath d='M12 5v14M2 9.5h3v5H2M22 9.5h-3v5h3'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3C/svg%3E");
+  --i-bookings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10a2 2 0 0 0 0 4v2.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V14a2 2 0 0 0 0-4z'/%3E%3Cpath d='M14 5.5v2M14 11v2M14 16.5v2'/%3E%3C/svg%3E");
+  --i-bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E");
+  --i-user: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
+  --i-logout: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='m16 17 5-5-5-5M21 12H9'/%3E%3C/svg%3E");
+  --i-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  --i-person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='12' cy='7.5' r='4.5'/%3E%3Cpath d='M3.5 21.5a8.5 8.5 0 0 1 17 0z'/%3E%3C/svg%3E");
+  --i-ban: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m5.7 5.7 12.6 12.6'/%3E%3C/svg%3E");
+  --i-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E");
+  --i-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+  --i-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+  --i-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  --i-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='2.5' fill='black'/%3E%3C/svg%3E");
+  --i-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5h.01'/%3E%3C/svg%3E");
+  --i-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E");
+}
+
+/* One icon drawn in the colour of the text: the element sets --icon. */
+.nav-group > a::before,
+.site-header .logout::before,
+.day-links > :first-child::before,
+.day-links > :nth-child(2):not(:last-child)::before,
+.day-links > :last-child::after,
+.calendar-window::before,
+.cell-free a::before,
+.cell-label::before,
+.legend-swatch::before,
+.messages li::before,
+.notice::before,
+.error-box::before,
+.status-badge::before,
+tr[class^="status-"] .booking-status::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  vertical-align: -0.18em;
 }
 
 /* ---- Base: sizes in rem, from the text size chosen in the browser (U6) ----- */
@@ -118,26 +185,31 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  font-family: var(--font);
-  font-size: 1.0625rem;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--ink);
-  background: var(--sheet);
-}
-
-/* The page scrollbar in the site's greys, not the browser's (the calendar is a long page). */
 html {
-  scrollbar-color: var(--edge) var(--sheet);
+  scrollbar-color: var(--edge) var(--page);
   /* Room for the scrollbar always kept: the top bar does not move between pages (F16). */
   scrollbar-gutter: stable;
 }
 
 /* In the calendar the court signs stay in view: a cell reached with Tab stops below them (B1). */
 html:has(table.calendar) {
-  scroll-padding-top: 6.5rem;
+  scroll-padding-top: 7rem;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+  background:
+    radial-gradient(60rem 22rem at 85% -6rem, rgb(128 160 96 / 0.16), transparent 70%),
+    var(--page);
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
@@ -146,29 +218,32 @@ html:has(table.calendar) {
 }
 
 main {
-  max-width: 90rem;
-  min-height: 60vh;
-  padding: 1.75rem var(--page-inset) 3rem;
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 2rem var(--page-inset) 3.5rem;
 }
 
 h1,
 h2 {
   font-family: var(--font-sign);
-  line-height: 1.1;
+  line-height: 1.08;
   text-wrap: balance;
+  color: var(--forest-900);
 }
 
 h1 {
-  margin: 0 0 1.25rem;
-  font-size: 2.5rem;
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.25rem, 1.6rem + 1.6vw, 3rem);
   font-weight: 700;
   letter-spacing: 0.005em;
 }
 
 h2 {
-  margin: 2.25rem 0 0.75rem;
-  font-size: 1.625rem;
-  font-weight: 600;
+  margin: 2.5rem 0 0.875rem;
+  font-size: 1.75rem;
+  font-weight: 700;
   letter-spacing: 0.01em;
 }
 
@@ -190,17 +265,21 @@ b {
 }
 
 a {
-  color: var(--yours);
+  color: var(--forest-700);
+  font-weight: 600;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color 0.15s, text-decoration-color 0.15s;
 }
 
 a:hover {
-  color: var(--yours-dark);
+  color: var(--forest-600);
+  text-decoration-color: currentColor;
   text-decoration-thickness: 2px;
 }
 
-/* The focus is always visible: a thick blue ring on the light ground (F7, U1). */
+/* The focus is always visible: a thick green ring with a gap (U1). */
 :focus-visible {
   outline: var(--focus);
   outline-offset: 2px;
@@ -230,289 +309,339 @@ a:hover {
 /* "Vai al contenuto": hidden until it gets the keyboard focus (U4). */
 .skip-link {
   position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 10;
-  padding: 0.5rem 0.875rem;
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 20;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  color: var(--forest-900);
+  font-weight: 700;
   text-decoration: none;
-  transform: translateY(-200%);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-250%);
 }
 
 .skip-link:focus {
   transform: none;
 }
 
-/* ---- Top bar: one dark band; the current tab joins the page ---------------- */
+/* ---- Top bar: a dark green band; the current page a cream pill ------------- */
 
 .site-header {
-  display: flex;
-  align-items: flex-end;
-  gap: 0 2.5rem;
-  min-height: 4.25rem;
-  padding: 0 var(--page-inset);
-  background: var(--asphalt);
+  position: relative;
+  background:
+    radial-gradient(40rem 12rem at 0% 0%, rgb(128 160 96 / 0.22), transparent 70%),
+    linear-gradient(115deg, var(--forest-950), var(--forest-800) 60%, var(--forest-900));
   color: var(--on-band);
+  box-shadow: 0 6px 20px -12px rgb(4 31 20 / 0.6);
+  /* Stays in place while pages change (see the page transitions at the end). */
+  view-transition-name: site-header;
+}
+
+/* The four court colours as a running stripe under the band. */
+.site-header::after {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg,
+    var(--court-calcio) 0 25%, var(--court-tennis) 25% 50%,
+    var(--court-pallacanestro) 50% 75%, var(--court-bocce) 75% 100%);
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  max-width: var(--page-width);
+  min-height: 4.75rem;
+  margin-inline: auto;
+  padding: 0.625rem var(--page-inset);
 }
 
 .site-name {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  align-self: center;
-  padding: 0.5rem 0;
   font-family: var(--font-sign);
-  font-size: 1.625rem;
+  font-size: 1.75rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--on-band-strong);
   text-decoration: none;
 }
 
-/* The emblem's dark green vanishes on the asphalt: it sits on a light disc.
+.site-name:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* The emblem's dark green vanishes on the band: it sits on a cream disc with a sage ring.
    The padding keeps the square picture inside the circle, so no ball is cut. */
 .site-logo {
-  box-sizing: border-box;
   flex: none;
   width: 3.25rem;
   height: 3.25rem;
-  padding: 0.45rem;
+  padding: 0.4rem;
   border-radius: 50%;
-  background: var(--sheet);
+  background: var(--cream);
+  box-shadow: 0 0 0 3px rgb(128 160 96 / 0.55), 0 4px 12px rgb(0 0 0 / 0.3);
+  transition: transform 0.4s var(--ease);
 }
 
-.site-header a:hover {
-  color: var(--on-band-strong);
+.site-name:hover .site-logo {
+  transform: rotate(-12deg) scale(1.05);
 }
 
-/* Inside the band the focus ring is white. */
-.site-header :focus-visible {
-  outline-color: var(--on-band-strong);
+/* Inside the band the focus ring is lime. */
+.site-header {
+  --focus: 3px solid var(--lime);
 }
 
 .nav-group {
   display: flex;
-  align-items: flex-end;
-}
-
-.nav-main {
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem;
 }
 
-.nav-main a {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.9375rem 1.25rem 1.0625rem;
-  border-radius: var(--radius) var(--radius) 0 0;
-  color: var(--on-band);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.nav-main a:hover {
-  background: var(--asphalt-raised);
-}
-
-/* The current page: a tab cut from the page's own sheet. */
-.nav-main a[aria-current="page"] {
-  background: var(--sheet);
-  color: var(--ink);
-}
-
-.nav-main a[aria-current="page"]:focus-visible {
-  outline-color: var(--ink);
-  outline-offset: -6px;
-}
-
-.nav-account {
-  align-self: center;
-  align-items: center;
-  gap: 0.75rem;
-  margin-left: auto;
-}
-
-.nav-account a,
+.nav-group > a,
 .site-header .logout {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.375rem;
-  border-radius: var(--radius);
+  gap: 0.5rem;
+  padding: 0.5625rem 0.9375rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--on-band);
-  font-size: 1rem;
-  font-weight: 500;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.15;
   text-decoration: none;
   white-space: nowrap;
-}
-
-.nav-account a:hover,
-.site-header .logout:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.nav-account a[aria-current="page"] {
-  color: var(--on-band-strong);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
-}
-
-.site-header .logout {
-  border: 0;
-  background: none;
-  font-family: inherit;
   cursor: pointer;
+  box-shadow: none;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
-/* A number in a small white plate: unread notifications, bookings to close (F36). */
+.nav-group > a:hover,
+.site-header .logout:hover {
+  background: rgb(244 241 220 / 0.1);
+  color: var(--on-band-strong);
+  text-decoration: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.nav-group > a::before {
+  opacity: 0.85;
+}
+
+/* The current page: a cream pill, like a ball on the pitch. */
+.nav-group > a[aria-current="page"] {
+  background: var(--cream);
+  color: var(--forest-900);
+  box-shadow: 0 2px 10px -2px rgb(0 0 0 / 0.35);
+}
+
+.nav-group > a[aria-current="page"]::before {
+  opacity: 1;
+}
+
+.nav-group > a[aria-current="page"]:focus-visible {
+  outline-color: var(--lime);
+}
+
+.nav-main .nav-group > a {
+  font-size: 1.125rem;
+}
+
+.nav-account {
+  margin-left: auto;
+}
+
+.nav-account .nav-group > a,
+.site-header .logout {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* The menu links have no class of their own: each icon follows the page the link opens. */
+/* "Calendario" opens the start page with the sports: always the first page link. */
+.nav-main > a:first-child { --icon: var(--i-calendar); }
+.nav-group > a[href$="/staff/to-close/"] { --icon: var(--i-to-close); }
+.nav-group > a[href$="/staff/money/"] { --icon: var(--i-money); }
+.nav-group > a[href$="/staff/takings/"] { --icon: var(--i-takings); }
+.nav-group > a[href$="/staff/users/"] { --icon: var(--i-users); }
+.nav-group > a[href$="/staff/courts/"] { --icon: var(--i-courts); }
+.nav-group > a[href$="/bookings/"] { --icon: var(--i-bookings); }
+.nav-group > a[href$="/notifications/"] { --icon: var(--i-bell); }
+.nav-group > a[href$="/account/"] { --icon: var(--i-user); }
+.site-header .logout { --icon: var(--i-logout); }
+
+/* A number in a small lime badge: unread notifications, bookings to close (F36). */
 .nav-count {
   display: inline-block;
   min-width: 1.6em;
-  padding: 0.1em 0.4em;
-  border-radius: var(--radius);
-  background: var(--on-band-strong);
-  color: var(--ink);
-  font-size: 0.9375rem;
+  padding: 0.1em 0.45em;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--forest-950);
+  font-size: 0.875rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.25;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-/* On the light current tab the plate turns dark. */
-.nav-main a[aria-current="page"] .nav-count {
-  background: var(--ink);
-  color: var(--on-band-strong);
+/* On the cream pill the badge turns dark. */
+.nav-group > a[aria-current="page"] .nav-count {
+  background: var(--forest-800);
+  color: var(--cream);
 }
 
-/* When the band is too narrow for one row: name and account above, tabs below.
+/* When the band is too narrow for one row: name and account above, pages below.
    In rem, so a bigger browser text size switches earlier. */
-@media (max-width: 64rem) {
-  .site-header {
-    flex-wrap: wrap;
-  }
-
-  .site-header .nav-main {
+@media (max-width: 68rem) {
+  .site-header-inner > .nav-main {
     order: 1;
     flex-basis: 100%;
   }
 }
 
-/* The admin band needs about 92rem on one row (six tabs). */
-@media (max-width: 94rem) {
-  .site-header-admin {
-    flex-wrap: wrap;
-  }
-
-  .site-header-admin .nav-main {
+/* The admin band needs about 95rem on one row (six pages). */
+@media (max-width: 98rem) {
+  .site-header-admin .site-header-inner > .nav-main {
     order: 1;
     flex-basis: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgb(244 241 220 / 0.12);
   }
-}
-
-/* The emblem above the login form, on the light page. */
-.login-logo {
-  display: block;
-  width: 8rem;
-  height: 8rem;
-  margin: 0.5rem 0 1.25rem;
 }
 
 /* ---- Footer -------------------------------------------------------------- */
 
 .site-footer {
-  max-width: 90rem;
-  margin: 0 var(--page-inset) 2rem;
-  padding-top: 1rem;
-  border-top: var(--outline) solid var(--line);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
+.site-footer-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 1.125rem var(--page-inset);
+}
+
+.site-footer-brand img {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 /* ---- Buttons -------------------------------------------------------------- */
 
-/* Default: the main action of the page, in your blue. */
+/* Default: the main action of the page, in forest green. */
 button {
-  padding: 0.5625rem 1rem;
-  border: var(--outline) solid var(--yours);
-  border-radius: var(--radius);
-  background: var(--yours);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6875rem 1.25rem;
+  border: 2px solid var(--yours);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #1a6237, var(--yours));
   color: var(--on-colour);
   font: inherit;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease);
 }
 
 button:hover {
   border-color: var(--yours-dark);
   background: var(--yours-dark);
+  box-shadow: 0 6px 16px -6px rgb(6 42 28 / 0.55);
+  transform: translateY(-1px);
 }
 
-/* Secondary: navigation and minor actions, white with an ink edge. */
-button.btn-secondary {
-  border-color: var(--ink);
+/* Secondary: navigation and minor actions, white with a green-grey edge. */
+button.btn-secondary,
+a.btn-secondary {
+  border-color: var(--edge);
   background: var(--surface);
-  color: var(--ink);
+  color: var(--forest-900);
+  box-shadow: var(--shadow-sm);
 }
 
-button.btn-secondary:hover {
-  background: var(--surface-sunken);
+button.btn-secondary:hover,
+a.btn-secondary:hover {
+  border-color: var(--forest-700);
+  background: var(--sage-faint);
+  color: var(--forest-900);
+  box-shadow: 0 6px 14px -8px rgb(6 42 28 / 0.4);
 }
 
 /* A link that leads to an action page, drawn as the secondary button it stands for (F25). */
 a.btn-secondary {
-  display: inline-block;
-  padding: 0.5625rem 1rem;
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6875rem 1.25rem;
+  border-width: 2px;
+  border-style: solid;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s var(--ease);
 }
 
 a.btn-secondary:hover {
-  background: var(--surface-sunken);
-  color: var(--ink);
+  transform: translateY(-1px);
 }
 
 /* Danger: actions that cancel or deactivate something. */
 button.btn-danger {
   border-color: var(--danger);
-  background: var(--danger);
+  background: linear-gradient(180deg, #c42a1e, var(--danger));
   color: var(--on-colour);
 }
 
 button.btn-danger:hover {
   border-color: var(--danger-dark);
   background: var(--danger-dark);
+  box-shadow: 0 6px 16px -6px rgb(143 28 19 / 0.55);
 }
 
-button:active:not(:disabled) {
+button:active:not(:disabled),
+a.btn-secondary:active {
   transform: translateY(1px);
+  box-shadow: var(--shadow-sm);
 }
 
 button:disabled,
 button:disabled:hover {
   border-color: var(--disabled-edge);
+  border-style: dashed;
   background: transparent;
   color: var(--disabled-text);
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 
@@ -520,15 +649,16 @@ button:disabled:hover {
 
 .card {
   max-width: var(--panel);
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
   background: var(--surface);
-  border: var(--outline) solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
 .card > div {
-  margin-bottom: 1rem;
+  margin-bottom: 1.125rem;
 }
 
 /* A checkbox and its label on one line, the help below the label. Django writes the label
@@ -536,7 +666,7 @@ button:disabled:hover {
 .card > div:has(> input[type="checkbox"]) {
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 0.5rem;
+  column-gap: 0.625rem;
   align-items: center;
 }
 
@@ -558,7 +688,8 @@ button:disabled:hover {
 
 label {
   display: block;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.375rem;
+  color: var(--forest-900);
   font-weight: 600;
 }
 
@@ -571,36 +702,39 @@ input[type="time"],
 select,
 textarea {
   width: 100%;
-  padding: 0.5rem 0.625rem;
-  border: var(--outline) solid var(--edge);
-  border-radius: var(--radius);
+  min-height: 2.75rem;
+  padding: 0.5625rem 0.75rem;
+  border: 2px solid var(--edge);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: var(--ink);
+  border-color: var(--forest-800);
 }
 
 /* A clear ring on every field that has the focus (U1). */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  border-color: var(--ink);
+  border-color: var(--forest-700);
   outline: var(--focus);
   outline-offset: 1px;
+  box-shadow: 0 0 0 6px rgb(128 160 96 / 0.25);
 }
 
 input[type="checkbox"],
 input[type="radio"] {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
   accent-color: var(--yours);
-  vertical-align: -0.15em;
+  vertical-align: -0.2em;
 }
 
 form.inline {
@@ -614,7 +748,7 @@ form.inline + a {
 
 /* A form standing alone on the page (e.g. "Mark all as read") keeps its distance from what follows. */
 main > form {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .inline-label {
@@ -637,24 +771,31 @@ main > form {
   width: auto;
 }
 
+.inline-form button {
+  padding-block: 0.5625rem;
+}
+
 .helptext {
   display: block;
-  margin-top: 0.3rem;
+  margin-top: 0.375rem;
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
 .errorlist {
   margin: 0 0 0.5rem;
-  padding-left: 1.25rem;
-  color: var(--danger);
+  padding: 0.5rem 0.75rem 0.5rem 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger-dark);
   font-weight: 600;
 }
 
 .language-selector {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
 }
 
 .language-selector label {
@@ -676,7 +817,8 @@ fieldset {
 
 legend {
   padding: 0;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.25rem;
+  color: var(--forest-900);
   font-weight: 600;
 }
 
@@ -696,22 +838,38 @@ legend {
   font-weight: 500;
 }
 
-/* ---- Messages and boxes: full outline, no side bar ------------------------ */
+/* ---- Messages and boxes: a soft tint, an icon and a coloured edge ---------- */
 
 .messages {
   padding: 0;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
   list-style: none;
 }
 
+/* The icon sits in the left padding, so the content (a line of text with links, paragraphs,
+   lists) flows as usual and is never split into columns. */
 .messages li,
 .notice,
 .error-box {
+  position: relative;
+  display: block;
   max-width: 47.5rem;
-  padding: 0.75rem 1rem;
-  border: var(--outline) solid var(--ink);
+  padding: 0.875rem 1.125rem 0.875rem 2.875rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--forest-700);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.messages li::before,
+.notice::before,
+.error-box::before {
+  position: absolute;
+  top: 1.05rem;
+  left: 1.125rem;
+  --icon: var(--i-check);
+  color: var(--forest-700);
 }
 
 .messages li {
@@ -719,20 +877,47 @@ legend {
   font-weight: 600;
 }
 
+.messages li.success {
+  background: var(--sage-faint);
+}
+
+.messages li.info::before {
+  --icon: var(--i-info);
+}
+
 .messages li.warning,
 .notice {
-  background: var(--surface-sunken);
+  border-left-color: var(--warning-edge);
+  background: var(--warning-soft);
+}
+
+.messages li.warning::before,
+.notice::before {
+  --icon: var(--i-info);
+  color: #6b5200;
 }
 
 .messages li.error,
 .error-box {
-  border-color: var(--danger);
+  border-left-color: var(--danger);
   background: var(--danger-soft);
   color: var(--ink);
 }
 
+.messages li.error::before,
+.error-box::before {
+  --icon: var(--i-alert);
+  color: var(--danger);
+}
+
+/* A box whose content is a block (list, paragraphs): the icon stays on the first line. */
+.error-box > :last-child,
+.notice > :last-child {
+  margin-bottom: 0;
+}
+
 .error-box {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 /* Above a ticket (summary, cancellation) the error is as wide as the ticket. */
@@ -745,13 +930,14 @@ legend {
 .details {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.4rem 1.5rem;
+  gap: 0.5rem 1.5rem;
   max-width: var(--panel);
-  padding: 1rem 1.25rem;
-  margin: 0 0 1.25rem;
+  padding: 1.25rem 1.5rem;
+  margin: 0 0 1.5rem;
   background: var(--surface);
-  border: var(--outline) solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
 .details dt {
@@ -766,26 +952,41 @@ legend {
 table {
   width: 100%;
   max-width: var(--content);
-  margin-bottom: 0.5rem;
-  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+  border-collapse: separate;
+  border-spacing: 0;
   background: var(--surface);
-  border: var(--outline) solid var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: clip;
+  box-shadow: var(--shadow);
   font-variant-numeric: tabular-nums;
 }
 
 th,
 td {
-  padding: 0.6rem 0.75rem;
+  padding: 0.75rem 0.875rem;
   border-bottom: 1px solid var(--line-faint);
   text-align: left;
   vertical-align: middle;
 }
 
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
 thead th {
-  border-bottom: var(--outline) solid var(--ink);
-  color: var(--ink);
-  font-size: 0.9375rem;
+  border-bottom: 2px solid var(--line);
+  background: var(--sage-faint);
+  color: var(--forest-900);
+  font-size: 0.875rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr {
+  transition: background-color 0.15s;
 }
 
 tbody tr:hover {
@@ -798,7 +999,7 @@ tr.muted td {
 
 /* Two tables one after the other (debts, then strikes) stay apart. */
 table + table {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 
 /* Short tables (prices, blocks) do not stretch across the page. */
@@ -820,13 +1021,15 @@ td.num,
   padding-right: 1.5rem;
 }
 
-/* A small square in the court's colour before its name, as its sign in the calendar. */
+/* A small dot in the court's colour before its name, as its sign in the calendar. */
 .court-mark {
   display: inline-block;
   width: 0.75rem;
   height: 0.75rem;
   margin-right: 0.5rem;
-  border-radius: 2px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px currentColor;
+  color: var(--line);
   vertical-align: 0;
 }
 
@@ -840,7 +1043,15 @@ table.booking-table {
   width: 11rem;
 }
 
-.booking-table th:nth-child(2),
+/* The date has its short weekday in front (D24): a little wider, on one line. */
+.booking-table th:nth-child(2) {
+  width: 10.5rem;
+}
+
+.booking-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
 .booking-table th:nth-child(3) {
   width: 8.5rem;
 }
@@ -871,9 +1082,12 @@ table.booking-table-links {
     width: 20%;
   }
 
-  .booking-table th:nth-child(2),
+  .booking-table th:nth-child(2) {
+    width: 16%;
+  }
+
   .booking-table th:nth-child(3) {
-    width: 13%;
+    width: 12%;
   }
 
   .booking-table th:nth-child(4) {
@@ -892,7 +1106,7 @@ table.booking-table-links {
 /* The status first, when and by whom on the line below (F23). */
 .booking-status {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Nothing to pay for this booking: the price stays readable, faded and struck through (F24). */
@@ -901,7 +1115,7 @@ table.booking-table-links {
   text-decoration: line-through;
 }
 
-/* Notifications (RF-38): unread ones bold, on a pale blue (they are yours). */
+/* Notifications (RF-38): unread ones bold, on a pale green with a dot (they are yours). */
 .notification-table th:first-child {
   width: 10rem;
 }
@@ -924,57 +1138,264 @@ tr.unread td {
   font-weight: 700;
 }
 
+tr.unread td:first-child {
+  box-shadow: inset 4px 0 0 var(--forest-700);
+}
+
 .notification-table td a:not(.btn-secondary) {
   margin-left: 0.25rem;
 }
 
-/* Sums under a table: the totals of debts and refunds, the foot of the takings. */
+/* The totals of debts and refunds sit in tiles (.stat-tile, below). */
 p.total {
-  margin-top: 0.75rem;
+  margin: 0;
 }
 
-/* Under the amounts column, on the right edge of the table. */
+/* The day's takings: one tile per kind of movement, the cash total in green (proposal 8). */
 .totals {
-  width: 24rem;
-  padding: 0.75rem 1rem;
-  margin: 1.25rem 0 0 max(0px, min(100% - 24rem, var(--content) - 24rem));
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--surface);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  max-width: var(--content);
+  margin: 0 0 1.5rem;
   font-variant-numeric: tabular-nums;
 }
 
 .totals ul {
-  padding: 0;
-  margin: 0 0 0.5rem;
+  display: contents;
+}
+
+.totals li,
+.totals p {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
   list-style: none;
 }
 
-.totals li {
-  padding: 0.125rem 0;
+.totals p {
+  border-color: var(--forest-700);
+  background: linear-gradient(135deg, var(--forest-700), var(--forest-800));
+  color: var(--cream);
+  font-size: 1.125rem;
+  box-shadow: var(--shadow);
 }
 
-.totals p {
+/* ---- Summary tiles, status badges, chips ----------------------------------- */
+
+/* A row of tiles for the figures that matter most on a page (proposals 3 and 8). */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  max-width: var(--content);
+  margin: 0 0 1.5rem;
+}
+
+.page-main .stat-tiles {
+  max-width: none;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 5.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--sage);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile p {
   margin: 0;
-  padding-top: 0.5rem;
-  border-top: var(--outline) solid var(--ink);
+}
+
+.stat-tile.is-warning {
+  border-top-color: var(--warning-edge);
+  background: var(--warning-soft);
+}
+
+.stat-tile.is-danger {
+  border-top-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Two marks for the strikes: the second one blocks the account. */
+.strike-meter {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.strike-meter > span {
+  width: 2.75rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--disabled-edge);
+}
+
+.strike-meter > span.on {
+  background: var(--danger);
+  box-shadow: none;
+}
+
+/* Status badges: a word in a pill, with an icon, so the colour is never the only clue (proposal 2).
+   In the lists of bookings the status keeps its own class: the badge follows the row's class. */
+.status-badge,
+tr[class^="status-"] .booking-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  --icon: var(--i-info);
+}
+
+.status-badge::before,
+tr[class^="status-"] .booking-status::before {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.status-badge + .status-badge {
+  margin-left: 0.375rem;
+}
+
+tr[class^="status-"] .booking-status {
+  margin-bottom: 0.25rem;
+}
+
+/* Booked: still to play. */
+.status-badge.status-booked,
+tr.status-booked .booking-status {
+  background: var(--sage-soft);
+  color: var(--forest-900);
+  --icon: var(--i-calendar);
+}
+
+/* Paid, an active account: all is well. */
+.status-badge.status-paid,
+tr.status-paid .booking-status,
+.status-badge.status-active {
+  background: var(--forest-700);
+  color: var(--cream);
+  --icon: var(--i-check);
+}
+
+/* Offered: nothing to pay, a calm blue. */
+.status-badge.status-offered,
+tr.status-offered .booking-status {
+  background: #e2ecf4;
+  color: #173a5c;
+  --icon: var(--i-check);
+}
+
+/* Cancelled in any way, a deactivated account: grey and faded. */
+.status-badge.status-cancelled,
+.status-badge.status-admin_cancelled,
+.status-badge.status-system_cancelled,
+tr.status-cancelled .booking-status,
+tr.status-admin_cancelled .booking-status,
+tr.status-system_cancelled .booking-status,
+.status-badge.status-inactive {
+  background: var(--surface-sunken);
+  color: var(--muted);
+  --icon: var(--i-minus);
+}
+
+tr.status-cancelled td,
+tr.status-admin_cancelled td,
+tr.status-system_cancelled td {
+  color: var(--muted);
+}
+
+/* No-show, unpaid, a blocked account, an active strike: something to deal with. */
+.status-badge.status-no_show,
+.status-badge.status-unpaid,
+tr.status-no_show .booking-status,
+tr.status-unpaid .booking-status,
+.status-badge.status-blocked,
+.status-badge.status-strike {
+  background: var(--danger-soft);
+  color: var(--danger-dark);
+  box-shadow: inset 0 0 0 1px rgb(180 35 24 / 0.35);
+  --icon: var(--i-alert);
+}
+
+/* The short weekday before a date in the lists (D24). */
+.weekday {
+  display: inline-block;
+  min-width: 2.25em;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* A list of chips: the strikes of a booking (proposal 5). */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  list-style: none;
+}
+
+.chip-list li {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.chip-list li.is-active {
+  border-color: rgb(180 35 24 / 0.35);
+  background: var(--danger-soft);
+  color: var(--danger-dark);
 }
 
 /* ---- Booking summary: the court's sign heads the box ---------------------- */
 
 .ticket {
   max-width: var(--panel);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
   overflow: hidden;
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-lg);
 }
 
 .ticket-sign {
+  position: relative;
   margin: 0;
-  padding: 0.75rem 1.25rem 0.6875rem;
+  padding: 1rem 1.5rem 0.9375rem;
   color: var(--on-colour);
+}
+
+.ticket-sign .court-name {
+  font-size: 2rem;
 }
 
 .ticket .details {
@@ -982,6 +1403,44 @@ p.total {
   margin: 0;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
+}
+
+/* Confirmation and cancellation: the form is the ticket's tear-off stub, under a dashed line. */
+main > .ticket:has(+ form) {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: var(--shadow);
+}
+
+main > .ticket + form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  max-width: var(--panel);
+  padding: 1.25rem 1.5rem 1.5rem;
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--line);
+  border-top: 2px dashed var(--line);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+main > .ticket + form > div {
+  align-self: stretch;
+  margin: 0;
+}
+
+main > .ticket + form p {
+  margin: 0;
+}
+
+main > .ticket + form button[type="submit"] {
+  padding-inline: 1.75rem;
+  font-size: 1.0625rem;
 }
 
 /* ---- Two columns: the data on the left, what can be done on the right ------ */
@@ -1013,13 +1472,676 @@ p.total {
   max-width: none;
 }
 
+/* The outcome buttons: a 2 x 2 grid; paid in green, the two that cost a strike edged in red. */
+form:has(> input[name="action"][value="outcome"]) .inline-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-bottom: 0.25rem;
+}
+
+form:has(> input[name="action"][value="outcome"]) .inline-form button {
+  justify-content: center;
+  padding-block: 0.875rem;
+}
+
+button.btn-secondary[name="status"][value="paid"]:not(:disabled) {
+  border-color: var(--forest-700);
+  background: var(--sage-faint);
+  color: var(--forest-900);
+}
+
+button.btn-secondary[name="status"][value="paid"]:not(:disabled):hover {
+  background: var(--forest-700);
+  color: var(--cream);
+}
+
+button.btn-secondary[name="status"][value="no_show"]:not(:disabled),
+button.btn-secondary[name="status"][value="unpaid"]:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger-dark);
+}
+
+button.btn-secondary[name="status"][value="no_show"]:not(:disabled):hover,
+button.btn-secondary[name="status"][value="unpaid"]:not(:disabled):hover {
+  background: var(--danger-soft);
+}
+
+/* The member's data: fields in two columns, the button under them (proposal 10). */
+.card.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+  align-items: start;
+}
+
+.card.form-grid > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* Password and access side by side, under the two columns (proposal 10). */
+.side-by-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0 3rem;
+  max-width: 84rem;
+  align-items: start;
+}
+
+.side-by-side .card {
+  max-width: none;
+}
+
 /* The facts under a member's name: card code and account state. */
 .page-facts {
-  margin: -0.5rem 0 1.75rem;
+  margin: -0.75rem 0 1.75rem;
+  color: var(--muted);
   font-weight: 600;
 }
 
-/* ---- Calendar (RF-11): the court signs, with the day's grid beneath ------- */
+/* ---- Login: the club's balls spinning round its emblem, on a pitch ----------- */
+
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  max-width: 64rem;
+  min-height: 36rem;
+  margin: 0.5rem auto 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Night pitch: mown stripes, a light from above, the court colours along the bottom. */
+.login-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 3rem 1.5rem 0;
+  overflow: hidden;
+  background:
+    radial-gradient(26rem 18rem at 50% 38%, rgb(185 224 122 / 0.22), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 3.25rem, transparent 3.25rem 6.5rem),
+    linear-gradient(170deg, #0f4a2c, var(--forest-950) 75%);
+  color: var(--cream);
+  isolation: isolate;
+}
+
+/* The pitch lines, drawn as SVG so that they can trace themselves when the page opens. */
+.login-pitch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(244 241 220 / 0.2);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.login-pitch * {
+  vector-effect: non-scaling-stroke;
+}
+
+.login-pitch .spot {
+  fill: rgb(244 241 220 / 0.35);
+}
+
+/* The emblem in the middle, the four balls on its orbit. */
+.login-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18rem;
+  height: 18rem;
+  margin-top: auto;
+}
+
+.login-logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 9.5rem;
+  height: 9.5rem;
+  padding: 1rem;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 0 0 6px rgb(128 160 96 / 0.55), 0 0 0 14px rgb(244 241 220 / 0.08), 0 22px 44px -12px rgb(0 0 0 / 0.6);
+}
+
+.login-orbit {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgb(244 241 220 / 0.22);
+  border-radius: 50%;
+}
+
+.orbit-ball {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem 0 0 -1.75rem;
+  color: var(--forest-950);
+  transform: rotate(var(--angle)) translateX(9rem);
+}
+
+.orbit-ball .sport-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.45));
+}
+
+/* "PALLE GIRATE": each letter turns into place. */
+.login-brand {
+  margin: 0;
+  font-family: var(--font-sign);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cream);
+  text-shadow: 0 3px 14px rgb(0 0 0 / 0.4);
+  white-space: nowrap;
+}
+
+.login-brand span {
+  display: inline-block;
+}
+
+/* The running band of the four sports, like the board of a sports ground. */
+.login-ticker {
+  align-self: stretch;
+  margin: auto -1.5rem 0;
+  padding: 0.75rem 0;
+  overflow: hidden;
+  border-top: 1px solid rgb(244 241 220 / 0.14);
+  background: rgb(0 0 0 / 0.28);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.login-ticker-track {
+  display: flex;
+  width: max-content;
+}
+
+.login-ticker-track > span {
+  margin-right: 0.875rem;
+  padding: 0.25rem 0.875rem;
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--font-sign);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3rem clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.login-panel h1 {
+  margin-bottom: 1.25rem;
+  font-size: 3rem;
+}
+
+/* Inside the panel the form needs no box of its own. */
+.login-panel .card {
+  max-width: none;
+  padding: 0;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.login-panel .card button[type="submit"] {
+  width: 100%;
+  padding-block: 0.9375rem;
+  font-size: 1.1875rem;
+  letter-spacing: 0.02em;
+}
+
+.login-panel .language-selector {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+@media (max-width: 54rem) {
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login-hero {
+    padding-top: 2rem;
+  }
+
+  .login-stage {
+    width: 13rem;
+    height: 13rem;
+  }
+
+  .login-logo {
+    width: 7rem;
+    height: 7rem;
+  }
+
+  .orbit-ball {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.375rem;
+    transform: rotate(var(--angle)) translateX(6.5rem);
+  }
+
+  .login-brand {
+    font-size: 2.25rem;
+  }
+}
+
+/* ---- Home: one big button per sport (and the admin's grid of all courts) ------- */
+
+.home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  max-width: var(--content);
+  margin-bottom: 1.5rem;
+}
+
+.home-head h1 {
+  margin: 0 auto 0 0;
+}
+
+/* The admin's calendar of every court: a wide dark button above the sports. */
+.all-courts-card {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: var(--content);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(30rem 8rem at 0% 0%, rgb(128 160 96 / 0.35), transparent 70%),
+    linear-gradient(115deg, var(--forest-950), var(--forest-800));
+  color: var(--cream);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+}
+
+.all-courts-card:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.all-courts-dots {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.all-courts-dots span {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cream);
+}
+
+.all-courts-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.all-courts-name {
+  font-family: var(--font-sign);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.all-courts-note {
+  color: var(--on-band);
+  font-weight: 500;
+}
+
+/* An arrow at the end of a big button. */
+.card-go,
+.sport-card-go::after {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  -webkit-mask: var(--i-right) center / contain no-repeat;
+  mask: var(--i-right) center / contain no-repeat;
+}
+
+.card-go {
+  margin-left: auto;
+  transition: transform 0.25s var(--ease);
+}
+
+.all-courts-card:hover .card-go {
+  transform: translateX(4px);
+}
+
+/* Four in a row, or two by two: never three and one left alone. */
+.sport-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  max-width: var(--content);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sport-cards li {
+  display: flex;
+}
+
+@media (max-width: 72rem) {
+  .sport-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 32rem) {
+  .sport-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* One sport: its colour, its ball, its price; the whole card is the link. */
+.sport-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-height: 16rem;
+  padding: 1.5rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.16) 0 7rem, transparent 7.1rem),
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.2));
+  color: #fff;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  isolation: isolate;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s;
+}
+
+.sport-card:hover {
+  color: #fff;
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.sport-card:focus-visible {
+  outline: 3px solid var(--forest-950);
+  outline-offset: 3px;
+}
+
+.sport-card-ball {
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: 0.75rem;
+  color: var(--forest-950);
+  transition: transform 0.6s var(--ease);
+}
+
+.sport-card-ball .sport-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.3));
+}
+
+/* The ball turns when the pointer is on its card: "Palle Girate". */
+.sport-card:hover .sport-card-ball {
+  transform: rotate(200deg) scale(1.06);
+}
+
+.sport-card-name {
+  margin-top: auto;
+  font-family: var(--font-sign);
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.sport-card-terms {
+  padding: 0.1875rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.24);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sport-card-courts {
+  font-weight: 600;
+}
+
+.sport-card-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 1.125rem;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--forest-900);
+  font-weight: 700;
+}
+
+.sport-card-go::after {
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: transform 0.25s var(--ease);
+}
+
+.sport-card:hover .sport-card-go::after {
+  transform: translateX(3px);
+}
+
+/* ---- Calendar: which sport, the way to the others, the strip of days ------------ */
+
+.sport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.sport-head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem 1.5rem 0.5rem 0.5rem;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.sport-head-all {
+  background: var(--forest-800);
+}
+
+.sport-head-ball {
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--forest-950);
+}
+
+.sport-head-ball .sport-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sport-head-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.sport-head-name {
+  font-family: var(--font-sign);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.sport-head-terms {
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The other calendars, as small pills with the colour of their sport. */
+.sport-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+.sport-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.9375rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--forest-900);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.sport-switch a::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--forest-700);
+}
+
+.sport-switch a.court-football::before { background: var(--court-calcio); }
+.sport-switch a.court-tennis::before { background: var(--court-tennis); }
+.sport-switch a.court-basketball::before { background: var(--court-pallacanestro); }
+.sport-switch a.court-bocce::before { background: var(--court-bocce); }
+
+.sport-switch a:hover {
+  border-color: var(--forest-700);
+  background: var(--sage-faint);
+  color: var(--forest-900);
+}
+
+.sport-switch a[aria-current="true"] {
+  border-color: var(--forest-700);
+  background: var(--forest-700);
+  color: var(--cream);
+}
+
+.sport-switch a[aria-current="true"]::before {
+  box-shadow: 0 0 0 2px var(--cream);
+}
+
+/* The next days: one tap to change day (the member's bookable window). */
+.day-strip {
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.25rem 0.125rem 0.625rem;
+  margin: -0.25rem 0 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.strip-day {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: 0.4375rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--forest-900);
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ease);
+}
+
+.strip-wd {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.strip-n {
+  font-family: var(--font-sign);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+a.strip-day:hover {
+  border-color: var(--forest-700);
+  background: var(--sage-faint);
+  color: var(--forest-900);
+  transform: translateY(-2px);
+}
+
+.strip-day.is-today {
+  box-shadow: inset 0 -3px 0 var(--lime);
+}
+
+.strip-day[aria-current="date"] {
+  border-color: var(--forest-700);
+  background: var(--forest-700);
+  color: var(--cream);
+  box-shadow: var(--shadow-sm);
+}
+
+.strip-day[aria-current="date"] .strip-wd {
+  color: var(--sage-soft);
+}
+
+/* ---- Calendar (RF-11): a toolbar card, then the court signs over the grid -- */
 
 /* The date on the left; the day links and the date field keep their place on the right,
    whatever the length of the date (F13). */
@@ -1028,68 +2150,112 @@ p.total {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.calendar-head {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(90deg, var(--surface) 55%, rgb(241 246 234 / 0.9)),
+    var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .calendar-head h1,
 .day-head h1 {
   margin: 0 auto 0 0;
-  padding-right: 1rem;
 }
 
 .calendar-head h1 {
-  font-size: 2.75rem;
+  font-size: clamp(2.25rem, 1.6rem + 1.4vw, 2.875rem);
 }
 
 /* The takings: the same head, as wide as the table below it. */
 .day-head {
   max-width: var(--content);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
+/* "oggi", "domani": a small lime badge next to the date. */
 .day-when {
-  margin-left: 0.25em;
-  color: var(--muted);
-  font-size: 0.55em;
-  font-weight: 600;
-  vertical-align: 0.2em;
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.15em 0.6em 0.2em;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--forest-950);
+  font-family: var(--font);
+  font-size: 0.4em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.45em;
 }
 
-.day-links {
+.calendar-tools {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+/* The three day links as one segmented control. */
+.day-links {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
 }
 
 .day-link {
-  padding: 0.5rem 0.875rem;
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.9375rem;
+  border-radius: 999px;
+  color: var(--forest-900);
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.day-links > :first-child { --icon: var(--i-left); }
+.day-links > :nth-child(2):not(:last-child) { --icon: var(--i-target); }
+.day-links > :last-child { --icon: var(--i-right); }
+
+.day-links > :nth-child(2):not(:last-child)::before {
+  width: 0.9em;
+  height: 0.9em;
 }
 
 a.day-link:hover {
-  background: var(--surface-sunken);
-  color: var(--ink);
+  background: var(--surface);
+  color: var(--forest-900);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
 }
 
-/* Not usable on this day: it stays in place, drawn like a disabled button. */
+/* Not usable on this day: it stays in place, faded and struck. */
 span.day-link {
-  border-color: var(--disabled-edge);
-  background: transparent;
   color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+span.day-link::before,
+span.day-link::after {
+  opacity: 0.5;
 }
 
 .day-form {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-left: 1rem;
 }
 
 .day-form label {
@@ -1100,10 +2266,16 @@ span.day-link {
 
 .day-form input[type="date"] {
   width: auto;
+  min-height: 2.625rem;
+  padding-block: 0.375rem;
+}
+
+.day-form button {
+  padding: 0.5rem 1.125rem;
 }
 
 .calendar-head + .notice {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1rem;
 }
 
 /* "Prenotabile fino a ..." on the left, the legend on the right. */
@@ -1111,19 +2283,25 @@ span.day-link {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 2rem;
+  gap: 0.75rem 2rem;
   margin-bottom: 1rem;
 }
 
 .calendar-window {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   color: var(--muted);
+  font-weight: 600;
+  --icon: var(--i-calendar);
 }
 
+/* The legend: one chip per state, its sample drawn like the cells it explains (F8). */
 .calendar-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 0.5rem;
   padding: 0;
   margin: 0 0 0 auto;
   list-style: none;
@@ -1133,35 +2311,67 @@ span.day-link {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.3125rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-/* Samples are small cells: same fill as the cells they explain (F8). */
 .legend-swatch {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 2.25rem;
-  height: 1.25rem;
-  /* The hour-line grey: white and light samples stay visible on the page ground. */
+  height: 1.5rem;
   border: 1px solid var(--hour-line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+}
+
+.legend-swatch.cell-free::before { --icon: var(--i-plus); color: var(--forest-700); }
+.legend-swatch.cell-booked::before { --icon: var(--i-person); }
+.legend-swatch.cell-own::before { --icon: var(--i-check); }
+.legend-swatch.cell-blocked::before { --icon: var(--i-ban); }
+.legend-swatch.cell-unavailable::before { --icon: var(--i-minus); }
+.legend-swatch.cell-past::before { --icon: var(--i-clock); }
+
+/* On the barrier stripes a small white plate, like the words in the blocked cells. */
+.legend-swatch.cell-blocked::before {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  -webkit-mask: none;
+  mask: none;
+}
+
+/* The grid sits in a rounded frame; overflow: clip keeps the court signs sticky (F10). */
+.calendar-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: clip;
+  box-shadow: var(--shadow);
 }
 
 /* While another day is loading the grid fades (F17). */
-#calendar:has(.htmx-request) table.calendar {
-  opacity: 0.55;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  table.calendar {
-    transition: opacity 0.15s;
-  }
+#calendar:has(.htmx-request) .calendar-frame {
+  opacity: 0.5;
+  filter: saturate(0.6);
 }
 
 /* The grid: separate borders, so that the header can stay in view (F10). */
 table.calendar {
-  /* As wide as the date bar and the legend above it: one right edge. */
   max-width: none;
+  margin: 0;
   table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
 }
 
 table.calendar tbody tr:hover {
@@ -1171,12 +2381,12 @@ table.calendar tbody tr:hover {
 /* The time of the row under the pointer stands out, to follow it to the last column (F7). */
 table.calendar tbody tr:hover > .calendar-time {
   background: var(--selection);
-  color: var(--ink);
+  color: var(--forest-900);
 }
 
 table.calendar th,
 table.calendar td {
-  height: 2.125rem;
+  height: 2.375rem;
   padding: 0 0.75rem;
   border: 0;
   border-top: 1px solid var(--line-faint);
@@ -1184,29 +2394,42 @@ table.calendar td {
   font-size: 1rem;
   line-height: 1.25;
   vertical-align: middle;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-/* The signs: one enamel plate per court, with slot length and price (F5). */
+/* The signs: one plate per court in its colour, with slot length and price (F5). */
 table.calendar thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   height: auto;
-  padding: 0.75rem 0.875rem 0.6875rem;
+  padding: 0.875rem 1rem 0.8125rem;
   border-top: 0;
-  border-bottom: var(--outline) solid var(--ink);
-  border-left: 4px solid var(--sheet);
+  border-left: 3px solid var(--surface);
+  border-bottom: 0;
   color: var(--on-colour);
   vertical-align: top;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18);
 }
 
 table.calendar thead th.calendar-corner {
   width: 6rem;
   border-left: 0;
-  background: var(--asphalt);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  background: var(--forest-900);
+  color: var(--cream);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   vertical-align: bottom;
+}
+
+/* A faint court line drawn across each sign. */
+.court-sign {
+  background-image:
+    radial-gradient(circle at 100% 0, rgb(255 255 255 / 0.16) 0 2.5rem, transparent 2.6rem),
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 60%);
 }
 
 .court-name {
@@ -1215,7 +2438,7 @@ table.calendar thead th.calendar-corner {
   font-size: 1.875rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -1225,30 +2448,42 @@ table.calendar .court-name {
   font-size: min(1.875rem, (100vw - 14rem) / 40);
 }
 
+/* Slot length and price on a small translucent tag. */
 .court-terms {
-  display: block;
-  margin-top: 0.375rem;
-  font-size: 1rem;
-  font-weight: 500;
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.2);
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .court-football {
-  background: var(--court-calcio);
+  background-color: var(--court-calcio);
 }
 
 .court-tennis,
 .court-tennis_1,
 .court-tennis_2 {
-  background: var(--court-tennis);
+  background-color: var(--court-tennis);
 }
 
 .court-basketball {
-  background: var(--court-pallacanestro);
+  background-color: var(--court-pallacanestro);
 }
 
 .court-bocce {
-  background: var(--court-bocce);
+  background-color: var(--court-bocce);
 }
+
+/* Court marks take the court colour for their ring. */
+.court-mark.court-football { color: var(--court-calcio); }
+.court-mark.court-tennis,
+.court-mark.court-tennis_1,
+.court-mark.court-tennis_2 { color: var(--court-tennis); }
+.court-mark.court-basketball { color: var(--court-pallacanestro); }
+.court-mark.court-bocce { color: var(--court-bocce); }
 
 /* Times: whole hours bold, with a stronger line across the grid (F40). */
 table.calendar .calendar-time {
@@ -1256,21 +2491,23 @@ table.calendar .calendar-time {
   background: var(--row-hover);
   color: var(--muted);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 table.calendar tr.calendar-hour > th,
 table.calendar tr.calendar-hour > td {
-  border-top: var(--outline) solid var(--hour-line);
+  border-top: 2px solid var(--hour-line);
 }
 
 table.calendar tr.calendar-hour > .calendar-time {
-  color: var(--ink);
+  color: var(--forest-900);
   font-weight: 700;
 }
 
 /* Today's past hours, folded into one row for the member (F1). */
 table.calendar tr.calendar-folded > * {
-  height: 2.5rem;
+  height: 2.75rem;
   border-top: 0;
   background: var(--surface-sunken);
   color: var(--muted);
@@ -1280,16 +2517,17 @@ table.calendar tr.calendar-folded > * {
 /* A booking or block reduced to one row (past hours folded): room for its two lines. */
 table.calendar td.cell-booked:not([rowspan]),
 table.calendar td.cell-blocked:not([rowspan]) {
-  padding-block: 0.25rem;
+  padding-block: 0.3125rem;
 }
 
 table.calendar td.cell-booked:not([rowspan]) > .cell-label,
 table.calendar td.cell-blocked:not([rowspan]) > .cell-label {
-  display: block;
+  display: flex;
 }
 
 table.calendar .cell-time {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Blocks taller than one row: name first, times on the next line (F12). */
@@ -1299,14 +2537,30 @@ table.calendar td[rowspan] {
 }
 
 td[rowspan] > .cell-label {
-  display: table;
+  display: flex;
+  width: fit-content;
 }
 
 .cell-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   font-weight: 700;
 }
 
-/* Free: the whole cell is the link (F39). */
+/* Every state has its own icon, so colour is never the only clue. */
+.cell-booked .cell-label { --icon: var(--i-person); }
+.cell-own .cell-label { --icon: var(--i-check); }
+.cell-blocked .cell-label { --icon: var(--i-ban); }
+.cell-unavailable .cell-label { --icon: var(--i-minus); }
+.cell-past .cell-label { --icon: var(--i-clock); }
+
+.cell-label::before {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* Free: the whole cell is the link (F39); a plus appears and the cell lights up on hover. */
 table.calendar td.cell-free {
   padding: 0;
 }
@@ -1316,39 +2570,87 @@ table.calendar td.cell-free {
 }
 
 .cell-free a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 100%;
+  min-height: 2.375rem;
   padding: 0 0.75rem;
-  color: var(--ink);
+  color: var(--muted);
   font-weight: 600;
-  line-height: 2.125rem;
   text-decoration: none;
+  --icon: var(--i-plus);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.cell-free a::before {
+  width: 0.85em;
+  height: 0.85em;
+  color: var(--sage);
+  transition: transform 0.2s var(--ease), color 0.15s;
 }
 
 .cell-free a:hover {
-  background: var(--selection);
-  color: var(--ink);
-  text-decoration: underline;
+  background: var(--sage-soft);
+  color: var(--forest-900);
+  box-shadow: inset 4px 0 0 var(--forest-700);
+}
+
+.cell-free a:hover::before {
+  color: var(--forest-700);
+  transform: rotate(90deg) scale(1.15);
+}
+
+/* The whole slot a free cell would book, lit by js/calendar.js (D22): one green strip from the
+   first quarter to the last, the plus only on the first. */
+.cell-free.slot-preview a {
+  background: var(--sage-soft);
+  color: var(--forest-900);
+  box-shadow: inset 4px 0 0 var(--forest-700), inset -1px 0 0 var(--sage);
+}
+
+.cell-free.slot-preview:not(.slot-preview-start) a {
+  color: var(--muted);
+}
+
+.cell-free.slot-preview:not(.slot-preview-start) a::before {
+  visibility: hidden;
+}
+
+.cell-free.slot-preview-start a {
+  box-shadow: inset 4px 0 0 var(--forest-700), inset 0 2px 0 var(--forest-700), inset -1px 0 0 var(--sage);
+}
+
+.cell-free.slot-preview-end a {
+  box-shadow: inset 4px 0 0 var(--forest-700), inset 0 -2px 0 var(--forest-700), inset -1px 0 0 var(--sage);
+}
+
+.cell-free.slot-preview-start.slot-preview-end a {
+  box-shadow: inset 4px 0 0 var(--forest-700), inset 0 2px 0 var(--forest-700), inset 0 -2px 0 var(--forest-700);
 }
 
 /* Inside the grid the ring sits within the cell, not under its neighbours. */
 .cell-free a:focus-visible {
   outline-offset: -3px;
+  background: var(--sage-soft);
+  color: var(--forest-900);
 }
 
-/* Taken by someone else: a grey hatch. */
+/* Taken by someone else: a light grey with fine hatching. */
 .cell-booked {
-  background: repeating-linear-gradient(135deg, var(--taken) 0 7px, var(--taken-hatch) 7px 9px);
+  background: repeating-linear-gradient(135deg, var(--taken) 0 6px, var(--taken-hatch) 6px 7.5px);
   color: var(--ink);
 }
 
 .cell-booked a {
-  color: var(--ink);
+  color: var(--forest-900);
 }
 
-/* The words sit on the plain grey, not on the stripes. */
+/* The words sit on a small plain plate, not on the stripes. */
 .cell-booked:not(.cell-own) > * {
-  padding: 0 0.25rem;
-  margin-left: -0.25rem;
+  padding: 0.0625rem 0.375rem;
+  margin-left: -0.125rem;
+  border-radius: 6px;
   background: var(--taken);
 }
 
@@ -1356,10 +2658,11 @@ table.calendar td.cell-free {
   font-weight: 600;
 }
 
-/* Yours: the only blue cells. */
+/* Yours: the only solid green cells, with a check and a lime edge. */
 .cell-booked.cell-own {
-  background: var(--yours);
-  color: var(--on-colour);
+  background: linear-gradient(135deg, var(--forest-700), var(--forest-800));
+  color: var(--cream);
+  box-shadow: inset 4px 0 0 var(--lime);
 }
 
 /* Blocked: barrier stripes, the words on a white plate. */
@@ -1368,21 +2671,24 @@ table.calendar td.cell-free {
 }
 
 .cell-blocked > span {
-  display: inline-block;
-  padding: 0 0.375rem;
-  border: var(--outline) solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--ink);
   font-size: 0.9375rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
 }
 
 td.cell-blocked[rowspan] > .cell-label {
   margin-bottom: 0.25rem;
 }
 
-/* Free, but no slot fits before a booking, a block or 23:00 (F9). */
+/* Free, but no slot fits before a booking, a block or 23:00 (F9): a dotted ground. */
 .cell-unavailable {
-  background: radial-gradient(circle, var(--line) 1.25px, transparent 1.5px) 0 0 / 7px 7px, var(--sheet);
+  background: radial-gradient(circle, var(--taken-hatch) 1.25px, transparent 1.6px) 0 0 / 8px 8px, var(--page);
   color: var(--muted);
 }
 
@@ -1396,6 +2702,38 @@ td.cell-blocked[rowspan] > .cell-label {
   color: var(--muted);
 }
 
+/* ---- Error pages: a card in the middle of the page --------------------------- */
+
+.error-page {
+  max-width: 34rem;
+  margin: 2.5rem auto 1rem;
+  padding: 2.5rem 2.25rem 2.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.error-code {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-sign);
+  font-size: 6.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--sage-soft);
+  -webkit-text-stroke: 2px var(--forest-700);
+}
+
+.error-page h1 {
+  margin-bottom: 0.75rem;
+}
+
+.error-page p:last-child {
+  margin: 1.5rem 0 0;
+}
+
 /* ---- Long texts (privacy notice) ------------------------------------------ */
 
 /* Barlow is narrow and its "0" wide: 56ch holds about 75 letters per line. */
@@ -1405,4 +2743,211 @@ td.cell-blocked[rowspan] > .cell-label {
 
 .prose li {
   margin-bottom: 0.4rem;
+}
+
+/* ---- Motion: light, and only for those who have not asked to reduce it ------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages fade into each other; the top bar stays still (Chrome and Edge). */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.22s;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1600;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes letter-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em) rotate(-35deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The blocks of the page come in one after the other. */
+  main > :not(#calendar),
+  .login-panel > *,
+  #calendar > * {
+    animation: rise 0.5s var(--ease) both;
+  }
+
+  main > :nth-child(2),
+  .login-panel > :nth-child(2),
+  #calendar > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  main > :nth-child(3),
+  .login-panel > :nth-child(3),
+  #calendar > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+
+  main > :nth-child(n + 4),
+  .login-panel > :nth-child(n + 4),
+  #calendar > :nth-child(n + 4) {
+    animation-delay: 0.18s;
+  }
+
+  /* After a change of day only the grid moves: the toolbar keeps the focus in place (U3). */
+  #calendar > .calendar-head,
+  #calendar > .sport-bar,
+  #calendar > .day-strip {
+    animation: none;
+  }
+
+  /* Home: the sport cards come in one after the other. */
+  .sport-cards li {
+    animation: rise 0.55s var(--ease) both;
+  }
+
+  .sport-cards li:nth-child(2) { animation-delay: 0.08s; }
+  .sport-cards li:nth-child(3) { animation-delay: 0.16s; }
+  .sport-cards li:nth-child(4) { animation-delay: 0.24s; }
+
+  .messages li {
+    animation: pop 0.35s var(--ease) both;
+  }
+
+  /* Login: the pitch traces itself, the balls spin round the emblem, the name turns into place,
+     the sports run along the bottom. All of it is drawing: the form is usable at once. */
+  .login-pitch > * {
+    stroke-dasharray: 1600;
+    animation: draw 1.8s var(--ease) both;
+  }
+
+  .login-orbit {
+    animation: orbit 26s linear infinite;
+  }
+
+  .orbit-ball {
+    animation: appear 0.6s ease-out both;
+  }
+
+  .orbit-ball:nth-child(2) { animation-delay: 0.12s; }
+  .orbit-ball:nth-child(3) { animation-delay: 0.24s; }
+  .orbit-ball:nth-child(4) { animation-delay: 0.36s; }
+
+  .orbit-ball .sport-icon {
+    animation: spin 5s linear infinite;
+  }
+
+  .orbit-ball:nth-child(even) .sport-icon {
+    animation-direction: reverse;
+    animation-duration: 7s;
+  }
+
+  .login-logo {
+    animation: pop 0.6s var(--ease) both;
+  }
+
+  .login-brand span {
+    animation: letter-in 0.6s var(--ease) both;
+    animation-delay: calc(var(--i) * 45ms + 0.2s);
+  }
+
+  .login-ticker-track {
+    animation: ticker 24s linear infinite;
+  }
+
+  .login-panel {
+    animation: panel-in 0.55s var(--ease) both;
+  }
+
+  .calendar-frame {
+    transition: opacity 0.2s, filter 0.2s;
+  }
+
+  .card,
+  .details,
+  .ticket {
+    transition: box-shadow 0.25s, transform 0.25s var(--ease);
+  }
+}
+
+/* Asked to reduce motion: nothing moves, nothing slides. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  button:hover,
+  a.btn-secondary:hover,
+  .site-name:hover .site-logo {
+    transform: none;
+  }
 }

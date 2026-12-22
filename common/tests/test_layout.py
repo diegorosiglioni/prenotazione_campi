@@ -16,7 +16,8 @@ from common.clock import fixed_now
 from notifications.models import Notification
 from notifications.services import notify
 
-MEMBER_PAGES = ("calendar", "my_bookings", "notifications", "account", "password_change", "privacy")
+# The member has no general calendar: the start page (one button per sport) takes its place.
+MEMBER_PAGES = ("home", "my_bookings", "notifications", "account", "password_change", "privacy")
 ADMIN_PAGES = ("calendar", "staff_to_close", "staff_money", "staff_takings", "staff_users", "staff_courts")
 
 
@@ -46,17 +47,29 @@ class TopBarTests(TestCase):
         return self.client.get(reverse(name, args=args) + query)
 
     def test_layout_member_menu_marks_current_page(self):
-        for name in ("calendar", "my_bookings", "notifications", "account"):
+        for name in ("home", "my_bookings", "notifications", "account"):
             with self.subTest(page=name):
                 response = self.get(name, self.member)
                 self.assertContains(response, f'href="{reverse(name)}" aria-current="page"')
                 self.assertEqual(current_links(response), 1)
 
     def test_layout_admin_menu_marks_current_page(self):
+        # "Calendario" leads to the start page; the calendars opened from it keep it marked.
         for name in ADMIN_PAGES:
             with self.subTest(page=name):
                 response = self.get(name, self.admin)
-                self.assertContains(response, f'href="{reverse(name)}" aria-current="page"')
+                marked = "home" if name == "calendar" else name
+                self.assertContains(response, f'href="{reverse(marked)}" aria-current="page"')
+                self.assertEqual(current_links(response), 1)
+
+    def test_layout_calendars_mark_the_calendar_tab(self):
+        for user, response in (
+            (self.member, self.get("sport_calendar", self.member, "tennis")),
+            (self.admin, self.get("sport_calendar", self.admin, "bocce")),
+            (self.admin, self.get("home", self.admin)),
+        ):
+            with self.subTest(user=user.card_code):
+                self.assertContains(response, f'href="{reverse("home")}" aria-current="page"')
                 self.assertEqual(current_links(response), 1)
 
     def test_layout_admin_user_pages_mark_users(self):
@@ -73,7 +86,7 @@ class TopBarTests(TestCase):
             booking = insert_booking(self.member, "tennis_1", rome(2026, 12, 20, 10, 0))
             summary = self.get("book", self.member, query="?court=tennis_1&date=2026-12-20&time=11:00")
             cancellation = self.get("cancel_booking", self.member, booking.pk)
-        self.assertContains(summary, f'href="{reverse("calendar")}" aria-current="page"')
+        self.assertContains(summary, f'href="{reverse("home")}" aria-current="page"')
         self.assertEqual(current_links(summary), 1)
         self.assertContains(cancellation, f'href="{reverse("my_bookings")}" aria-current="page"')
         self.assertEqual(current_links(cancellation), 1)
@@ -92,7 +105,7 @@ class TopBarTests(TestCase):
                 self.assertContains(self.get("account", user), f'href="{reverse("password_change")}"')
 
     def test_layout_menu_split_in_two_groups(self):
-        response = self.get("calendar", self.member)
+        response = self.get("home", self.member)
         self.assertContains(response, 'class="nav-group nav-main"')
         self.assertContains(response, 'class="nav-group nav-account"')
 
@@ -100,16 +113,16 @@ class TopBarTests(TestCase):
         # U7: a screen reader tells the two menus apart.
         for user in (self.member, self.admin):
             with self.subTest(user=user.card_code):
-                response = self.get("calendar", user)
+                response = self.get("home", user)
                 self.assertContains(response, '<nav class="nav-group nav-main" aria-label="Pagine">')
                 self.assertContains(response, '<nav class="nav-group nav-account" aria-label="Account">')
 
-    def test_layout_site_name_links_to_calendar(self):
-        # F33.
+    def test_layout_site_name_links_to_home(self):
+        # F33: the name leads to the start page, with one button per sport.
         logged_in = self.get("my_bookings", self.member)
         self.client.logout()
         for response in (logged_in, self.client.get(reverse("login"))):
-            self.assertContains(response, f'<a class="site-name" href="{reverse("calendar")}">')
+            self.assertContains(response, f'<a class="site-name" href="{reverse("home")}">')
 
     def test_layout_unread_count_in_a_badge(self):
         # F36: the number stands out, and a screen reader hears what it counts.
@@ -180,8 +193,9 @@ class CommonPartsTests(TestCase):
     def test_layout_tab_title_examples(self):
         self.assertEqual(page_title(self.client.get(reverse("login"))), "Accedi · Palle Girate")
         self.client.force_login(self.member)
-        # The calendar puts the day first (U3).
-        self.assertRegex(page_title(self.client.get(reverse("calendar"))), r"^\w+ \d\d/\d\d/\d{4} · Calendario · Palle Girate$")
+        # The calendar puts the day first (U3), then the sport.
+        tennis = reverse("sport_calendar", args=["tennis"])
+        self.assertRegex(page_title(self.client.get(tennis)), r"^\w+ \d\d/\d\d/\d{4} · Tennis · Palle Girate$")
         self.assertEqual(page_title(self.client.get(reverse("account"))), "Il mio account · Palle Girate")
 
     def test_rnf02_common_parts_in_english(self):
@@ -189,9 +203,9 @@ class CommonPartsTests(TestCase):
         self.member.save()
         notify(self.member, Notification.Kind.MEMBER_BLOCKED, member_id=self.member.pk, name="Mario Rossi", card_code="MARIO")
         self.client.force_login(self.member)
-        response = self.client.get(reverse("calendar"))
+        response = self.client.get(reverse("sport_calendar", args=["football"]))
         self.assertContains(response, '<a class="skip-link" href="#contenuto">Skip to content</a>')
-        self.assertRegex(page_title(response), r"^\w+ \d\d/\d\d/\d{4} · Calendar · Palle Girate$")
+        self.assertRegex(page_title(response), r"^\w+ \d\d/\d\d/\d{4} · Football · Palle Girate$")
         self.assertContains(response, 'aria-label="Pages"')
         self.assertContains(response, 'aria-label="Account"')
         self.assertContains(response, '<span class="visually-hidden">unread</span>')
@@ -239,7 +253,7 @@ class OtherPagesTests(TestCase):
 
     def test_layout_htmx_only_on_the_calendar(self):
         # Final review D16: HTMX serves only the calendar; the cells' SemiBold is loaded in advance.
-        calendar = self.get(self.member, "calendar")
+        calendar = self.get(self.member, "sport_calendar", "tennis")
         self.assertContains(calendar, "htmx.min.js", count=1)
         self.assertContains(calendar, "fonts/Barlow-SemiBold.woff2", count=1)
         for name in ("my_bookings", "account", "privacy"):

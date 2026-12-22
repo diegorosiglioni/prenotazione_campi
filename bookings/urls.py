@@ -4,6 +4,7 @@ from bookings import views
 
 urlpatterns = [
     path("calendar/", views.calendar, name="calendar"),
+    path("calendar/<slug:sport>/", views.sport_calendar, name="sport_calendar"),
     path("book/", views.book, name="book"),
     path("bookings/", views.my_bookings, name="my_bookings"),
     path("bookings/<int:pk>/cancel/", views.cancel, name="cancel_booking"),

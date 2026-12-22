@@ -8,19 +8,24 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {# The band and the ground stay readable even if the style sheet does not load. #}
   <style>
-    body { margin: 0; background: #f3f4f1; color: #15181c; font-family: Barlow, system-ui, sans-serif; }
-    .site-header { background: #1f2429; }
-    .site-header a { color: #fff; }
+    body { margin: 0; background: #f5f4ec; color: #10241b; font-family: Barlow, system-ui, sans-serif; }
+    .site-header { background: #062a1c; }
+    .site-header a { color: #f4f1dc; }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <a class="site-name" href="/"><img class="site-logo" src="{% static 'img/logo.png' %}" alt="" width="52" height="52">{% translate "Palle Girate" %}</a>
+    <div class="site-header-inner">
+      <a class="site-name" href="/"><img class="site-logo" src="{% static 'img/logo.png' %}" alt="" width="52" height="52">{% translate "Palle Girate" %}</a>
+    </div>
   </header>
   <main id="contenuto">
-    <h1>{% translate "Errore imprevisto" %}</h1>
-    <p>{% translate "Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema continua, avvisa il gestore dei campi." %}</p>
-    <p><a href="/">{% translate "Torna alla pagina iniziale" %}</a></p>
+    <div class="error-page">
+      <p class="error-code" aria-hidden="true">500</p>
+      <h1>{% translate "Errore imprevisto" %}</h1>
+      <p>{% translate "Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema continua, avvisa il gestore dei campi." %}</p>
+      <p><a class="btn-secondary" href="/">{% translate "Torna alla pagina iniziale" %}</a></p>
+    </div>
   </main>
 </body>
 </html>

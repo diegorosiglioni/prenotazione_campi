@@ -25,7 +25,7 @@
       <dt>{% translate "Data" %}</dt><dd>{{ booking.start|date:"l" }} {{ booking.start|date }}</dd>
       <dt>{% translate "Orario" %}</dt><dd>{{ booking.start|time }}–{{ booking.end|time }}</dd>
       <dt>{% translate "Prezzo" %}</dt><dd>€ {{ booking.price }}</dd>
-      <dt>{% translate "Stato" %}</dt><dd>{{ booking.get_status_display }}</dd>
+      <dt>{% translate "Stato" %}</dt><dd><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></dd>
       <dt>{% translate "Creata" %}</dt>
       <dd>{{ booking.created_at|date }} {{ booking.created_at|time }} ·
         {% if booking.created_by.is_admin %}{% translate "dall'admin" %}{% else %}{% translate "dal tesserato" %}{% endif %}</dd>
@@ -59,9 +59,9 @@
   {% endif %}
   {% if strikes %}
   <p>{% translate "Strike" %}:</p>
-  <ul>
+  <ul class="chip-list">
     {% for strike in strikes %}
-    <li>{{ strike.get_kind_display }}, {{ strike.created_at|date }} {{ strike.created_at|time }}{% if strike.is_active %} · {% translate "attivo" %}{% else %} · {% translate "rimosso il" %} {{ strike.removed_at|date }} ({{ strike.get_removal_cause_display }}){% endif %}</li>
+    <li{% if strike.is_active %} class="is-active"{% endif %}>{{ strike.get_kind_display }}, {{ strike.created_at|date }} {{ strike.created_at|time }}{% if strike.is_active %} · {% translate "attivo" %}{% else %} · {% translate "rimosso il" %} {{ strike.removed_at|date }} ({{ strike.get_removal_cause_display }}){% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}

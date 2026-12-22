@@ -1,10 +1,38 @@
-{% load i18n dates %}{% url 'calendar' as calendar_url %}
+{% load i18n dates %}
 {# The part HTMX replaces when the day changes (RF-11). Without JavaScript the links work as usual. #}
+{# calendar_url comes from the view: one sport's calendar, or the admin's grid of all courts. #}
 {# data-title: the tab title of the day shown, set again by js/calendar.js after a change (U3). #}
-<div id="calendar" data-title="{{ day|date:'l'|capfirst }} {{ day }} · {% translate 'Calendario' %} · {% translate 'Palle Girate' %}">
+<div id="calendar" data-title="{{ day|date:'l'|capfirst }} {{ day }} · {% if sport %}{{ sport }}{% else %}{% translate 'Calendario' %}{% endif %} · {% translate 'Palle Girate' %}">
+  {# Which calendar this is (a sport, or all the courts), and the way to the others, on the same day. #}
+  <div class="sport-bar">
+    {% if sport %}
+    <div class="sport-head court-{{ sport.code }}">
+      <span class="sport-head-ball">{% include "bookings/_sport_icon.html" with code=sport.code %}</span>
+      <span class="sport-head-text">
+        <span class="sport-head-name">{{ sport }}</span>
+        <span class="sport-head-terms">{% blocktranslate count counter=sport.court_count %}{{ counter }} campo{% plural %}{{ counter }} campi{% endblocktranslate %} · {{ sport.slot_label }} · € {{ sport.price }}</span>
+      </span>
+    </div>
+    {% else %}
+    <div class="sport-head sport-head-all">
+      <span class="sport-head-ball">{% include "bookings/_sport_icon.html" with code="all" %}</span>
+      <span class="sport-head-text">
+        <span class="sport-head-name">{% translate "Tutti i campi" %}</span>
+        <span class="sport-head-terms">{% translate "I campi di tutti gli sport in un'unica griglia" %}</span>
+      </span>
+    </div>
+    {% endif %}
+    {# aria-current="true", not "page": the page itself is marked in the menu above. #}
+    <nav class="sport-switch" aria-label="{% translate 'Sport' %}">
+      {% if user.is_admin %}<a href="{% url 'calendar' %}?date={{ day|date:'Y-m-d' }}"{% if not sport %} aria-current="true"{% endif %}>{% translate "Tutti i campi" %}</a>{% endif %}
+      {% for item in sports %}<a class="court-{{ item.code }}" href="{% url 'sport_calendar' item.code %}?date={{ day|date:'Y-m-d' }}"{% if sport and item.code == sport.code %} aria-current="true"{% endif %}>{{ item }}</a>{% endfor %}
+    </nav>
+  </div>
+
   <div class="calendar-head">
     {# The focus comes back here after a change of day (U3). #}
     <h1 id="calendar-day" tabindex="-1">{{ day|date:"l"|capfirst }} {{ day }}{% if day == today %} <span class="day-when">{% translate "oggi" %}</span>{% elif day == tomorrow %} <span class="day-when">{% translate "domani" %}</span>{% endif %}</h1>
+    <div class="calendar-tools">
     {# The three links keep their place; one not usable on this day is disabled (F13, F14). #}
     <nav class="day-links" aria-label="{% translate 'Giorni' %}">
       {% include "bookings/_day_link.html" with target=previous_day label=_("Giorno prima") %}
@@ -18,7 +46,16 @@
       <input type="date" id="calendar-date" name="date" value="{{ day|date:'Y-m-d' }}"{% if last_day %} min="{{ today|date:'Y-m-d' }}" max="{{ last_day|date:'Y-m-d' }}"{% endif %}>
       <button type="submit">{% translate "Vai" %}</button>
     </form>
+    </div>
   </div>
+
+  {# The next days at a glance: one click to change day (RF-08 window for members). #}
+  <nav class="day-strip" aria-label="{% translate 'Prossimi giorni' %}">
+    {% for item in strip %}
+    {% if item == day %}<span class="strip-day" aria-current="date"><span class="strip-wd" aria-hidden="true">{{ item|date:"D" }}</span><span class="strip-n" aria-hidden="true">{{ item|date:"j" }}</span><span class="visually-hidden">{{ item|weekday_date }}</span></span>
+    {% else %}<a class="strip-day{% if item == today %} is-today{% endif %}" href="{{ calendar_url }}?date={{ item|date:'Y-m-d' }}" hx-get="{{ calendar_url }}?date={{ item|date:'Y-m-d' }}" hx-target="#calendar" hx-swap="outerHTML" hx-push-url="true"><span class="strip-wd" aria-hidden="true">{{ item|date:"D" }}</span><span class="strip-n" aria-hidden="true">{{ item|date:"j" }}</span><span class="visually-hidden">{{ item|weekday_date }}</span></a>{% endif %}
+    {% endfor %}
+  </nav>
 
   {# The member asked for a day that cannot be shown: say which day is shown instead (F3). #}
   {% if corrected == "too_far" %}
@@ -41,6 +78,8 @@
     </ul>
   </div>
 
+  {# The frame only draws the rounded edge; the court signs still stick to the top of the window (F10). #}
+  <div class="calendar-frame">
   <table class="calendar">
     <caption class="visually-hidden">{% blocktranslate with day=day|weekday_date %}Campi e orari di {{ day }}{% endblocktranslate %}</caption>
     <thead>
@@ -86,4 +125,5 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </div>
