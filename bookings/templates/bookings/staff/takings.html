@@ -17,6 +17,15 @@
   </form>
 </div>
 <p>{% translate "Contanti registrati in questo giorno: pagamenti e saldi entrano, i rimborsi escono. Gli addebiti non sono contanti e non compaiono." %}</p>
+{# The day's sums first, in tiles; the cash total stands out (proposal 8). #}
+<div class="totals">
+<ul>
+  <li>{% blocktranslate with amount=takings.payments|floatformat:2 %}Pagamenti: € {{ amount }}{% endblocktranslate %}</li>
+  <li>{% blocktranslate with amount=takings.settlements|floatformat:2 %}Saldi: € {{ amount }}{% endblocktranslate %}</li>
+  <li>{% blocktranslate with amount=takings.refunds|floatformat:2 %}Rimborsi: € {{ amount }}{% endblocktranslate %}</li>
+</ul>
+<p><strong>{% blocktranslate with amount=takings.total|floatformat:2 %}Totale in contanti: € {{ amount }}{% endblocktranslate %}</strong></p>
+</div>
 <table>
   <thead>
     <tr>
@@ -41,13 +50,4 @@
     {% endfor %}
   </tbody>
 </table>
-{# The day's sums, like the foot of a cash sheet. #}
-<div class="totals">
-<ul>
-  <li>{% blocktranslate with amount=takings.payments|floatformat:2 %}Pagamenti: € {{ amount }}{% endblocktranslate %}</li>
-  <li>{% blocktranslate with amount=takings.settlements|floatformat:2 %}Saldi: € {{ amount }}{% endblocktranslate %}</li>
-  <li>{% blocktranslate with amount=takings.refunds|floatformat:2 %}Rimborsi: € {{ amount }}{% endblocktranslate %}</li>
-</ul>
-<p><strong>{% blocktranslate with amount=takings.total|floatformat:2 %}Totale in contanti: € {{ amount }}{% endblocktranslate %}</strong></p>
-</div>
 {% endblock %}

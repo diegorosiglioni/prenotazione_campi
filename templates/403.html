@@ -3,7 +3,11 @@
 {# Permission denied (RNF-02), for example a member opening an admin page. #}
 {% block title %}{% translate "Accesso non consentito" %}{% endblock %}
 {% block content %}
-<h1>{% translate "Accesso non consentito" %}</h1>
-<p>{% translate "Non hai il permesso di aprire questa pagina." %}</p>
-<p><a href="{% url 'home' %}">{% translate "Torna alla pagina iniziale" %}</a></p>
+{# A card in the middle of the page; the code is drawing only (proposal 7). #}
+<div class="error-page">
+  <p class="error-code" aria-hidden="true">403</p>
+  <h1>{% translate "Accesso non consentito" %}</h1>
+  <p>{% translate "Non hai il permesso di aprire questa pagina." %}</p>
+  <p><a class="btn-secondary" href="{% url 'home' %}">{% translate "Torna alla pagina iniziale" %}</a></p>
+</div>
 {% endblock %}

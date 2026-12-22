@@ -36,7 +36,7 @@ class PrivacyPageTests(TestCase):
         self.assertContains(self.client.get(reverse("login")), link)
         member = make_member(card_code="MARIO", must_change_password=False)
         self.client.force_login(member)
-        self.assertContains(self.client.get(reverse("calendar")), link)
+        self.assertContains(self.client.get(reverse("home")), link)
 
     def test_rnf06_privacy_page_reachable_before_password_change(self):
         # A member with a temporary password is sent to the password page everywhere else (RF-32).

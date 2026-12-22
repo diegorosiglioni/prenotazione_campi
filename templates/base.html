@@ -2,6 +2,7 @@
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   {# Every page sets only its own name; the site name follows (U5). #}
   <title>{% block title %}{% endblock %} · {% translate "Palle Girate" %}</title>
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
@@ -14,18 +15,20 @@
   {% block scripts %}{% endblock %}
 </head>
 {# HTMX requests carry the CSRF token too. #}
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="{% if user.is_authenticated %}{% if user.is_admin %}is-admin{% else %}is-member{% endif %}{% else %}is-guest{% endif %}">
   {# Shown only when it gets the keyboard focus: jumps over the bar (U4). #}
   <a class="skip-link" href="#contenuto">{% translate "Vai al contenuto" %}</a>
-  {# One dark band: site name, the work pages as tabs (the current one joins the page), account links. #}
+  {# One dark band: site name, the work pages as pills (the current one in cream), account links. #}
   {# Pages reached from a tab (summary, cancellation, password) keep that tab marked (F16, F34). #}
   <header class="site-header{% if user.is_admin %} site-header-admin{% endif %}">
+    <div class="site-header-inner">
     {% with current=request.resolver_match.url_name %}
     {# The logo is decoration: the name next to it already says where the link goes. #}
-    <a class="site-name" href="{% url 'calendar' %}"><img class="site-logo" src="{% static 'img/logo.png' %}" alt="" width="52" height="52">{% translate "Palle Girate" %}</a>
+    <a class="site-name" href="{% url 'home' %}"><img class="site-logo" src="{% static 'img/logo.png' %}" alt="" width="52" height="52">{% translate "Palle Girate" %}</a>
     {% if user.is_authenticated %}
     <nav class="nav-group nav-main" aria-label="{% translate 'Pagine' %}">
-      <a href="{% url 'calendar' %}"{% if current == "calendar" or current == "book" %} aria-current="page"{% endif %}>{% translate "Calendario" %}</a>
+      {# The start page (one button per sport) and every calendar and summary belong to "Calendario". #}
+      <a href="{% url 'home' %}"{% if current == "home" or current == "calendar" or current == "sport_calendar" or current == "book" %} aria-current="page"{% endif %}>{% translate "Calendario" %}</a>
       {% if user.is_admin %}
       <a href="{% url 'staff_to_close' %}"{% if current == "staff_to_close" %} aria-current="page"{% endif %}>{% translate "Da chiudere" %} <span class="nav-count">{{ to_close_count }}</span></a>
       <a href="{% url 'staff_money' %}"{% if current == "staff_money" %} aria-current="page"{% endif %}>{% translate "Debiti e rimborsi" %}</a>
@@ -47,6 +50,7 @@
     </nav>
     {% endif %}
     {% endwith %}
+    </div>
   </header>
   <main id="contenuto">
     {% if messages %}
@@ -57,7 +61,10 @@
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <a href="{% url 'privacy' %}">{% translate "Informativa privacy" %}</a>
+    <div class="site-footer-inner">
+      <span class="site-footer-brand" aria-hidden="true"><img src="{% static 'img/favicon.png' %}" alt="" width="24" height="24"></span>
+      <a href="{% url 'privacy' %}">{% translate "Informativa privacy" %}</a>
+    </div>
   </footer>
 </body>
 </html>

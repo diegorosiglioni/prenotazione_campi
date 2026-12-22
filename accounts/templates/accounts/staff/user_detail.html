@@ -46,7 +46,7 @@
       <td>{{ strike.get_kind_display }}</td>
       <td><a href="{% url 'staff_booking_detail' strike.booking_id %}">{{ strike.booking.court }} {{ strike.booking.start|date }}</a></td>
       <td>{{ strike.created_at|date }}</td>
-      <td>{% if strike.is_active %}{% translate "attivo" %}{% else %}{% translate "rimosso il" %} {{ strike.removed_at|date }} ({{ strike.get_removal_cause_display }}){% endif %}</td>
+      <td>{% if strike.is_active %}<span class="status-badge status-strike">{% translate "attivo" %}</span>{% else %}{% translate "rimosso il" %} {{ strike.removed_at|date }} ({{ strike.get_removal_cause_display }}){% endif %}</td>
       <td>
         {% if strike.is_active %}
         <form method="post" class="inline">
@@ -67,13 +67,19 @@
 </div>
 <div class="page-side">
 <h2>{% translate "Dati" %}</h2>
-<form method="post" class="card">
+<form method="post" class="card form-grid">
   {% csrf_token %}
   <input type="hidden" name="action" value="update">
   {{ member_form.as_div }}
   <button type="submit">{% translate "Salva" %}</button>
 </form>
 
+</div>
+</div>
+
+{# Password and access side by side under the columns, so the right column stays short (proposal 10). #}
+<div class="side-by-side">
+<section>
 <h2>{% translate "Nuova password temporanea" %}</h2>
 <form method="post" class="card">
   {% csrf_token %}
@@ -81,7 +87,8 @@
   {{ password_form.as_div }}
   <button type="submit">{% translate "Assegna" %}</button>
 </form>
-
+</section>
+<section>
 <h2>{% translate "Accesso" %}</h2>
 <form method="post" class="card">
   {% csrf_token %}
@@ -94,7 +101,7 @@
   <button type="submit">{% translate "Riattiva account" %}</button>
   {% endif %}
 </form>
-</div>
+</section>
 </div>
 
 <h2>{% translate "Prenotazioni" %}</h2>

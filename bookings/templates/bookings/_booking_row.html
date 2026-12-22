@@ -1,0 +1,26 @@
+{% load i18n %}{# One row of a list of bookings (_booking_table.html). The row's class gives the status its colour. #}
+<tr class="status-{{ booking.status }}">
+  {# A dot in the court's colour, as its sign in the calendar. #}
+  <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
+  {# The short weekday before the date (final review D24). #}
+  <td><span class="weekday">{{ booking.start|date:"D" }}</span> {{ booking.start|date }}</td>
+  <td>{{ booking.start|time }}–{{ booking.end|time }}</td>
+  {# Cancelled for free or by the system: nothing to pay, the price stays faded (F24). #}
+  <td{% if booking.status == "cancelled" or booking.status == "system_cancelled" %} class="price-void"{% endif %}>€ {{ booking.price }}</td>
+  {# The status once, then when (and by whom, if the status does not say it) (F23). #}
+  <td><span class="booking-status">{{ booking.get_status_display }}</span>{% if booking.cancelled_at %} {% include "bookings/_cancellation.html" %}{% endif %}</td>
+  {% if actions %}
+  <td>
+    {# Same look whether it can be used or not (F25); the hidden words say which booking. #}
+    {% if booking.can_cancel %}
+    <a class="btn-secondary" href="{% url 'cancel_booking' booking.pk %}">{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></a>
+    {% elif booking.too_late %}
+    {# The reason below is tied to the button for screen readers (final review D8). #}
+    <button type="button" class="btn-secondary" disabled aria-describedby="cancel-help-{{ booking.pk }}">{% translate "Cancella" %}<span class="visually-hidden"> {{ booking.court }} {{ booking.start|date }} {{ booking.start|time }}</span></button>
+    <span class="helptext" id="cancel-help-{{ booking.pk }}">{% translate "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin." %}</span>
+    {% endif %}
+  </td>
+  {% elif detail_links %}
+  <td><a href="{% url 'staff_booking_detail' booking.pk %}">{% translate "Dettaglio" %}</a></td>
+  {% endif %}
+</tr>

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prenotazione-campi\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 23:27+0100\n"
+"POT-Creation-Date: 2026-12-22 10:04+0100\n"
 "PO-Revision-Date: 2026-10-20 14:15+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -115,7 +115,7 @@ msgstr ""
 #: .\accounts\models.py:47 .\bookings\forms.py:17
 #: .\bookings\templates\bookings\staff\_money_rows.html:5
 #: .\bookings\templates\bookings\staff\booking_detail.html:22
-#: .\bookings\templates\bookings\staff\takings.html:25
+#: .\bookings\templates\bookings\staff\takings.html:34
 #: .\bookings\templates\bookings\staff\to_close.html:11
 msgid "Tesserato"
 msgstr "Member"
@@ -191,7 +191,7 @@ msgid "La scadenza della tessera è obbligatoria per i tesserati."
 msgstr "Card expiry is required for members."
 
 #: .\accounts\templates\accounts\account.html:3
-#: .\accounts\templates\accounts\account.html:6 .\templates\base.html:42
+#: .\accounts\templates\accounts\account.html:6 .\templates\base.html:45
 msgid "Il mio account"
 msgstr "My account"
 
@@ -215,49 +215,89 @@ msgstr "Card expiry"
 msgid "Account bloccato: puoi accedere ma non prenotare. Contatta l'admin."
 msgstr "Account blocked: you can log in but not book. Contact the admin."
 
-#: .\accounts\templates\accounts\account.html:23
+#: .\accounts\templates\accounts\account.html:26
 #, python-format
 msgid "Strike attivi: %(count)s"
 msgstr "Active strikes: %(count)s"
 
-#: .\accounts\templates\accounts\account.html:25
+#: .\accounts\templates\accounts\account.html:32
 #: .\accounts\templates\accounts\staff\user_detail.html:30
 msgid "Debito aperto"
 msgstr "Open debt"
 
-#: .\accounts\templates\accounts\account.html:27
-msgid "Il debito si salda in contanti in sede."
-msgstr "The debt is paid in cash on site."
-
-#: .\accounts\templates\accounts\account.html:29
+#: .\accounts\templates\accounts\account.html:34
 #: .\accounts\templates\accounts\staff\user_detail.html:33
-#: .\bookings\templates\bookings\staff\money.html:13
+#: .\bookings\templates\bookings\staff\money.html:22
 msgid "Nessun debito aperto."
 msgstr "No open debt."
 
-#: .\accounts\templates\accounts\account.html:37
+#: .\accounts\templates\accounts\account.html:40
+msgid "Il debito si salda in contanti in sede."
+msgstr "The debt is paid in cash on site."
+
+#: .\accounts\templates\accounts\account.html:48
 #: .\accounts\templates\accounts\staff\user_detail.html:74
 #: .\courts\templates\courts\staff\courts.html:26
 msgid "Salva"
 msgstr "Save"
 
-#: .\accounts\templates\accounts\account.html:39
+#: .\accounts\templates\accounts\account.html:50
 #: .\accounts\templates\accounts\password_change.html:3
 #: .\accounts\templates\accounts\password_change.html:6
 msgid "Cambia password"
 msgstr "Change password"
 
+#: .\accounts\templates\accounts\home.html:3
+#: .\accounts\templates\accounts\home.html:7
+msgid "Scegli lo sport"
+msgstr "Choose a sport"
+
+#: .\accounts\templates\accounts\home.html:8
+#: .\bookings\templates\bookings\_calendar.html:69
+#, python-format
+msgid "Prenotabile fino a %(day)s"
+msgstr "Bookable until %(day)s"
+
+#: .\accounts\templates\accounts\home.html:16
+#: .\bookings\templates\bookings\_calendar.html:20
+#: .\bookings\templates\bookings\_calendar.html:27
+msgid "Tutti i campi"
+msgstr "All courts"
+
+#: .\accounts\templates\accounts\home.html:17
+#: .\bookings\templates\bookings\_calendar.html:21
+msgid "I campi di tutti gli sport in un'unica griglia"
+msgstr "Every sport's courts in one grid"
+
+#: .\accounts\templates\accounts\home.html:31
+#: .\bookings\templates\bookings\_calendar.html:13
+#, python-format
+msgid "%(counter)s campo"
+msgid_plural "%(counter)s campi"
+msgstr[0] "%(counter)s court"
+msgstr[1] "%(counter)s courts"
+
+#: .\accounts\templates\accounts\home.html:32
+msgid "Vedi gli orari"
+msgstr "See the times"
+
 #: .\accounts\templates\accounts\login.html:3
-#: .\accounts\templates\accounts\login.html:8
-#: .\accounts\templates\accounts\login.html:13
+#: .\accounts\templates\accounts\login.html:19
+#: .\accounts\templates\accounts\login.html:24
 msgid "Accedi"
 msgstr "Log in"
 
-#: .\accounts\templates\accounts\login.html:20
+#: .\accounts\templates\accounts\login.html:12
+#: .\bookings\templates\bookings\_calendar.html:5 .\templates\500.html:6
+#: .\templates\500.html:19 .\templates\base.html:7 .\templates\base.html:27
+msgid "Palle Girate"
+msgstr "Palle Girate"
+
+#: .\accounts\templates\accounts\login.html:33
 msgid "Lingua"
 msgstr "Language"
 
-#: .\accounts\templates\accounts\login.html:26
+#: .\accounts\templates\accounts\login.html:39
 msgid "Cambia lingua"
 msgstr "Change language"
 
@@ -280,7 +320,7 @@ msgid "Crea account"
 msgstr "Create account"
 
 #: .\accounts\templates\accounts\staff\user_create.html:12
-#: .\accounts\templates\accounts\staff\user_detail.html:103
+#: .\accounts\templates\accounts\staff\user_detail.html:110
 msgid "Torna all'elenco"
 msgstr "Back to the list"
 
@@ -311,8 +351,8 @@ msgstr "Deactivated"
 
 #: .\accounts\templates\accounts\staff\user_detail.html:13
 #: .\accounts\templates\accounts\staff\user_list.html:32
-#: .\bookings\templates\bookings\_calendar.html:38
-#: .\bookings\templates\bookings\_calendar.html:76
+#: .\bookings\templates\bookings\_calendar.html:75
+#: .\bookings\templates\bookings\_calendar.html:115
 #: .\bookings\templates\bookings\staff\booking_detail.html:23
 msgid "Bloccato"
 msgstr "Blocked"
@@ -338,7 +378,7 @@ msgid "Sblocca account"
 msgstr "Unblock account"
 
 #: .\accounts\templates\accounts\staff\user_detail.html:36
-#: .\bookings\templates\bookings\staff\money.html:17
+#: .\bookings\templates\bookings\staff\money.html:25
 msgid "Rimborsi da restituire"
 msgstr "Refunds to give back"
 
@@ -350,7 +390,7 @@ msgstr "Strikes"
 #: .\accounts\templates\accounts\staff\user_detail.html:41
 #: .\bookings\templates\bookings\staff\booking_detail.html:4
 #: .\bookings\templates\bookings\staff\booking_detail.html:7
-#: .\bookings\templates\bookings\staff\takings.html:26
+#: .\bookings\templates\bookings\staff\takings.html:35
 msgid "Prenotazione"
 msgstr "Booking"
 
@@ -406,37 +446,37 @@ msgstr "No strikes."
 msgid "Dati"
 msgstr "Details"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:77
+#: .\accounts\templates\accounts\staff\user_detail.html:83
 msgid "Nuova password temporanea"
 msgstr "New temporary password"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:82
+#: .\accounts\templates\accounts\staff\user_detail.html:88
 msgid "Assegna"
 msgstr "Assign"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:85
+#: .\accounts\templates\accounts\staff\user_detail.html:92
 msgid "Accesso"
 msgstr "Access"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:90
+#: .\accounts\templates\accounts\staff\user_detail.html:97
 msgid "Un account disattivato non può accedere. Storico e dati restano."
 msgstr "A deactivated account cannot log in. History and data are kept."
 
-#: .\accounts\templates\accounts\staff\user_detail.html:91
+#: .\accounts\templates\accounts\staff\user_detail.html:98
 msgid "Disattiva account"
 msgstr "Deactivate account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:94
+#: .\accounts\templates\accounts\staff\user_detail.html:101
 msgid "Riattiva account"
 msgstr "Reactivate account"
 
-#: .\accounts\templates\accounts\staff\user_detail.html:100
+#: .\accounts\templates\accounts\staff\user_detail.html:107
 msgid "Prenotazioni"
 msgstr "Bookings"
 
 #: .\accounts\templates\accounts\staff\user_list.html:3
 #: .\accounts\templates\accounts\staff\user_list.html:6
-#: .\templates\base.html:33
+#: .\templates\base.html:36
 msgid "Utenti"
 msgstr "Users"
 
@@ -452,39 +492,39 @@ msgstr "Open"
 msgid "Nessun tesserato."
 msgstr "No members."
 
-#: .\accounts\views.py:44
+#: .\accounts\views.py:45
 msgid "Password cambiata."
 msgstr "Password changed."
 
-#: .\accounts\views.py:64
+#: .\accounts\views.py:75
 msgid "Lingua aggiornata."
 msgstr "Language updated."
 
-#: .\accounts\views.py:113
+#: .\accounts\views.py:124
 msgid "Account creato."
 msgstr "Account created."
 
-#: .\accounts\views.py:131
+#: .\accounts\views.py:142
 msgid "Dati aggiornati."
 msgstr "Details updated."
 
-#: .\accounts\views.py:137
+#: .\accounts\views.py:148
 msgid "Password temporanea assegnata."
 msgstr "Temporary password assigned."
 
-#: .\accounts\views.py:141
+#: .\accounts\views.py:152
 msgid "Account disattivato."
 msgstr "Account deactivated."
 
-#: .\accounts\views.py:145
+#: .\accounts\views.py:156
 msgid "Account riattivato."
 msgstr "Account reactivated."
 
-#: .\accounts\views.py:153
+#: .\accounts\views.py:164
 msgid "Strike rimosso."
 msgstr "Strike removed."
 
-#: .\accounts\views.py:157
+#: .\accounts\views.py:168
 msgid "Account sbloccato."
 msgstr "Account unblocked."
 
@@ -632,6 +672,22 @@ msgstr "refund"
 msgid "importo"
 msgstr "amount"
 
+#: .\bookings\templates\bookings\_booking_row.html:16
+#: .\bookings\templates\bookings\_booking_row.html:19
+msgid "Cancella"
+msgstr "Cancel"
+
+#: .\bookings\templates\bookings\_booking_row.html:20
+msgid "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin."
+msgstr "Less than 2 hours to the start: to cancel, contact the admin."
+
+#: .\bookings\templates\bookings\_booking_row.html:24
+#: .\bookings\templates\bookings\_money_table.html:19
+#: .\bookings\templates\bookings\staff\_money_rows.html:28
+#: .\bookings\templates\bookings\staff\to_close.html:27
+msgid "Dettaglio"
+msgstr "Details"
+
 #: .\bookings\templates\bookings\_booking_table.html:6
 #: .\bookings\templates\bookings\_money_table.html:5
 #: .\bookings\templates\bookings\cancel.html:13
@@ -658,131 +714,113 @@ msgstr "Time"
 msgid "Prezzo"
 msgstr "Price"
 
-#: .\bookings\templates\bookings\_booking_table.html:30
-#: .\bookings\templates\bookings\_booking_table.html:33
-msgid "Cancella"
-msgstr "Cancel"
-
-#: .\bookings\templates\bookings\_booking_table.html:34
-msgid "Mancano meno di 2 ore all'inizio: per cancellare contatta l'admin."
-msgstr "Less than 2 hours to the start: to cancel, contact the admin."
-
-#: .\bookings\templates\bookings\_booking_table.html:38
-#: .\bookings\templates\bookings\_money_table.html:19
-#: .\bookings\templates\bookings\staff\_money_rows.html:28
-#: .\bookings\templates\bookings\staff\to_close.html:27
-msgid "Dettaglio"
-msgstr "Details"
-
-#: .\bookings\templates\bookings\_booking_table.html:42
+#: .\bookings\templates\bookings\_booking_table.html:24
 msgid "Nessuna prenotazione."
 msgstr "No bookings."
 
-#: .\bookings\templates\bookings\_calendar.html:4
-#: .\bookings\templates\bookings\calendar.html:5 .\templates\base.html:28
+#: .\bookings\templates\bookings\_calendar.html:5
+#: .\bookings\templates\bookings\calendar.html:5 .\templates\base.html:31
 msgid "Calendario"
 msgstr "Calendar"
 
-#: .\bookings\templates\bookings\_calendar.html:4 .\templates\500.html:6
-#: .\templates\500.html:18 .\templates\base.html:6 .\templates\base.html:25
-msgid "Palle Girate"
-msgstr "Palle Girate"
+#: .\bookings\templates\bookings\_calendar.html:26
+msgid "Sport"
+msgstr "Sports"
 
-#: .\bookings\templates\bookings\_calendar.html:7
+#: .\bookings\templates\bookings\_calendar.html:34
 msgid "oggi"
 msgstr "today"
 
-#: .\bookings\templates\bookings\_calendar.html:7
+#: .\bookings\templates\bookings\_calendar.html:34
 msgid "domani"
 msgstr "tomorrow"
 
-#: .\bookings\templates\bookings\_calendar.html:9
+#: .\bookings\templates\bookings\_calendar.html:37
 #: .\bookings\templates\bookings\staff\takings.html:9
 msgid "Giorni"
 msgstr "Days"
 
-#: .\bookings\templates\bookings\_calendar.html:10
+#: .\bookings\templates\bookings\_calendar.html:38
 #: .\bookings\templates\bookings\staff\takings.html:10
 msgid "Giorno prima"
 msgstr "Previous day"
 
-#: .\bookings\templates\bookings\_calendar.html:11
+#: .\bookings\templates\bookings\_calendar.html:39
 msgid "Oggi"
 msgstr "Today"
 
-#: .\bookings\templates\bookings\_calendar.html:12
+#: .\bookings\templates\bookings\_calendar.html:40
 #: .\bookings\templates\bookings\staff\takings.html:11
 msgid "Giorno dopo"
 msgstr "Next day"
 
-#: .\bookings\templates\bookings\_calendar.html:17
+#: .\bookings\templates\bookings\_calendar.html:45
 #: .\bookings\templates\bookings\staff\takings.html:14
 msgid "Vai al giorno"
 msgstr "Go to day"
 
-#: .\bookings\templates\bookings\_calendar.html:19
+#: .\bookings\templates\bookings\_calendar.html:47
 msgid "Vai"
 msgstr "Go"
 
-#: .\bookings\templates\bookings\_calendar.html:25
+#: .\bookings\templates\bookings\_calendar.html:53
+msgid "Prossimi giorni"
+msgstr "Next days"
+
+#: .\bookings\templates\bookings\_calendar.html:62
 #, python-format
 msgid "Si può prenotare fino a %(day)s: ti mostro quel giorno."
 msgstr "You can book until %(day)s: showing that day."
 
-#: .\bookings\templates\bookings\_calendar.html:27
+#: .\bookings\templates\bookings\_calendar.html:64
 msgid "Il giorno scelto è già passato: ti mostro oggi."
 msgstr "The chosen day has already passed: showing today."
 
-#: .\bookings\templates\bookings\_calendar.html:32
-#, python-format
-msgid "Prenotabile fino a %(day)s"
-msgstr "Bookable until %(day)s"
-
-#: .\bookings\templates\bookings\_calendar.html:34
+#: .\bookings\templates\bookings\_calendar.html:71
 msgid "Legenda"
 msgstr "Key"
 
-#: .\bookings\templates\bookings\_calendar.html:35
+#: .\bookings\templates\bookings\_calendar.html:72
 msgid "Libero"
 msgstr "Free"
 
-#: .\bookings\templates\bookings\_calendar.html:36
 #: .\bookings\templates\bookings\_calendar.html:73
+#: .\bookings\templates\bookings\_calendar.html:112
 msgid "Occupato"
 msgstr "Taken"
 
-#: .\bookings\templates\bookings\_calendar.html:37
-#: .\bookings\templates\bookings\_calendar.html:72
+#: .\bookings\templates\bookings\_calendar.html:74
+#: .\bookings\templates\bookings\_calendar.html:111
 msgid "La tua prenotazione"
 msgstr "Your booking"
 
-#: .\bookings\templates\bookings\_calendar.html:39
-#: .\bookings\templates\bookings\_calendar.html:80
+#: .\bookings\templates\bookings\_calendar.html:76
+#: .\bookings\templates\bookings\_calendar.html:119
 msgid "Non prenotabile"
 msgstr "Not bookable"
 
-#: .\bookings\templates\bookings\_calendar.html:40
-#: .\bookings\templates\bookings\_calendar.html:78
+#: .\bookings\templates\bookings\_calendar.html:77
+#: .\bookings\templates\bookings\_calendar.html:117
 msgid "Passato"
 msgstr "Past"
 
-#: .\bookings\templates\bookings\_calendar.html:45
+#: .\bookings\templates\bookings\_calendar.html:84
 #, python-format
 msgid "Campi e orari di %(day)s"
 msgstr "Courts and times of %(day)s"
 
-#: .\bookings\templates\bookings\_calendar.html:49
-#: .\bookings\templates\bookings\staff\takings.html:23
+#: .\bookings\templates\bookings\_calendar.html:88
+#: .\bookings\templates\bookings\staff\takings.html:32
 #: .\courts\templates\courts\widgets\datetime_pair.html:5
 msgid "Ora"
 msgstr "Time"
 
-#: .\bookings\templates\bookings\_calendar.html:59
+#: .\bookings\templates\bookings\_calendar.html:98
 #, python-format
 msgid "%(start)s–%(end)s · ore passate"
 msgstr "%(start)s–%(end)s · past hours"
 
-#: .\bookings\templates\bookings\_calendar.html:67
+#: .\bookings\templates\bookings\_calendar.html:106
 msgid "Prenota"
 msgstr "Book"
 
@@ -803,7 +841,7 @@ msgstr "by the admin"
 #: .\bookings\templates\bookings\_money_table.html:8
 #: .\bookings\templates\bookings\staff\_money_rows.html:9
 #: .\bookings\templates\bookings\staff\booking_detail.html:46
-#: .\bookings\templates\bookings\staff\takings.html:27
+#: .\bookings\templates\bookings\staff\takings.html:36
 msgid "Importo"
 msgstr "Amount"
 
@@ -858,7 +896,7 @@ msgid "Torna al calendario"
 msgstr "Back to the calendar"
 
 #: .\bookings\templates\bookings\my_bookings.html:4
-#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:36
+#: .\bookings\templates\bookings\my_bookings.html:7 .\templates\base.html:39
 msgid "Le mie prenotazioni"
 msgstr "My bookings"
 
@@ -964,27 +1002,27 @@ msgstr ""
 "right away."
 
 #: .\bookings\templates\bookings\staff\money.html:3
-#: .\bookings\templates\bookings\staff\money.html:6 .\templates\base.html:31
+#: .\bookings\templates\bookings\staff\money.html:6 .\templates\base.html:34
 msgid "Debiti e rimborsi"
 msgstr "Debts and refunds"
 
-#: .\bookings\templates\bookings\staff\money.html:9
-msgid "Debiti aperti"
-msgstr "Open debts"
-
-#: .\bookings\templates\bookings\staff\money.html:15
+#: .\bookings\templates\bookings\staff\money.html:11
 #, python-format
 msgid "Totale debiti: € %(total)s"
 msgstr "Total debts: € %(total)s"
 
-#: .\bookings\templates\bookings\staff\money.html:21
-msgid "Nessun rimborso da restituire."
-msgstr "No refunds to give back."
-
-#: .\bookings\templates\bookings\staff\money.html:23
+#: .\bookings\templates\bookings\staff\money.html:14
 #, python-format
 msgid "Totale rimborsi: € %(total)s"
 msgstr "Total refunds: € %(total)s"
+
+#: .\bookings\templates\bookings\staff\money.html:18
+msgid "Debiti aperti"
+msgstr "Open debts"
+
+#: .\bookings\templates\bookings\staff\money.html:29
+msgid "Nessun rimborso da restituire."
+msgstr "No refunds to give back."
 
 #: .\bookings\templates\bookings\staff\takings.html:3
 #: .\bookings\templates\bookings\staff\takings.html:8
@@ -1004,36 +1042,36 @@ msgstr ""
 "Cash recorded on this day: payments and settlements come in, refunds go out. "
 "Charges are not cash and are not listed."
 
-#: .\bookings\templates\bookings\staff\takings.html:24
-msgid "Tipo"
-msgstr "Type"
-
-#: .\bookings\templates\bookings\staff\takings.html:40
-msgid "Nessun movimento in questo giorno."
-msgstr "No movements on this day."
-
-#: .\bookings\templates\bookings\staff\takings.html:47
+#: .\bookings\templates\bookings\staff\takings.html:23
 #, python-format
 msgid "Pagamenti: € %(amount)s"
 msgstr "Payments: € %(amount)s"
 
-#: .\bookings\templates\bookings\staff\takings.html:48
+#: .\bookings\templates\bookings\staff\takings.html:24
 #, python-format
 msgid "Saldi: € %(amount)s"
 msgstr "Settlements: € %(amount)s"
 
-#: .\bookings\templates\bookings\staff\takings.html:49
+#: .\bookings\templates\bookings\staff\takings.html:25
 #, python-format
 msgid "Rimborsi: € %(amount)s"
 msgstr "Refunds: € %(amount)s"
 
-#: .\bookings\templates\bookings\staff\takings.html:51
+#: .\bookings\templates\bookings\staff\takings.html:27
 #, python-format
 msgid "Totale in contanti: € %(amount)s"
 msgstr "Cash total: € %(amount)s"
 
+#: .\bookings\templates\bookings\staff\takings.html:33
+msgid "Tipo"
+msgstr "Type"
+
+#: .\bookings\templates\bookings\staff\takings.html:49
+msgid "Nessun movimento in questo giorno."
+msgstr "No movements on this day."
+
 #: .\bookings\templates\bookings\staff\to_close.html:3
-#: .\bookings\templates\bookings\staff\to_close.html:6 .\templates\base.html:30
+#: .\bookings\templates\bookings\staff\to_close.html:6 .\templates\base.html:33
 msgid "Da chiudere"
 msgstr "To close"
 
@@ -1048,31 +1086,31 @@ msgstr ""
 msgid "Nessuna prenotazione da chiudere."
 msgstr "No bookings to close."
 
-#: .\bookings\views.py:120
+#: .\bookings\views.py:149
 msgid "Prenotazione confermata."
 msgstr "Booking confirmed."
 
-#: .\bookings\views.py:164 .\bookings\views.py:214
+#: .\bookings\views.py:196 .\bookings\views.py:246
 msgid "Prenotazione cancellata."
 msgstr "Booking cancelled."
 
-#: .\bookings\views.py:167
+#: .\bookings\views.py:199
 msgid "Questa prenotazione non si può cancellare dal sito."
 msgstr "This booking cannot be cancelled on the website."
 
-#: .\bookings\views.py:218
+#: .\bookings\views.py:250
 msgid "Esito registrato."
 msgstr "Outcome recorded."
 
-#: .\bookings\views.py:222
+#: .\bookings\views.py:254
 msgid "Esito corretto."
 msgstr "Outcome corrected."
 
-#: .\bookings\views.py:226 .\bookings\views.py:273
+#: .\bookings\views.py:258 .\bookings\views.py:305
 msgid "Saldo registrato."
 msgstr "Settlement recorded."
 
-#: .\bookings\views.py:230 .\bookings\views.py:274
+#: .\bookings\views.py:262 .\bookings\views.py:306
 msgid "Rimborso registrato."
 msgstr "Refund recorded."
 
@@ -1204,7 +1242,7 @@ msgid "Tennis 2"
 msgstr "Tennis 2"
 
 #: .\courts\templates\courts\staff\courts.html:3
-#: .\courts\templates\courts\staff\courts.html:6 .\templates\base.html:34
+#: .\courts\templates\courts\staff\courts.html:6 .\templates\base.html:37
 msgid "Prezzi e blocchi"
 msgstr "Prices and blocks"
 
@@ -1271,7 +1309,7 @@ msgstr "Card reminders created: %(count)d"
 
 #: .\notifications\templates\notifications\notifications.html:3
 #: .\notifications\templates\notifications\notifications.html:6
-#: .\templates\base.html:41
+#: .\templates\base.html:44
 msgid "Notifiche"
 msgstr "Notifications"
 
@@ -1418,31 +1456,31 @@ msgstr "Your card expires today. Renew it at the club to keep booking."
 msgid "Notifica non disponibile."
 msgstr "Notification not available."
 
-#: .\templates\403.html:4 .\templates\403.html:6
+#: .\templates\403.html:4 .\templates\403.html:9
 msgid "Accesso non consentito"
 msgstr "Access denied"
 
-#: .\templates\403.html:7
+#: .\templates\403.html:10
 msgid "Non hai il permesso di aprire questa pagina."
 msgstr "You are not allowed to open this page."
 
-#: .\templates\403.html:8 .\templates\404.html:8 .\templates\500.html:23
+#: .\templates\403.html:11 .\templates\404.html:11 .\templates\500.html:27
 msgid "Torna alla pagina iniziale"
 msgstr "Back to the home page"
 
-#: .\templates\404.html:4 .\templates\404.html:6
+#: .\templates\404.html:4 .\templates\404.html:9
 msgid "Pagina non trovata"
 msgstr "Page not found"
 
-#: .\templates\404.html:7
+#: .\templates\404.html:10
 msgid "L'indirizzo non corrisponde a nessuna pagina del sito."
 msgstr "This address does not match any page of the site."
 
-#: .\templates\500.html:6 .\templates\500.html:21
+#: .\templates\500.html:6 .\templates\500.html:25
 msgid "Errore imprevisto"
 msgstr "Unexpected error"
 
-#: .\templates\500.html:22
+#: .\templates\500.html:26
 msgid ""
 "Qualcosa non ha funzionato. Riprova tra qualche minuto; se il problema "
 "continua, avvisa il gestore dei campi."
@@ -1450,33 +1488,33 @@ msgstr ""
 "Something went wrong. Try again in a few minutes; if the problem goes on, "
 "tell the manager of the courts."
 
-#: .\templates\base.html:19
+#: .\templates\base.html:20
 msgid "Vai al contenuto"
 msgstr "Skip to content"
 
-#: .\templates\base.html:27
+#: .\templates\base.html:29
 msgid "Pagine"
 msgstr "Pages"
 
-#: .\templates\base.html:32
+#: .\templates\base.html:35
 msgid "Incassi"
 msgstr "Takings"
 
-#: .\templates\base.html:39
+#: .\templates\base.html:42
 msgid "Account"
 msgstr "Account"
 
-#: .\templates\base.html:41
+#: .\templates\base.html:44
 msgid "non letta"
 msgid_plural "non lette"
 msgstr[0] "unread"
 msgstr[1] "unread"
 
-#: .\templates\base.html:45
+#: .\templates\base.html:48
 msgid "Esci"
 msgstr "Log out"
 
-#: .\templates\base.html:60 .\templates\privacy.html:4
+#: .\templates\base.html:66 .\templates\privacy.html:4
 #: .\templates\privacy.html:9
 msgid "Informativa privacy"
 msgstr "Privacy notice"

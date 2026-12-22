@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext, gettext_lazy
 
 from accounts.views import admin_required, member_required
-from bookings.calendar import day_grid, visible_day
+from bookings.calendar import day_grid, sports, visible_day
 from bookings.forms import AdminBookingForm, AdminCancelForm
 from bookings.models import Booking
 from bookings.services.booking import create_booking, last_bookable_date, today
@@ -56,9 +56,31 @@ def _parse_date(value: str | None) -> datetime.date | None:
     return day if datetime.date.min < day < datetime.date.max else None
 
 
-@login_required
+# How many days the strip of days above the calendar shows (today and the next 14, RF-08).
+STRIP_DAYS = 15
+
+
+@admin_required
 def calendar(request):
-    """Day calendar (RF-11). With HTMX only the grid is sent back.
+    """All the courts in one grid (RF-11): the admin's general calendar.
+
+    Members never see it, also when they type its address: they book from the calendar of each
+    sport. The check is here, on the server, for the full page and for the HTMX grid alike.
+    """
+    return _calendar_page(request, None)
+
+
+@login_required
+def sport_calendar(request, sport):
+    """The calendar of one sport: its court, or both courts for tennis; booked from here (RF-11)."""
+    chosen = next((item for item in sports() if item.code == sport), None)
+    if chosen is None:
+        raise Http404
+    return _calendar_page(request, chosen)
+
+
+def _calendar_page(request, sport):
+    """Day calendar of every court or of one sport. With HTMX only the grid is sent back.
 
     A member asking for a day outside the window sees the nearest day it allows, with a notice
     saying so (RF-08, F3).
@@ -66,12 +88,15 @@ def calendar(request):
     user = request.user
     asked = _parse_date(request.GET.get("date"))
     day = visible_day(asked, user)
-    courts, rows, folded = day_grid(day, user)
+    courts, rows, folded = day_grid(day, user, sport.code if sport else None)
     first_day = today()
     last_day = None if user.is_admin else last_bookable_date()
     corrected = None
     if asked is not None and asked != day:
         corrected = "too_far" if asked > day else "past"
+    calendar_url = reverse("sport_calendar", args=[sport.code]) if sport else reverse("calendar")
+    strip_end = last_day or first_day + datetime.timedelta(days=STRIP_DAYS - 1)
+    strip = [first_day + datetime.timedelta(days=offset) for offset in range((strip_end - first_day).days + 1)]
     context = {
         "day": day,
         "today": first_day,
@@ -83,6 +108,10 @@ def calendar(request):
         "courts": courts,
         "rows": rows,
         "folded": folded,
+        "sport": sport,
+        "sports": sports(),
+        "calendar_url": calendar_url,
+        "strip": strip,
     }
     template = "bookings/_calendar.html" if request.headers.get("HX-Request") else "bookings/calendar.html"
     return render(request, template, context)
@@ -122,7 +151,10 @@ def book(request):
                 return redirect(f"{reverse('calendar')}?date={timezone.localtime(start).date().isoformat()}")
             return redirect("my_bookings")
 
+    # Back to the calendar it came from: the general one for the admin, the sport's for a member.
+    back = reverse("calendar") if user.is_admin else reverse("sport_calendar", args=[court.court_type.code])
     context = {
+        "back_url": f"{back}?date={timezone.localtime(start).date().isoformat()}",
         "court": court,
         "start": start,
         "end": start + court.court_type.slot_length,

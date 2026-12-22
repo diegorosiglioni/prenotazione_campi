@@ -14,7 +14,7 @@
     <tr>
       <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
       <td>{{ booking.start|date }} {{ booking.start|time }}</td>
-      <td>{{ booking.get_status_display }}</td>
+      <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
       <td class="num">€ {{ amount }}</td>
       {% if user.is_admin %}<td><a href="{% url 'staff_booking_detail' booking.pk %}">{% translate "Dettaglio" %}</a></td>{% endif %}
     </tr>

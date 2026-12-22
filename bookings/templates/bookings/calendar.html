@@ -2,7 +2,7 @@
 {% load i18n static %}
 
 {# The day comes first, so that tabs and history tell the days apart (U3). #}
-{% block title %}{{ day|date:"l"|capfirst }} {{ day }} · {% translate "Calendario" %}{% endblock %}
+{% block title %}{{ day|date:"l"|capfirst }} {{ day }} · {% if sport %}{{ sport }}{% else %}{% translate "Calendario" %}{% endif %}{% endblock %}
 
 {% block scripts %}<script src="{% static 'htmx.min.js' %}" defer></script>
   <script src="{% static 'js/calendar.js' %}" defer></script>{% endblock %}

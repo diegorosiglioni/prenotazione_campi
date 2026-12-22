@@ -18,7 +18,14 @@ DAY = datetime.date(2026, 10, 21)
 
 
 def calendar_url(day=None):
+    """The general calendar, with every court: the admin's only."""
     url = reverse("calendar")
+    return f"{url}?date={day.isoformat()}" if day else url
+
+
+def sport_url(sport, day=None):
+    """The calendar of one sport, where members (and the admin) book."""
+    url = reverse("sport_calendar", args=[sport])
     return f"{url}?date={day.isoformat()}" if day else url
 
 
@@ -51,26 +58,85 @@ class PageTestCase(TestCase):
 
 
 class HomeTests(PageTestCase):
-    def test_home_redirects_to_calendar(self):
+    def test_home_has_one_button_per_sport(self):
+        # The start page: four big buttons, each opening the calendar of its sport.
         for user in (self.mario, self.admin):
             with self.subTest(user=user.card_code):
                 response = self.get(reverse("home"), user)
-                self.assertRedirects(response, reverse("calendar"), fetch_redirect_response=False)
+                self.assertEqual(response.status_code, 200)
+                for sport in ("football", "tennis", "basketball", "bocce"):
+                    self.assertContains(response, f'href="{sport_url(sport)}"', count=1)
+                self.assertContains(response, "2 campi")
+
+    def test_home_general_calendar_button_only_for_admin(self):
+        self.assertContains(self.get(reverse("home"), self.admin), f'href="{reverse("calendar")}"')
+        member_home = self.get(reverse("home"), self.mario)
+        self.assertNotContains(member_home, f'href="{reverse("calendar")}"')
+        self.assertNotContains(member_home, "Tutti i campi")
 
     def test_layout_home_keeps_the_date(self):
-        # U10: /?date=... opens the calendar of that day.
+        # U10: /?date=... keeps that day in the links to the calendars.
         response = self.get(reverse("home") + "?date=2026-10-21", self.mario)
-        self.assertRedirects(response, calendar_url(DAY), fetch_redirect_response=False)
+        self.assertContains(response, f'href="{sport_url("tennis", DAY)}"')
+        self.assertNotContains(self.get(reverse("home") + "?date=nonsense", self.mario), "?date=")
 
     def test_calendar_requires_login(self):
         response = self.client.get(reverse("calendar"))
         self.assertRedirects(response, f"{reverse('login')}?next={reverse('calendar')}")
+        response = self.client.get(sport_url("tennis"))
+        self.assertRedirects(response, f"{reverse('login')}?next={sport_url('tennis')}")
+
+
+class GeneralCalendarAccessTests(PageTestCase):
+    """The calendar of every court is the admin's: members are refused by the server, not only
+    spared the button, whatever address or request they use."""
+
+    def test_member_cannot_open_general_calendar(self):
+        for url in (calendar_url(), calendar_url(DAY), reverse("calendar") + "?date=not-a-date"):
+            with self.subTest(url=url):
+                self.assertEqual(self.get(url, self.mario).status_code, 403)
+
+    def test_member_cannot_load_general_grid_with_htmx(self):
+        response = self.get(calendar_url(DAY), self.mario, HX_Request="true")
+        self.assertEqual(response.status_code, 403)
+        self.assertNotContains(response, 'id="calendar"', status_code=403)
+
+    def test_member_sees_no_link_to_general_calendar(self):
+        for url in (reverse("home"), sport_url("tennis", DAY), reverse("my_bookings")):
+            with self.subTest(url=url):
+                # The general address itself, with or without a day (the sport calendars start the same way).
+                html = self.get(url, self.mario).content.decode()
+                self.assertNotIn(f'href="{reverse("calendar")}"', html)
+                self.assertNotIn(f'href="{reverse("calendar")}?', html)
+
+    def test_admin_opens_general_calendar_with_every_court(self):
+        response = self.get(calendar_url(DAY), self.admin)
+        self.assertEqual(response.status_code, 200)
+        for code in ("football", "tennis_1", "tennis_2", "basketball", "bocce"):
+            self.assertContains(response, f'class="court-sign court-{code}"')
+
+    def test_sport_calendar_shows_only_its_courts(self):
+        tennis = self.get(sport_url("tennis", DAY), self.mario)
+        self.assertContains(tennis, 'class="court-sign court-tennis_1"')
+        self.assertContains(tennis, 'class="court-sign court-tennis_2"')
+        for code in ("football", "basketball", "bocce"):
+            self.assertNotContains(tennis, f'class="court-sign court-{code}"')
+        football = self.get(sport_url("football", DAY), self.mario)
+        self.assertContains(football, 'class="court-sign court-', count=1)
+
+    def test_unknown_sport_is_not_found(self):
+        self.assertEqual(self.get(sport_url("golf"), self.mario).status_code, 404)
+
+    def test_admin_also_has_sport_calendars(self):
+        booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
+        response = self.get(sport_url("tennis", DAY), self.admin)
+        self.assertContains(response, f'href="{detail_url(booking)}"')
 
 
 class CalendarTests(PageTestCase):
     def test_rf11_member_calendar_has_no_names(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(
             response,
             '<td class="cell-booked" rowspan="4"><span class="cell-label">Occupato</span>'
@@ -82,7 +148,7 @@ class CalendarTests(PageTestCase):
 
     def test_rf11_member_sees_own_booking(self):
         insert_booking(self.mario, "tennis_1", rome(2026, 10, 21, 18, 0))
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(
             response,
             '<td class="cell-booked cell-own" rowspan="4"><span class="cell-label">La tua prenotazione</span>'
@@ -103,7 +169,7 @@ class CalendarTests(PageTestCase):
     def test_rf11_booking_is_one_block_with_its_times(self):
         # F12: a 90-minute booking is one cell six rows high, with its times.
         insert_booking(self.lucia, "football", rome(2026, 10, 21, 10, 0))
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("football", DAY), self.mario)
         self.assertContains(response, 'class="cell-booked"', count=1)
         self.assertContains(
             response,
@@ -114,45 +180,48 @@ class CalendarTests(PageTestCase):
 
     def test_rf11_cancelled_booking_shows_free(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0), status=Booking.Status.CANCELLED)
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertNotContains(response, 'class="cell-booked')
         self.assertContains(response, escaped(book_url("tennis_1", DAY, "18:00")))
 
     def test_rf11_bookable_links_only_where_a_slot_fits(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
+        football = self.get(sport_url("football", DAY), self.mario)
         # Free and long enough.
         self.assertContains(response, escaped(book_url("tennis_2", DAY, "18:00")))
-        self.assertContains(response, escaped(book_url("football", DAY, "21:30")))
+        self.assertContains(football, escaped(book_url("football", DAY, "21:30")))
         self.assertContains(response, escaped(book_url("tennis_1", DAY, "17:00")))
         # Occupied, or the slot would cross a booking or 23:00 (RF-04, RF-07).
         self.assertNotContains(response, escaped(book_url("tennis_1", DAY, "18:00")))
         self.assertNotContains(response, escaped(book_url("tennis_1", DAY, "17:15")))
-        self.assertNotContains(response, escaped(book_url("football", DAY, "21:45")))
+        self.assertNotContains(football, escaped(book_url("football", DAY, "21:45")))
         self.assertNotContains(response, escaped(book_url("tennis_2", DAY, "22:15")))
 
     def test_rf04_cells_where_no_slot_can_start_are_marked(self):
         # F9: free cells where no slot fits are "Non prenotabile", one block per stretch.
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
-        response = self.get(calendar_url(DAY), self.mario)
-        # Football after 21:30 (five rows), the other courts after 22:00 (three rows each),
+        response = self.get(sport_url("tennis", DAY), self.mario)
+        football = self.get(sport_url("football", DAY), self.mario)
+        # Football after 21:30 (five rows), the two tennis courts after 22:00 (three rows each),
         # and tennis 1 between 17:15 and 18:00, before the booking (three rows).
         cell = '<td class="cell-unavailable" rowspan="{}"><span class="cell-label">Non prenotabile</span></td>'
-        self.assertContains(response, cell.format(5), count=1, html=True)
-        self.assertContains(response, cell.format(3), count=5, html=True)
-        self.assertContains(response, 'class="cell-unavailable"', count=6)
+        self.assertContains(football, cell.format(5), count=1, html=True)
+        self.assertContains(football, 'class="cell-unavailable"', count=1)
+        self.assertContains(response, cell.format(3), count=3, html=True)
+        self.assertContains(response, 'class="cell-unavailable"', count=3)
 
     def test_rf04_court_headers_show_duration_and_price(self):
         # F5: the sign of each court says how long a slot lasts and what it costs.
-        response = self.get(calendar_url(DAY), self.mario)
-        for code, name, terms in (
-            ("football", "Calcio", "1 h 30 · € 60,00"),
-            ("tennis_1", "Tennis 1", "1 h · € 18,00"),
-            ("tennis_2", "Tennis 2", "1 h · € 18,00"),
-            ("basketball", "Pallacanestro", "1 h · € 25,00"),
-            ("bocce", "Bocce", "1 h · € 10,00"),
+        for code, sport, name, terms in (
+            ("football", "football", "Calcio", "1 h 30 · € 60,00"),
+            ("tennis_1", "tennis", "Tennis 1", "1 h · € 18,00"),
+            ("tennis_2", "tennis", "Tennis 2", "1 h · € 18,00"),
+            ("basketball", "basketball", "Pallacanestro", "1 h · € 25,00"),
+            ("bocce", "bocce", "Bocce", "1 h · € 10,00"),
         ):
             with self.subTest(court=code):
+                response = self.get(sport_url(sport, DAY), self.mario)
                 self.assertContains(
                     response,
                     f'<th scope="col" class="court-sign court-{code}"><span class="court-name">{name}</span>'
@@ -161,18 +230,19 @@ class CalendarTests(PageTestCase):
                 )
 
     def test_rf08_no_links_in_the_past(self):
-        response = self.get(calendar_url(NOW.date()), self.mario)
+        response = self.get(sport_url("tennis", NOW.date()), self.mario)
         self.assertNotContains(response, escaped(book_url("tennis_1", NOW.date(), "09:00")))
         self.assertNotContains(response, escaped(book_url("tennis_1", NOW.date(), "10:00")))
         self.assertContains(response, escaped(book_url("tennis_1", NOW.date(), "10:15")))
 
     def test_rf11_past_hours_of_today_in_one_row(self):
-        # F1: at 10:00 the member sees the finished quarters, 08:00 to 10:00, as one line.
-        response = self.get(calendar_url(NOW.date()), self.mario)
+        # F1: at 10:00 the member sees the finished quarters, 08:00 to 10:00, as one line
+        # (across both tennis courts).
+        response = self.get(sport_url("tennis", NOW.date()), self.mario)
         self.assertContains(
             response,
             '<tr class="calendar-folded"><th scope="row" class="calendar-time">08:00</th>'
-            '<td class="cell-past" colspan="5">08:00–10:00 · ore passate</td></tr>',
+            '<td class="cell-past" colspan="2">08:00–10:00 · ore passate</td></tr>',
             html=True,
         )
         for time in ("08:15", "09:45"):
@@ -180,28 +250,28 @@ class CalendarTests(PageTestCase):
                 self.assertNotContains(response, f'<th scope="row" class="calendar-time">{time}</th>', html=True)
         # Final review D5: the quarter under way is not folded; its cells are "Passato" (it cannot be booked).
         self.assertContains(response, '<th scope="row" class="calendar-time">10:00</th>', html=True)
-        self.assertContains(response, '<td class="cell-past"><span class="cell-label">Passato</span></td>', count=5, html=True)
+        self.assertContains(response, '<td class="cell-past"><span class="cell-label">Passato</span></td>', count=2, html=True)
         self.assertContains(response, '<th scope="row" class="calendar-time">10:15</th>', html=True)
         # Other days are shown whole.
-        self.assertNotContains(self.get(calendar_url(DAY), self.mario), "calendar-folded")
+        self.assertNotContains(self.get(sport_url("tennis", DAY), self.mario), "calendar-folded")
 
     def test_rf11_booking_ending_in_this_quarter_stays_visible(self):
         # Final review D5: at 10:05 a booking until 10:15 is still under way, also for its owner.
         insert_booking(self.mario, "tennis_1", rome(2026, 10, 20, 9, 15))
         self.client.force_login(self.mario)
         with fixed_now(rome(2026, 10, 20, 10, 5)):
-            response = self.client.get(calendar_url(NOW.date()))
+            response = self.client.get(sport_url("tennis", NOW.date()))
         self.assertContains(
             response,
             '<td class="cell-booked cell-own"><span class="cell-label">La tua prenotazione</span>'
             ' <span class="cell-time">09:15–10:15</span></td>',
             html=True,
         )
-        self.assertContains(response, '<td class="cell-past" colspan="5">08:00–10:00 · ore passate</td>', html=True)
+        self.assertContains(response, '<td class="cell-past" colspan="2">08:00–10:00 · ore passate</td>', html=True)
 
     def test_rf11_booking_under_way_shows_after_the_folded_row(self):
         insert_booking(self.lucia, "tennis_1", rome(2026, 10, 20, 9, 30))
-        response = self.get(calendar_url(NOW.date()), self.mario)
+        response = self.get(sport_url("tennis", NOW.date()), self.mario)
         # From the 10:00 row, the quarter under way (final review D5): two rows.
         self.assertContains(
             response,
@@ -224,7 +294,7 @@ class CalendarTests(PageTestCase):
 
     def test_rf14_calendar_shows_blocked(self):
         CourtBlock.objects.create(court=court("bocce"), start=rome(2026, 10, 21, 8, 0), end=rome(2026, 10, 21, 12, 0))
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("bocce", DAY), self.mario)
         self.assertContains(response, 'class="cell-blocked"', count=1)
         self.assertContains(
             response,
@@ -237,7 +307,7 @@ class CalendarTests(PageTestCase):
 
     def test_rf11_book_links_name_court_and_times(self):
         # F6: a screen reader hears which court and which hours each "Prenota" books.
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("football", DAY), self.mario)
         self.assertContains(
             response,
             f'<a href="{escaped(book_url("football", DAY, "10:00"))}">'
@@ -245,14 +315,14 @@ class CalendarTests(PageTestCase):
             html=True,
         )
         self.assertContains(
-            response,
+            self.get(sport_url("bocce", DAY), self.mario),
             f'<a href="{escaped(book_url("bocce", DAY, "22:00"))}">'
             'Prenota<span class="visually-hidden"> Bocce 22:00–23:00</span></a>',
             html=True,
         )
 
     def test_rf11_table_has_caption_and_header_scopes(self):
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(
             response, '<caption class="visually-hidden">Campi e orari di mercoledì 21/10/2026</caption>', html=True
         )
@@ -261,35 +331,38 @@ class CalendarTests(PageTestCase):
 
     def test_rf11_whole_hours_marked(self):
         # F40: 08:00 to 22:00 are 15 whole hours, each with a stronger line.
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(response, '<tr class="calendar-hour">', count=15)
 
     def test_rf11_htmx_request_returns_grid_only(self):
-        response = self.get(calendar_url(DAY), self.mario, HX_Request="true")
+        response = self.get(sport_url("tennis", DAY), self.mario, HX_Request="true")
         self.assertContains(response, 'id="calendar"')
         self.assertNotContains(response, "<html")
-        full = self.get(calendar_url(DAY), self.mario)
+        full = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(full, "<html")
         self.assertContains(full, "htmx.min.js")
         self.assertContains(full, "js/calendar.js")
 
     def test_rf11_tab_title_names_the_day(self):
-        # U3: the title follows the day, also after a change made with HTMX.
-        title = "Mercoledì 21/10/2026 · Calendario · Palle Girate"
-        full = self.get(calendar_url(DAY), self.mario)
+        # U3: the title follows the day, also after a change made with HTMX; it names the sport.
+        title = "Mercoledì 21/10/2026 · Tennis · Palle Girate"
+        full = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(full, f"<title>{title}</title>")
-        partial = self.get(calendar_url(DAY), self.mario, HX_Request="true")
+        partial = self.get(sport_url("tennis", DAY), self.mario, HX_Request="true")
         self.assertContains(partial, f'<div id="calendar" data-title="{title}">')
+        # The admin's grid of every court keeps the name "Calendario".
+        general = "Mercoledì 21/10/2026 · Calendario · Palle Girate"
+        self.assertContains(self.get(calendar_url(DAY), self.admin), f"<title>{general}</title>")
 
     def test_rf11_day_form_changes_day_only_on_submit(self):
         # F2: typing in the date field no longer reloads the calendar.
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertNotContains(response, "hx-trigger")
-        self.assertContains(response, f'hx-get="{reverse("calendar")}"')
+        self.assertContains(response, f'hx-get="{sport_url("tennis")}"')
 
     def test_rf08_date_field_limited_to_window(self):
         # F3: the member's date field stops at today and at the last bookable day; the admin's does not.
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(
             response,
             '<input type="date" id="calendar-date" name="date" value="2026-10-21" min="2026-10-20" max="2026-11-03">',
@@ -299,14 +372,14 @@ class CalendarTests(PageTestCase):
         self.assertContains(response, '<input type="date" id="calendar-date" name="date" value="2026-10-21">', html=True)
 
     def test_rf08_member_calendar_limited_to_window(self):
-        too_far = self.get(calendar_url(datetime.date(2026, 11, 5)), self.mario)
+        too_far = self.get(sport_url("tennis", datetime.date(2026, 11, 5)), self.mario)
         self.assertEqual(too_far.context["day"], datetime.date(2026, 11, 3))
-        past = self.get(calendar_url(datetime.date(2026, 10, 1)), self.mario)
+        past = self.get(sport_url("tennis", datetime.date(2026, 10, 1)), self.mario)
         self.assertEqual(past.context["day"], datetime.date(2026, 10, 20))
 
     def test_rf08_corrected_date_is_announced(self):
         # F3: when the asked day cannot be shown, a notice says which day is shown and why.
-        too_far = self.get(calendar_url(datetime.date(2026, 11, 5)), self.mario)
+        too_far = self.get(sport_url("tennis", datetime.date(2026, 11, 5)), self.mario)
         self.assertContains(
             too_far,
             '<p class="notice" role="status">Si può prenotare fino a martedì 03/11/2026: ti mostro quel giorno.</p>',
@@ -314,14 +387,14 @@ class CalendarTests(PageTestCase):
         )
         # Final review D11: with the notice, no line "Prenotabile fino a" saying the same.
         self.assertNotContains(too_far, 'class="calendar-window"')
-        self.assertContains(self.get(calendar_url(DAY), self.mario), 'class="calendar-window"')
-        past = self.get(calendar_url(datetime.date(2026, 10, 1)), self.mario)
+        self.assertContains(self.get(sport_url("tennis", DAY), self.mario), 'class="calendar-window"')
+        past = self.get(sport_url("tennis", datetime.date(2026, 10, 1)), self.mario)
         self.assertContains(
             past, '<p class="notice" role="status">Il giorno scelto è già passato: ti mostro oggi.</p>', html=True
         )
         for url, user in (
-            (calendar_url(DAY), self.mario),
-            (reverse("calendar") + "?date=not-a-date", self.mario),
+            (sport_url("tennis", DAY), self.mario),
+            (sport_url("tennis") + "?date=not-a-date", self.mario),
             (calendar_url(datetime.date(2026, 12, 1)), self.admin),
         ):
             with self.subTest(url=url, user=user.card_code):
@@ -330,30 +403,30 @@ class CalendarTests(PageTestCase):
     def test_rf08_day_links_keep_their_place(self):
         # F13: on the first and last day the links stay, disabled; F14: "Oggi" leads back to today.
         # Final review D6: screen readers read them as disabled links (role="link").
-        today = self.get(calendar_url(NOW.date()), self.mario)
+        today = self.get(sport_url("tennis", NOW.date()), self.mario)
         self.assertContains(today, '<span class="day-link" role="link" aria-disabled="true">Giorno prima</span>', html=True)
         self.assertContains(today, '<span class="day-link" role="link" aria-disabled="true">Oggi</span>', html=True)
-        self.assertContains(today, f'href="{calendar_url(DAY)}"')
-        last = self.get(calendar_url(datetime.date(2026, 11, 3)), self.mario)
+        self.assertContains(today, f'href="{sport_url("tennis", DAY)}"')
+        last = self.get(sport_url("tennis", datetime.date(2026, 11, 3)), self.mario)
         self.assertContains(last, '<span class="day-link" role="link" aria-disabled="true">Giorno dopo</span>', html=True)
-        self.assertContains(last, f'href="{calendar_url(datetime.date(2026, 11, 2))}"')
-        self.assertContains(last, f'href="{calendar_url(NOW.date())}"')
-        self.assertNotContains(self.get(calendar_url(DAY), self.mario), 'aria-disabled="true"')
+        self.assertContains(last, f'href="{sport_url("tennis", datetime.date(2026, 11, 2))}"')
+        self.assertContains(last, f'href="{sport_url("tennis", NOW.date())}"')
+        self.assertNotContains(self.get(sport_url("tennis", DAY), self.mario), 'aria-disabled="true"')
 
     def test_rf08_heading_says_today_tomorrow_and_last_day(self):
         # F14, F38: "oggi" and "domani" next to the date; the member sees until when one can book.
-        today = self.get(calendar_url(NOW.date()), self.mario)
+        today = self.get(sport_url("tennis", NOW.date()), self.mario)
         self.assertContains(
             today, '<h1 id="calendar-day" tabindex="-1">Martedì 20/10/2026 <span class="day-when">oggi</span></h1>', html=True
         )
         self.assertContains(today, "Prenotabile fino a martedì 03/11/2026")
-        tomorrow = self.get(calendar_url(DAY), self.mario)
+        tomorrow = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(
             tomorrow,
             '<h1 id="calendar-day" tabindex="-1">Mercoledì 21/10/2026 <span class="day-when">domani</span></h1>',
             html=True,
         )
-        later = self.get(calendar_url(datetime.date(2026, 10, 23)), self.mario)
+        later = self.get(sport_url("tennis", datetime.date(2026, 10, 23)), self.mario)
         self.assertContains(later, '<h1 id="calendar-day" tabindex="-1">Venerdì 23/10/2026</h1>', html=True)
         self.assertNotContains(self.get(calendar_url(DAY), self.admin), "Prenotabile fino a")
 
@@ -374,7 +447,7 @@ class CalendarTests(PageTestCase):
                 self.assertEqual(self.get(calendar_url(day), self.admin).context["day"], day)
 
     def test_rf11_member_calendar_legend(self):
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertContains(response, 'class="calendar-legend"')
         # Final review D5: "Passato" is back, for the cells of the quarter under way.
         for label in ("Libero", "Occupato", "La tua prenotazione", "Bloccato", "Non prenotabile", "Passato"):
@@ -391,7 +464,7 @@ class CalendarTests(PageTestCase):
 
     def test_rf11_legend_swatches_are_cells(self):
         # F8: each sample is drawn with the same class as the cells it explains.
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         for state in ("free", "booked", "booked cell-own", "blocked", "unavailable"):
             with self.subTest(state=state):
                 self.assertContains(response, f'<span class="legend-swatch cell-{state}"></span>')
@@ -399,11 +472,11 @@ class CalendarTests(PageTestCase):
     def test_rnf02_calendar_in_english(self):
         self.mario.language = "en"
         self.mario.save()
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("football", DAY), self.mario)
         for label in ("Free", "Taken", "Your booking", "Blocked", "Not bookable"):
             with self.subTest(label=label):
                 self.assertContains(response, f"</span>{label}</li>")
-        self.assertContains(response, "<title>Wednesday 21/10/2026 · Calendar · Palle Girate</title>")
+        self.assertContains(response, "<title>Wednesday 21/10/2026 · Football · Palle Girate</title>")
         self.assertContains(
             response, '<h1 id="calendar-day" tabindex="-1">Wednesday 21/10/2026 <span class="day-when">tomorrow</span></h1>', html=True
         )
@@ -414,22 +487,22 @@ class CalendarTests(PageTestCase):
         for text in ("Previous day", "Today", "Next day", "Go to day"):
             with self.subTest(text=text):
                 self.assertContains(response, text)
-        today = self.get(calendar_url(NOW.date()), self.mario)
-        self.assertContains(today, '<td class="cell-past" colspan="5">08:00–10:00 · past hours</td>', html=True)
+        today = self.get(sport_url("football", NOW.date()), self.mario)
+        self.assertContains(today, '<td class="cell-past" colspan="1">08:00–10:00 · past hours</td>', html=True)
         self.assertContains(today, '<span class="day-when">today</span>')
-        too_far = self.get(calendar_url(datetime.date(2026, 11, 5)), self.mario)
+        too_far = self.get(sport_url("football", datetime.date(2026, 11, 5)), self.mario)
         self.assertContains(too_far, "You can book until Tuesday 03/11/2026: showing that day.")
-        past = self.get(calendar_url(datetime.date(2026, 10, 1)), self.mario)
+        past = self.get(sport_url("football", datetime.date(2026, 10, 1)), self.mario)
         self.assertContains(past, "The chosen day has already passed: showing today.")
 
     def test_rf11_legend_also_in_htmx_grid(self):
-        response = self.get(calendar_url(DAY), self.mario, HX_Request="true")
+        response = self.get(sport_url("tennis", DAY), self.mario, HX_Request="true")
         self.assertContains(response, 'class="calendar-legend"')
 
     def test_calendar_defaults_to_today(self):
         for query in ("", "?date=not-a-date"):
             with self.subTest(query=query):
-                response = self.get(reverse("calendar") + query, self.mario)
+                response = self.get(sport_url("tennis") + query, self.mario)
                 self.assertEqual(response.context["day"], datetime.date(2026, 10, 20))
 
 
@@ -743,7 +816,7 @@ class AdminBookingDetailTests(PageTestCase):
         booking = insert_booking(self.lucia, "tennis_1", rome(2026, 10, 21, 18, 0))
         response = self.get(calendar_url(DAY), self.admin)
         self.assertContains(response, f'href="{detail_url(booking)}"')
-        response = self.get(calendar_url(DAY), self.mario)
+        response = self.get(sport_url("tennis", DAY), self.mario)
         self.assertNotContains(response, detail_url(booking))
 
 

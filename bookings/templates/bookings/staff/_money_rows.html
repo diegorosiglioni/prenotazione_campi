@@ -16,7 +16,7 @@
       <td><a href="{% url 'staff_user_detail' booking.member_id %}">{{ booking.member.first_name }} {{ booking.member.last_name }}</a> ({{ booking.member.card_code }})</td>
       <td><span class="court-mark court-{{ booking.court.code }}"></span>{{ booking.court }}</td>
       <td>{{ booking.start|date }} {{ booking.start|time }}</td>
-      <td>{{ booking.get_status_display }}</td>
+      <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
       <td class="num">€ {{ amount }}</td>
       <td>
         <form method="post" class="inline">

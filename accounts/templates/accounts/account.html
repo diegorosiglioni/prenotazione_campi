@@ -20,13 +20,24 @@
 {% if user.is_blocked %}
 <p class="error-box">{% translate "Account bloccato: puoi accedere ma non prenotare. Contatta l'admin." %}</p>
 {% endif %}
-<p>{% blocktranslate with count=active_strikes %}Strike attivi: {{ count }}{% endblocktranslate %}</p>
+{# Strikes and debt in two tiles, so they are seen at once (proposal 3). #}
+<div class="stat-tiles">
+  <div class="stat-tile{% if active_strikes %} is-warning{% endif %}">
+    <p>{% blocktranslate with count=active_strikes %}Strike attivi: {{ count }}{% endblocktranslate %}</p>
+    {# Two marks: the second strike blocks the account (RF-28). Drawing only; the number is in the text. #}
+    <span class="strike-meter" aria-hidden="true"><span{% if active_strikes >= 1 %} class="on"{% endif %}></span><span{% if active_strikes >= 2 %} class="on"{% endif %}></span></span>
+  </div>
+  <div class="stat-tile{% if debts %} is-danger{% endif %}">
+    {% if debts %}
+    <p><strong>{% translate "Debito aperto" %}: € {{ debt_total }}</strong></p>
+    {% else %}
+    <p>{% translate "Nessun debito aperto." %}</p>
+    {% endif %}
+  </div>
+</div>
 {% if debts %}
-<p><strong>{% translate "Debito aperto" %}: € {{ debt_total }}</strong></p>
 {% include "bookings/_money_table.html" with rows=debts %}
 <p class="helptext">{% translate "Il debito si salda in contanti in sede." %}</p>
-{% else %}
-<p>{% translate "Nessun debito aperto." %}</p>
 {% endif %}
 {% endif %}
 </div>

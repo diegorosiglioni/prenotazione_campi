@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n dates %}
+{% block title %}{% translate "Scegli lo sport" %}{% endblock %}
+
+{% block content %}
+<div class="home-head">
+  <h1>{% translate "Scegli lo sport" %}</h1>
+  {% if last_day %}<p class="calendar-window">{% blocktranslate with day=last_day|weekday_date %}Prenotabile fino a {{ day }}{% endblocktranslate %}</p>{% endif %}
+</div>
+
+{% if user.is_admin %}
+{# The admin's grid of every court, first: it is the one used most at the desk. Members never see it. #}
+<a class="all-courts-card" href="{% url 'calendar' %}{{ query }}">
+  <span class="all-courts-dots" aria-hidden="true">{% for sport in sports %}<span class="court-{{ sport.code }}"></span>{% endfor %}</span>
+  <span class="all-courts-text">
+    <span class="all-courts-name">{% translate "Tutti i campi" %}</span>
+    <span class="all-courts-note">{% translate "I campi di tutti gli sport in un'unica griglia" %}</span>
+  </span>
+  <span class="card-go" aria-hidden="true"></span>
+</a>
+{% endif %}
+
+{# One big button per sport: it opens that sport's calendar, from which one books (two courts for tennis). #}
+<ul class="sport-cards">
+  {% for sport in sports %}
+  <li>
+    <a class="sport-card court-{{ sport.code }}" href="{% url 'sport_calendar' sport.code %}{{ query }}">
+      <span class="sport-card-ball">{% include "bookings/_sport_icon.html" with code=sport.code %}</span>
+      <span class="sport-card-name">{{ sport }}</span>
+      <span class="sport-card-terms">{{ sport.slot_label }} · € {{ sport.price }}</span>
+      <span class="sport-card-courts">{% blocktranslate count counter=sport.court_count %}{{ counter }} campo{% plural %}{{ counter }} campi{% endblocktranslate %}</span>
+      <span class="sport-card-go">{% translate "Vedi gli orari" %}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

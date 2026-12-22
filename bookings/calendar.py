@@ -14,7 +14,7 @@ from django.utils import timezone
 from bookings.models import Booking
 from bookings.services.booking import CLOSING_TIME, OPENING_TIME, STEP_MINUTES, last_bookable_date, today
 from common.clock import now
-from courts.models import Court, CourtBlock
+from courts.models import Court, CourtBlock, CourtType
 
 STEP = datetime.timedelta(minutes=STEP_MINUTES)
 
@@ -62,13 +62,32 @@ def slot_label(court_type):
     return " ".join(parts)
 
 
-def day_grid(day, viewer):
+def sports():
+    """The four sports, in the order of the courts, with what the home and the calendars show:
+    name, slot length, price and how many active courts (two for tennis)."""
+    result = []
+    for court_type in CourtType.objects.order_by("pk"):
+        count = court_type.courts.filter(is_active=True).count()
+        if count:
+            court_type.slot_label = slot_label(court_type)
+            court_type.court_count = count
+            result.append(court_type)
+    return result
+
+
+def day_grid(day, viewer, sport=None):
     """Return the active courts, the rows of `day` and the folded past rows (or None).
+
+    With `sport` (a court type code) only that sport's courts are shown: one for football,
+    basketball and bocce, both courts for tennis. Without it, every court (the admin's grid).
 
     Each row has a time, `hour` (a whole hour, F40) and the cells that start in that row;
     a cell covering more rows is left out of the rows below it.
     """
-    courts = list(Court.objects.filter(is_active=True).select_related("court_type"))
+    courts = Court.objects.filter(is_active=True).select_related("court_type")
+    if sport is not None:
+        courts = courts.filter(court_type__code=sport)
+    courts = list(courts)
     for court in courts:
         court.slot_label = slot_label(court.court_type)
     opening = timezone.make_aware(datetime.datetime.combine(day, OPENING_TIME))
